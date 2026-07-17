@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ToDoListApp.Views.HomePage">
+
+    <Grid>
+        <!-- Arka Plan Görseli (Z Katmanı En Alt) -->
+        <Image Source="fantasy_bg.png" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <VerticalStackLayout Spacing="40" 
+                             VerticalOptions="Center" 
+                             HorizontalOptions="Center"
+                             Padding="20">
+            
+            <!-- Karşılama Yazısı (Kısaltıldı ve Parlayan Gölge Efektli) -->
+            <Label Text="Welcome" 
+                   FontFamily="FantasyFont"
+                   TextColor="#FFD1DC" 
+                   FontSize="84"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center">
+                <Label.Shadow>
+                    <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                </Label.Shadow>
+            </Label>
+
+            <!-- Bekleyen Görev İstatistiği (Estetik Yazı Tipi) -->
+            <Label Text="{Binding PendingTasksText}" 
+                   FontFamily="FantasyFont"
+                   TextColor="#FFD1DC" 
+                   FontSize="34"
+                   HorizontalOptions="Center">
+                <Label.Shadow>
+                    <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                </Label.Shadow>
+            </Label>
+
+            <!-- Butonlar Bölümü (Sihirli Cam Efekti) -->
+            <VerticalStackLayout Spacing="25" Margin="0,30,0,0" HorizontalOptions="Center">
+                
+                <!-- Notes Button -->
+                <Border StrokeShape="RoundRectangle 32" 
+                        StrokeThickness="2" 
+                        BackgroundColor="#77000015" 
+                        Padding="0" 
+                        WidthRequest="260" 
+                        HeightRequest="65">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" /> <!-- Neon Pembe -->
+                            <GradientStop Color="#FFD700" Offset="1.0" /> <!-- Altın -->
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNotesClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Label Text="📝 Notes" 
+                           TextColor="White" 
+                           FontAttributes="Bold" 
+                           FontSize="24" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                </Border>
+                
+                <!-- Tasks Button -->
+                <Border StrokeShape="RoundRectangle 32" 
+                        StrokeThickness="2" 
+                        BackgroundColor="#77000015" 
+                        Padding="0" 
+                        WidthRequest="260" 
+                        HeightRequest="65">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnViewTasksClicked" />
+                    </Border.GestureRecognizers>
+                    
+                    <Label Text="📋 Tasks" 
+                           TextColor="White" 
+                           FontAttributes="Bold" 
+                           FontSize="24" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                </Border>
+
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

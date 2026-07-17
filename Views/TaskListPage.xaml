@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.TaskListPage"
+             Title="My Tasks">
+
+    <Grid>
+        <!-- Büyücü Masası Arka Planı -->
+        <Image Source="fantasy_desk.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <Grid RowDefinitions="Auto, Auto, *, Auto">
+            
+            <!-- Custom Title Bar -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="20,10,20,10">
+                <Button Grid.Column="0" Text="⬅" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" Padding="0"/>
+                <Label Grid.Column="1" Text="My Tasks" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                    </Label.Shadow>
+                </Label>
+                <BoxView Grid.Column="2" WidthRequest="30" BackgroundColor="Transparent"/>
+            </Grid>
+
+            <!-- ÜST KISIM: Kategoriler -->
+            <ScrollView Grid.Row="1" Orientation="Horizontal" Margin="10,0,10,10">
+                <HorizontalStackLayout Spacing="10">
+                    <!-- Kategoriler Listesi -->
+                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Categories}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border StrokeThickness="2" BackgroundColor="#77000015" StrokeShape="RoundRectangle 20" Padding="15,0" HeightRequest="40">
+                                    <Border.Stroke>
+                                        <LinearGradientBrush EndPoint="1,1">
+                                            <GradientStop Color="#FF1493" Offset="0.0" />
+                                            <GradientStop Color="#FFD700" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Stroke>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=SelectCategoryCommand}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding .}" TextColor="White" FontAttributes="Bold" VerticalOptions="Center" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    
+                    <!-- Yeni Kategori Ekle Butonu (+) -->
+                    <Button Text="➕" 
+                            Command="{Binding AddCategoryCommand}"
+                            BackgroundColor="#77000015"
+                            TextColor="#FF1493"
+                            BorderColor="#FF1493"
+                            BorderWidth="2"
+                            CornerRadius="20"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            Padding="0" />
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- ORTA KISIM: Görev Listesi -->
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Tasks}" Margin="10">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="You haven't added any tasks yet." 
+                               TextColor="#FFD1DC" 
+                               FontSize="28" 
+                               FontFamily="FantasyFont"
+                               HorizontalOptions="Center">
+                            <Label.Shadow>
+                                <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                            </Label.Shadow>
+                        </Label>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="15" Margin="0,5" StrokeShape="RoundRectangle 15">
+                            <Border.Stroke>
+                                <LinearGradientBrush EndPoint="1,1">
+                                    <GradientStop Color="#FF1493" Offset="0.0" />
+                                    <GradientStop Color="#FFD700" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            
+                            <!-- Sürükle Bırak (Drag & Drop) Yönergeleri -->
+                            <Border.GestureRecognizers>
+                                <DragGestureRecognizer CanDrag="True" DragStartingCommand="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=DragStartingCommand}" DragStartingCommandParameter="{Binding .}" />
+                                <DropGestureRecognizer AllowDrop="True" DropCommand="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=DropCommand}" DropCommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            
+                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" RowDefinitions="Auto, Auto">
+                                <CheckBox Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" 
+                                          IsChecked="{Binding IsCompleted}" 
+                                          Color="#FF1493" />
+                                
+                                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center" Margin="10,0,0,0">
+                                    <!-- Normal Title -->
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="18" TextColor="White">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsStarred}" Value="True">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    
+                                    <!-- Starred Title (Neon Pembe + Yıldız) -->
+                                    <Label Text="{Binding Title, StringFormat='⭐ {0}'}" FontAttributes="Bold" FontSize="18" TextColor="#FF1493" IsVisible="False">
+                                        <Label.Shadow>
+                                            <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                                        </Label.Shadow>
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsStarred}" Value="True">
+                                                <Setter Property="IsVisible" Value="True" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    
+                                    <!-- Description -->
+                                    <Label Text="{Binding Description}" FontSize="13" TextColor="#FFD1DC">
+                                        <Label.Triggers>
+                                            <!-- Eğer açıklama boşsa gizle, yer kaplamasın -->
+                                            <DataTrigger TargetType="Label" Binding="{Binding Description}" Value="">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+
+                                <!-- Sequence (Sıralama Numarası) -->
+                                <Label Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" 
+                                       Text="{Binding Sequence}" 
+                                       FontAttributes="Bold" 
+                                       FontSize="32" 
+                                       FontFamily="FantasyFont"
+                                       TextColor="#FFD700" 
+                                       VerticalOptions="Center"
+                                       Margin="0,0,10,0">
+                                    <Label.Shadow>
+                                        <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                                    </Label.Shadow>
+                                </Label>
+
+                                <!-- 3 Dot Options Menu -->
+                                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" 
+                                        Text="⋮" 
+                                        BackgroundColor="Transparent" 
+                                        TextColor="#FFD1DC" 
+                                        FontSize="24" 
+                                        FontAttributes="Bold" 
+                                        VerticalOptions="Center" 
+                                        Padding="0" Margin="0" WidthRequest="40" 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=ShowOptionsCommand}" 
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- ALT KISIM: Ekleme İşlemleri -->
+            <VerticalStackLayout Grid.Row="3" Spacing="10" Margin="10">
+                
+                <Button Text="➕ Add from All Tasks" 
+                        Command="{Binding AddExistingTaskCommand}"
+                        BackgroundColor="#77000015"
+                        TextColor="#FFD1DC"
+                        BorderColor="#FF1493"
+                        BorderWidth="2"
+                        CornerRadius="20"
+                        HeightRequest="45">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SelectedCategory}" Value="All">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <!-- Şipşak Görev Ekleme Kutusu -->
+                <Border BackgroundColor="#99000015" Padding="10" StrokeThickness="2" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Entry Grid.Column="0" 
+                               Placeholder="Type a new task..." 
+                               PlaceholderColor="#FFD1DC"
+                               Text="{Binding NewTaskTitle}"
+                               BackgroundColor="Transparent"
+                               TextColor="White" />
+                        
+                        <Button Grid.Column="1" 
+                                Text="➕ Add" 
+                                Command="{Binding AddTaskCommand}"
+                                BackgroundColor="#FF1493"
+                                TextColor="White"
+                                CornerRadius="15"
+                                Padding="15,0"
+                                Margin="10,0,0,0" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Custom Options Menu Overlay -->
+        <Grid IsVisible="{Binding IsOptionsMenuVisible}" BackgroundColor="#B2000000">
+            <!-- Tap background to close -->
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseOptionsCommand}" />
+            </Grid.GestureRecognizers>
+            
+            <Border BackgroundColor="#CC000015" StrokeThickness="2" VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="300" Padding="20" StrokeShape="RoundRectangle 20">
+                <Border.Stroke>
+                    <LinearGradientBrush EndPoint="1,1">
+                        <GradientStop Color="#FF1493" Offset="0.0" />
+                        <GradientStop Color="#FFD700" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Task Options" TextColor="#FFD700" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" FontFamily="FantasyFont" Margin="0,0,0,10">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    
+                    <Button Text="{Binding OptionsStarText}" Command="{Binding ToggleStarCommand}" BackgroundColor="Transparent" TextColor="White" FontSize="18" HorizontalOptions="Start" />
+                    <BoxView HeightRequest="1" Color="#55FF1493" />
+                    <Button Text="Add Description" Command="{Binding AddDescriptionCommand}" BackgroundColor="Transparent" TextColor="White" FontSize="18" HorizontalOptions="Start" />
+                    <BoxView HeightRequest="1" Color="#55FF1493" />
+                    <Button Text="Delete Task" Command="{Binding DeleteTaskCommand}" BackgroundColor="Transparent" TextColor="#FF4444" FontSize="18" FontAttributes="Bold" HorizontalOptions="Start" />
+                    
+                    <Button Text="Cancel" Command="{Binding CloseOptionsCommand}" BackgroundColor="#FF1493" TextColor="White" CornerRadius="10" Margin="0,15,0,0" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Custom Prompt Overlay -->
+        <Grid IsVisible="{Binding IsPromptVisible}" BackgroundColor="#B2000000">
+            <Border BackgroundColor="#CC000015" StrokeThickness="2" VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="320" Padding="20" StrokeShape="RoundRectangle 20">
+                <Border.Stroke>
+                    <LinearGradientBrush EndPoint="1,1">
+                        <GradientStop Color="#FF1493" Offset="0.0" />
+                        <GradientStop Color="#FFD700" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Add Description" TextColor="#FFD700" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" FontFamily="FantasyFont">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    
+                    <Editor Text="{Binding TempDescription}" BackgroundColor="#55000000" TextColor="White" Placeholder="Enter details here..." PlaceholderColor="#FFD1DC" HeightRequest="100" />
+                    
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0,10,0,0">
+                        <Button Grid.Column="0" Text="Cancel" Command="{Binding CancelPromptCommand}" BackgroundColor="Transparent" TextColor="#FFD1DC" BorderColor="#FF1493" BorderWidth="1" CornerRadius="10" />
+                        <Button Grid.Column="1" Text="Save" Command="{Binding SavePromptCommand}" BackgroundColor="#FF1493" TextColor="White" CornerRadius="10" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

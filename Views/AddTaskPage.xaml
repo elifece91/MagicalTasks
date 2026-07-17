@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.AddTaskPage"
+             Title="New Task"
+             BackgroundColor="#FFFEC0EA">
+
+    <!-- Aşçımızı Sayfaya Bağlıyoruz -->
+    <ContentPage.BindingContext>
+        <viewmodels:AddTaskViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            
+            <Label Text="Create a New Task" 
+                   TextColor="#FFE908A2" 
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <!-- Görev Başlığı -->
+            <Entry Placeholder="Task Name (e.g. Watch Interstellar)" 
+                   Text="{Binding TaskTitle}"
+                   BackgroundColor="White"
+                   TextColor="Black" />
+
+            <!-- Açıklama -->
+            <Editor Placeholder="Details (Optional)" 
+                    Text="{Binding TaskDescription}"
+                    BackgroundColor="White"
+                    TextColor="Black"
+                    HeightRequest="100" />
+
+            <!-- Periyot Seçimi (Daily, Yearly vs.) -->
+            <Label Text="Period (Daily, Yearly, etc.)" TextColor="#FFE908A2" FontAttributes="Bold" />
+            <Picker ItemsSource="{Binding Periods}" 
+                    SelectedItem="{Binding SelectedPeriod}" 
+                    BackgroundColor="White"
+                    TextColor="Black" />
+
+            <!-- Kullanıcının Kendi Özel Türü (Movies, Homework) -->
+            <Label Text="Custom Category (e.g. Movies, Homework)" TextColor="#FFE908A2" FontAttributes="Bold" />
+            <Entry Placeholder="Category Name" 
+                   Text="{Binding CategoryName}"
+                   BackgroundColor="White"
+                   TextColor="Black" />
+
+            <!-- Öncelik Sırası veya Yıldız Sayısı -->
+            <Label Text="Priority / Star Rating (1-5)" TextColor="#FFE908A2" FontAttributes="Bold" />
+            <Entry Placeholder="Enter a number (1, 2, 3...)" 
+                   Text="{Binding PriorityValue}"
+                   Keyboard="Numeric"
+                   BackgroundColor="White"
+                   TextColor="Black" />
+
+            <!-- Kaydet Butonu -->
+            <Button Text="Save Task" 
+                    Command="{Binding SaveTaskCommand}"
+                    BackgroundColor="#FFE908A2"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="18"
+                    CornerRadius="10"
+                    Margin="0,20,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

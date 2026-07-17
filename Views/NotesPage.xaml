@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.NotesPage"
+             Title="My Spellbook">
+
+    <Grid>
+        <!-- Peri Kütüphanesi Arka Planı -->
+        <Image Source="fantasy_library.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        
+        <Grid RowDefinitions="Auto, *, Auto">
+            
+            <!-- Üst Kısım: Başlık (Custom Title Bar) -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,10">
+                <Button Grid.Column="0" Text="⬅" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" Padding="0"/>
+                
+                <VerticalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center">
+                    <Label Text="Spellbook" 
+                           FontFamily="FantasyFont" 
+                           FontSize="40" 
+                           TextColor="#FFD1DC" 
+                           HorizontalOptions="Center" 
+                           FontAttributes="Bold">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    <Label Text="Your magical notes &amp; secrets" 
+                           FontSize="14" 
+                           TextColor="White" 
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                
+                <BoxView Grid.Column="2" WidthRequest="30" BackgroundColor="Transparent"/>
+            </Grid>
+            
+            <!-- Orta Kısım: Notlar Listesi -->
+            <CollectionView Grid.Row="1" ItemsSource="{Binding Notes}" Margin="20,0,20,20">
+                <CollectionView.EmptyView>
+                    <Label Text="The spellbook is empty. Write your first spell..." 
+                           TextColor="#FFD1DC" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center"
+                           FontSize="18"
+                           FontAttributes="Italic"/>
+                </CollectionView.EmptyView>
+                
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="20" Margin="0,10" StrokeShape="RoundRectangle 20">
+                            <Border.Stroke>
+                                <LinearGradientBrush EndPoint="1,1">
+                                    <GradientStop Color="#FF1493" Offset="0.0" />
+                                    <GradientStop Color="#FFD700" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Stroke>
+                            
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=EditNoteCommand}" CommandParameter="{Binding .}" />
+                                <DragGestureRecognizer CanDrag="True" DragStartingCommand="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=DragStartingCommand}" DragStartingCommandParameter="{Binding .}" />
+                                <DropGestureRecognizer AllowDrop="True" DropCommand="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=DropCommand}" DropCommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            
+                            <Grid ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="20" TextColor="White" />
+                                    <!-- Sadece ilk birkaç kelimeyi / içeriği gösterir, eğer çok uzunsa otomatik 1 satıra kırpar (LineBreakMode="TailTruncation") -->
+                                    <Label Text="{Binding Content}" FontSize="14" TextColor="#FFD1DC" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding UpdatedAt, StringFormat='{0:MMM dd, yyyy}'}" FontSize="11" TextColor="#AAFFFFFF" Margin="0,5,0,0"/>
+                                </VerticalStackLayout>
+                                
+                                <Button Grid.Column="1" Text="🗑️" BackgroundColor="Transparent" FontSize="20" VerticalOptions="Center" Padding="5"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=DeleteNoteCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            
+            <!-- Alt Kısım: Yeni Not Ekle Butonu -->
+            <Grid Grid.Row="2" Padding="20,0,20,30">
+                <Button Text="✨ Write a New Note" 
+                        Command="{Binding AddNoteCommand}"
+                        FontAttributes="Bold"
+                        FontSize="18"
+                        CornerRadius="25"
+                        HeightRequest="60"
+                        TextColor="White"
+                        BackgroundColor="#77000015"
+                        BorderWidth="2"
+                        BorderColor="#FF1493">
+                </Button>
+            </Grid>
+        </Grid>
+        
+        <!-- Custom Delete Prompt Overlay -->
+        <Grid IsVisible="{Binding IsDeletePromptVisible}" BackgroundColor="#B2000000">
+            <Border BackgroundColor="#CC000015" StrokeThickness="2" VerticalOptions="Center" HorizontalOptions="Center" WidthRequest="320" Padding="20" StrokeShape="RoundRectangle 20">
+                <Border.Stroke>
+                    <LinearGradientBrush EndPoint="1,1">
+                        <GradientStop Color="#FF1493" Offset="0.0" />
+                        <GradientStop Color="#FFD700" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+                
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Delete Scroll" TextColor="#FF4444" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" FontFamily="FantasyFont">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    
+                    <Label Text="{Binding DeletePromptTitle, StringFormat='Are you sure you want to burn the scroll \&quot;{0}\&quot;?'}" 
+                           TextColor="White" FontSize="16" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0,15,0,0">
+                        <Button Grid.Column="0" Text="No" Command="{Binding CancelDeleteCommand}" BackgroundColor="Transparent" TextColor="#FFD1DC" BorderColor="#FF1493" BorderWidth="1" CornerRadius="10" />
+                        <Button Grid.Column="1" Text="Yes, burn it" Command="{Binding ConfirmDeleteCommand}" BackgroundColor="#FF4444" TextColor="White" CornerRadius="10" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

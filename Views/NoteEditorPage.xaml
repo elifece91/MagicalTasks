@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ToDoListApp.Views.NoteEditorPage"
+             Title="Edit Spell">
+
+    <Grid>
+        <!-- Arka Plan -->
+        <Image Source="fantasy_library.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        
+        <!-- Yarı saydam karanlık katman okumayı kolaylaştırır -->
+        <BoxView BackgroundColor="#BB000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <Grid RowDefinitions="Auto, *" Padding="20">
+            
+            <!-- Üst Bar: Başlık ve Butonlar -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,20">
+                <Button Grid.Column="0" Text="❌" Command="{Binding CancelCommand}" BackgroundColor="Transparent" FontSize="20" Padding="10"/>
+                
+                <Label Grid.Column="1" Text="New Scroll" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                    </Label.Shadow>
+                </Label>
+                
+                <Button Grid.Column="2" Text="💾 Save" Command="{Binding SaveCommand}" BackgroundColor="Transparent" TextColor="#FF1493" FontAttributes="Bold" FontSize="18" Padding="10"/>
+            </Grid>
+
+            <!-- Metin Giriş Alanı -->
+            <Border Grid.Row="1" BackgroundColor="#55000015" StrokeThickness="2" Padding="15" StrokeShape="RoundRectangle 20">
+                <Border.Stroke>
+                    <LinearGradientBrush EndPoint="1,1">
+                        <GradientStop Color="#FF1493" Offset="0.0" />
+                        <GradientStop Color="#FFD700" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Stroke>
+
+                <Grid RowDefinitions="Auto, Auto, *">
+                    <!-- Note Title -->
+                    <Entry Grid.Row="0" Text="{Binding Title}" Placeholder="Title of your spell..." PlaceholderColor="#FFD1DC" TextColor="White" FontAttributes="Bold" FontSize="22" BackgroundColor="Transparent" />
+                    
+                    <BoxView Grid.Row="1" HeightRequest="1" Color="#55FF1493" Margin="0,10" />
+
+                    <!-- Note Content -->
+                    <Editor Grid.Row="2" Text="{Binding Content}" Placeholder="Write your magical secrets here..." PlaceholderColor="#AAFFD1DC" TextColor="White" FontSize="16" BackgroundColor="Transparent" VerticalOptions="Fill" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

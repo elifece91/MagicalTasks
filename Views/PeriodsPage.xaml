@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ToDoListApp.Views.PeriodsPage"
+             Title="Task Periods">
+
+    <Grid>
+        <!-- Büyücü Masası Arka Planı -->
+        <Image Source="fantasy_desk.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <BoxView BackgroundColor="#99000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <Grid RowDefinitions="Auto, *" Padding="20">
+            <!-- Custom Title Bar -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,10,0,20">
+                <Button Grid.Column="0" Text="⬅" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" Padding="0"/>
+                <Label Grid.Column="1" Text="Task Periods" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                    </Label.Shadow>
+                </Label>
+                <BoxView Grid.Column="2" WidthRequest="30" BackgroundColor="Transparent"/>
+            </Grid>
+
+            <ScrollView Grid.Row="1" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="25">
+                <!-- Günlük -->
+                <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDailyTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="☀️ Daily Tasks" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                        <Label Text="Prioritize your daily routine (1, 2, 3...)" TextColor="#FFD1DC" FontSize="14" />
+                        <Label Text="{Binding DailyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Haftalık -->
+                <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWeeklyTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="📅 Weekly Tasks" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                        <Label Text="Manage your week" TextColor="#FFD1DC" FontSize="14" />
+                        <Label Text="{Binding WeeklyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Aylık -->
+                <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnMonthlyTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="🌙 Monthly Tasks" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                        <Label Text="Long-term monthly goals" TextColor="#FFD1DC" FontSize="14" />
+                        <Label Text="{Binding MonthlyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Yıllık -->
+                <Border BackgroundColor="#77000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnYearlyTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="🌟 Yearly Tasks" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                        <Label Text="Your biggest goals and resolutions" TextColor="#FFD1DC" FontSize="14" />
+                        <Label Text="{Binding YearlyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>
