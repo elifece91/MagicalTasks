@@ -1,3 +1,4 @@
+using ToDoListApp.Models;
 using ToDoListApp.Services;
 using ToDoListApp.ViewModels;
 
@@ -20,23 +21,19 @@ public partial class PeriodsPage : ContentPage
         _viewModel.LoadTasksCommand.Execute(null); // Görev sayılarını güncelle
     }
 
-    private Task OpenPeriodAsync(string period)
+    private Task OpenPeriodAsync(TaskPeriod period)
     {
         AudioService.PlayWaterDrop();
         return Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period={period}");
     }
 
-    private async void OnDailyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Daily");
+    private async void OnOnceTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.None);
 
-    private async void OnWeeklyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Weekly");
+    private async void OnDailyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Daily);
 
-    private async void OnMonthlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Monthly");
+    private async void OnWeeklyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Weekly);
 
-    private async void OnYearlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Yearly");
+    private async void OnMonthlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Monthly);
 
-    private async void OnBackClicked(object? sender, EventArgs e)
-    {
-        AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync("..");
-    }
+    private async void OnYearlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Yearly);
 }

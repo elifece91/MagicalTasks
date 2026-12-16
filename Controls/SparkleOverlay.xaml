@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Görev tamamlanınca ekranın ortasından saçılan parıltılar ve yükselen "+10 Peri Tozu" yazısı -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             x:Class="ToDoListApp.Controls.SparkleOverlay"
+             InputTransparent="True"
+             CascadeInputTransparent="True">
+    <Grid InputTransparent="True">
+        <Grid x:Name="SparkleLayer" InputTransparent="True" HorizontalOptions="Center" VerticalOptions="Center"
+              WidthRequest="10" HeightRequest="10" />
+        <Label x:Name="ManaLabel" Text="{x:Static res:AppStrings.ManaGain}" InputTransparent="True"
+               TextColor="{DynamicResource MagicGold}" FontSize="30" FontAttributes="Bold" FontFamily="FantasyFont"
+               HorizontalOptions="Center" VerticalOptions="Center" Opacity="0">
+            <Label.Shadow>
+                <Shadow Brush="#FF1493" Offset="0,0" Radius="12" Opacity="1.0"/>
+            </Label.Shadow>
+        </Label>
+    </Grid>
+</ContentView>

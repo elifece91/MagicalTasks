@@ -6,11 +6,21 @@ using ToDoListApp.Services;
 
 namespace ToDoListApp.ViewModels;
 
+// Not düzenleyici: yazdıkça otomatik kaydeder, geri tuşuyla çıkınca da hiçbir şey kaybolmaz
 [QueryProperty(nameof(NoteId), "NoteId")]
 public partial class NoteEditorViewModel : ObservableObject
 {
+    private static readonly TimeSpan AutoSaveDelay = TimeSpan.FromSeconds(1.5);
+
     private readonly DatabaseService _databaseService;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
     private NoteItem? _currentNote;
+    private CancellationTokenSource? _autoSaveCts;
+    private bool _isLoading = true;
+
+    // Son kaydedilen hali (gereksiz kayıt yapmamak için)
+    private string _savedTitle = string.Empty;
+    private string _savedContent = string.Empty;
 
     private int _noteId;
     public int NoteId
@@ -39,45 +49,95 @@ public partial class NoteEditorViewModel : ObservableObject
 
     private async Task LoadNoteAsync()
     {
+        _isLoading = true;
         _currentNote = NoteId == 0 ? null : await _databaseService.GetNoteAsync(NoteId);
 
-        if (_currentNote == null)
-        {
-            _currentNote = new NoteItem();
-            HeaderText = AppStrings.NewScroll;
-        }
-        else
-        {
-            HeaderText = AppStrings.EditScroll;
-        }
-
-        Title = _currentNote.Title;
-        Content = _currentNote.Content;
+        HeaderText = _currentNote == null ? AppStrings.NewScroll : AppStrings.EditScroll;
+        Title = _currentNote?.Title ?? string.Empty;
+        Content = _currentNote?.Content ?? string.Empty;
+        _savedTitle = Title;
+        _savedContent = Content;
+        _isLoading = false;
     }
 
-    [RelayCommand]
-    private async Task SaveAsync()
+    partial void OnTitleChanged(string value) => ScheduleAutoSave();
+
+    partial void OnContentChanged(string value) => ScheduleAutoSave();
+
+    // Yazmayı bırakınca kısa süre sonra kaydet
+    private void ScheduleAutoSave()
     {
-        if (string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(Content))
-        {
-            await Shell.Current.GoToAsync(".."); // İkisi de boşsa kaydetme, geri dön
+        if (_isLoading)
             return;
-        }
 
-        _currentNote ??= new NoteItem();
-        _currentNote.Title = Title.Trim();
-        _currentNote.Content = Content;
-        _currentNote.UpdatedAt = DateTime.Now;
+        _autoSaveCts?.Cancel();
+        _autoSaveCts = new CancellationTokenSource();
+        var token = _autoSaveCts.Token;
 
-        await _databaseService.SaveNoteAsync(_currentNote);
-
-        AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync("..");
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(AutoSaveDelay, token);
+                await PersistAsync();
+            }
+            catch (TaskCanceledException)
+            {
+            }
+        });
     }
 
-    [RelayCommand]
-    private async Task CancelAsync()
+    // Notu kaydeder. Yeni ve boş not kaydedilmez; var olan not tamamen boşaltılırsa silinir.
+    public async Task PersistAsync()
     {
+        if (_isLoading)
+            return;
+
+        await _saveLock.WaitAsync();
+        try
+        {
+            var title = Title ?? string.Empty;
+            var content = Content ?? string.Empty;
+            if (title == _savedTitle && content == _savedContent)
+                return;
+
+            bool isEmpty = string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(content);
+
+            if (isEmpty)
+            {
+                if (_currentNote != null)
+                {
+                    await _databaseService.DeleteNoteAsync(_currentNote);
+                    _currentNote = null;
+                }
+            }
+            else
+            {
+                _currentNote ??= new NoteItem { CreatedAt = DateTime.Now };
+                _currentNote.Title = title.Trim();
+                _currentNote.Content = content;
+                _currentNote.UpdatedAt = DateTime.Now;
+                await _databaseService.SaveNoteAsync(_currentNote);
+            }
+
+            _savedTitle = title;
+            _savedContent = content;
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
+    }
+
+    // "Bitti" ya da geri: kaydet ve dön
+    [RelayCommand]
+    private async Task DoneAsync()
+    {
+        _autoSaveCts?.Cancel();
+        bool changed = (Title ?? string.Empty) != _savedTitle || (Content ?? string.Empty) != _savedContent;
+        await PersistAsync();
+        if (changed)
+            AudioService.PlayWaterDrop();
         await Shell.Current.GoToAsync("..");
     }
 }

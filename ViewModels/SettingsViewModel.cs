@@ -95,8 +95,7 @@ public partial class SettingsViewModel : ObservableObject
     private async Task RefreshDailyReminderAsync()
     {
         var tasks = await _databaseService.GetTasksAsync();
-        await ReminderService.RefreshDailyReminderAsync(
-            tasks.Count(t => t.Period == TaskPeriod.Daily && !t.IsCompleted));
+        await ReminderService.RefreshDailyReminderAsync(tasks);
     }
 
     [RelayCommand]
@@ -159,12 +158,5 @@ public partial class SettingsViewModel : ObservableObject
     private async Task ShowIntroAsync()
     {
         await Shell.Current.Navigation.PushModalAsync(new Views.OnboardingPage());
-    }
-
-    [RelayCommand]
-    private async Task BackAsync()
-    {
-        AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync("..");
     }
 }

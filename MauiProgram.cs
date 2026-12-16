@@ -24,14 +24,19 @@ public static class MauiProgram
 
         // Dependency Injection Kayıtları
         builder.Services.AddSingleton<Services.DatabaseService>();
+        builder.Services.AddSingleton<Services.TaskService>();
         builder.Services.AddSingleton<Services.BackupService>();
 
-        builder.Services.AddSingleton<ViewModels.HomeViewModel>();
-        builder.Services.AddTransient<Views.HomePage>();
+        // Bugün
+        builder.Services.AddSingleton<ViewModels.TodayViewModel>();
+        builder.Services.AddTransient<Views.TodayPage>();
 
+        // Görevler
         builder.Services.AddSingleton<ViewModels.TaskListViewModel>();
         builder.Services.AddTransient<Views.TaskListPage>();
         builder.Services.AddTransient<Views.PeriodsPage>();
+        builder.Services.AddTransient<ViewModels.TaskEditorViewModel>();
+        builder.Services.AddTransient<Views.TaskEditorPage>();
 
         // Notlar
         builder.Services.AddSingleton<ViewModels.NotesViewModel>();

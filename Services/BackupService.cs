@@ -22,7 +22,14 @@ public class BackupService
             ExportedAt = DateTime.Now,
             Tasks = await _databaseService.GetTasksAsync(),
             Notes = await _databaseService.GetNotesAsync(),
-            Folders = SettingsService.Folders
+            Folders = SettingsService.Folders,
+            Progress = new ProgressData
+            {
+                Mana = SettingsService.Mana,
+                Streak = SettingsService.Streak,
+                LastCompletionDay = SettingsService.LastCompletionDay,
+                TotalCompleted = SettingsService.TotalCompleted
+            }
         };
 
         var fileName = $"MagicalTasks-backup-{DateTime.Now:yyyy-MM-dd}.json";
@@ -76,6 +83,15 @@ public class BackupService
             .Where(f => !string.IsNullOrWhiteSpace(f) && f != CategoryChip.AllKey)
             .Distinct()
             .ToList();
+
+        if (data.Progress is { } p)
+        {
+            SettingsService.Mana = p.Mana;
+            SettingsService.Streak = p.Streak;
+            SettingsService.LastCompletionDay = p.LastCompletionDay;
+            SettingsService.TotalCompleted = p.TotalCompleted;
+        }
+
         await ReminderService.RescheduleAllAsync(data.Tasks);
     }
 }

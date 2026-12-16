@@ -52,7 +52,7 @@
         <Grid RowDefinitions="Auto, *">
             <!-- Başlık -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,10">
-                <Button Grid.Column="0" Text="⬅" Command="{Binding BackCommand}" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Padding="0" WidthRequest="44"/>
+                <BoxView Grid.Column="0" WidthRequest="44" Color="Transparent"/>
                 <Label Grid.Column="1" Text="{x:Static res:AppStrings.Settings}" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="40" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label.Shadow>
                         <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>

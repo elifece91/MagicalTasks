@@ -21,7 +21,7 @@
 
             <!-- Üst Kısım: Başlık (Custom Title Bar) -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,10">
-                <Button Grid.Column="0" Text="⬅" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" Padding="0" WidthRequest="44"/>
+                <BoxView Grid.Column="0" WidthRequest="44" Color="Transparent"/>
 
                 <VerticalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center">
                     <Label Text="{x:Static res:AppStrings.Spellbook}"
@@ -115,7 +115,7 @@
             </CollectionView>
 
             <!-- Alt Kısım: Yeni Not Ekle Butonu -->
-            <Grid Grid.Row="3" Padding="20,0,20,30">
+            <Grid Grid.Row="3" Padding="20,0,20,14">
                 <Button Text="{x:Static res:AppStrings.WriteNewNote}"
                         Command="{Binding AddNoteCommand}"
                         FontAttributes="Bold"

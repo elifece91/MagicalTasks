@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
+             x:Class="ToDoListApp.Views.TodayPage"
+             BackgroundColor="{DynamicResource NightDeep}"
+             Title="{x:Static res:AppStrings.TabToday}">
+
+    <Grid>
+        <!-- Büyülü orman arka planı + okunabilirlik için alt tarafa doğru koyulaşan karartma -->
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
+        <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+
+        <Grid RowDefinitions="Auto, Auto, *, Auto">
+
+            <!-- Selamlama + tarih + şelale sesi -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Padding="20,24,16,4">
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="{Binding Greeting}" FontFamily="FantasyFont" FontSize="52"
+                           TextColor="{DynamicResource MagicBlush}">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="14" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    <Label Text="{Binding DateText}" TextColor="White" FontSize="15" Margin="4,-4,0,0" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{Binding AmbientIcon}" Command="{Binding ToggleAmbientCommand}"
+                        BackgroundColor="{DynamicResource NightGlass}" BorderColor="{DynamicResource MagicPink}" BorderWidth="1"
+                        CornerRadius="22" WidthRequest="44" HeightRequest="44" Padding="0" FontSize="20" VerticalOptions="Start" />
+            </Grid>
+
+            <!-- Günün ilerlemesi, seri ve peri tozu -->
+            <Border Grid.Row="1" Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}"
+                    Margin="16,8,16,6" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding ProgressText}" TextColor="White" FontSize="16" FontAttributes="Bold" />
+                    <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource MagicGold}"
+                                 BackgroundColor="#33FFFFFF" HeightRequest="6" IsVisible="{Binding HasTodayItems}" />
+                    <HorizontalStackLayout Spacing="16">
+                        <Label Text="{Binding StreakText}" TextColor="{DynamicResource MagicGold}" FontSize="14" FontAttributes="Bold"
+                               IsVisible="{Binding HasStreak}" />
+                        <Label Text="{Binding ManaText}" TextColor="{DynamicResource MagicGold}" FontSize="14" FontAttributes="Bold" />
+                    </HorizontalStackLayout>
+                    <Label Text="{x:Static res:AppStrings.TodayAllDone}" IsVisible="{Binding IsAllDone}"
+                           TextColor="{DynamicResource MagicBlush}" FontSize="15" FontAttributes="Bold" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Bugünün görevleri, bölümlere ayrılmış -->
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" Margin="12,0">
+                <CollectionView.EmptyView>
+                    <Label Text="{x:Static res:AppStrings.TodayEmpty}" TextColor="{DynamicResource MagicBlush}"
+                           FontSize="26" FontFamily="FantasyFont" HorizontalTextAlignment="Center"
+                           HorizontalOptions="Center" VerticalOptions="Center" Margin="24">
+                        <Label.Shadow>
+                            <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                </CollectionView.EmptyView>
+
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding Title}" Style="{StaticResource SectionLabel}" Margin="6,14,0,4" />
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,4">
+                            <Border Style="{StaticResource GlassCard}" Padding="6,8,12,8">
+                                <Grid ColumnDefinitions="Auto, *">
+                                    <!-- Sihirli tik kutusu -->
+                                    <Grid WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TodayViewModel}}, Path=ToggleCompleteCommand}" CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 14" StrokeThickness="2"
+                                                Stroke="{DynamicResource MagicPink}" BackgroundColor="Transparent" HorizontalOptions="Center" VerticalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{DynamicResource MagicPink}" />
+                                                    <Setter Property="Stroke" Value="{DynamicResource MagicGold}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="✓" TextColor="White" FontSize="16" FontAttributes="Bold"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsCompleted}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Başlık ve bilgiler (dokununca düzenleyici açılır) -->
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="6,0,0,0" Spacing="2">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TodayViewModel}}, Path=OpenTaskCommand}" CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+                                        <VerticalStackLayout.Triggers>
+                                            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsCompleted}" Value="True">
+                                                <Setter Property="Opacity" Value="0.55" />
+                                            </DataTrigger>
+                                        </VerticalStackLayout.Triggers>
+
+                                        <Grid ColumnDefinitions="Auto, *">
+                                            <Label Text="⭐ " FontSize="17" IsVisible="{Binding IsStarred}" VerticalOptions="Start" />
+                                            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="17" TextColor="White">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsStarred}" Value="True">
+                                                        <Setter Property="TextColor" Value="{DynamicResource MagicBlush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Grid>
+
+                                        <!-- Bugün ekranında sadece geciken görevlerin tarihi gösterilir -->
+                                        <Label Text="{Binding DueText}" FontSize="12" TextColor="{DynamicResource MagicDanger}" IsVisible="{Binding IsOverdue}" />
+                                        <Label Text="{Binding SubtitleText}" FontSize="12" TextColor="{DynamicResource MagicBlush}" IsVisible="{Binding HasSubtitle}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Hızlı ekleme: bugün için tek seferlik görev -->
+            <Border Grid.Row="3" Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}"
+                    Margin="12,6,12,12" Padding="10,6">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Entry Placeholder="{x:Static res:AppStrings.TodayAddPlaceholder}" PlaceholderColor="{DynamicResource MagicBlushSoft}"
+                           Text="{Binding NewTaskTitle}" ReturnType="Done" ReturnCommand="{Binding AddTaskCommand}"
+                           BackgroundColor="Transparent" TextColor="White" />
+                    <Button Grid.Column="1" Text="✨" Command="{Binding AddTaskCommand}" Style="{StaticResource PrimaryButton}"
+                            CornerRadius="22" WidthRequest="44" HeightRequest="44" Padding="0" FontSize="20" Margin="8,0,0,0" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <controls:SparkleOverlay x:Name="Sparkles" />
+        <controls:UndoBar x:Name="UndoBar" />
+    </Grid>
+</ContentPage>

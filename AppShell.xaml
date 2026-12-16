@@ -3,13 +3,25 @@
     x:Class="ToDoListApp.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
     xmlns:views="clr-namespace:ToDoListApp.Views"
     Shell.NavBarIsVisible="False"
-    Title="ToDoListApp">
+    Title="Magical Tasks">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate views:HomePage}"
-        Route="HomePage" />
+    <!-- Alt sekme çubuğu: Bugün / Görevler / Büyü Kitabı / Ayarlar -->
+    <TabBar>
+        <Tab Title="{x:Static res:AppStrings.TabToday}" Icon="tab_today.png">
+            <ShellContent ContentTemplate="{DataTemplate views:TodayPage}" Route="TodayPage" />
+        </Tab>
+        <Tab Title="{x:Static res:AppStrings.TabTasks}" Icon="tab_tasks.png">
+            <ShellContent ContentTemplate="{DataTemplate views:PeriodsPage}" Route="PeriodsPage" />
+        </Tab>
+        <Tab Title="{x:Static res:AppStrings.TabSpellbook}" Icon="tab_book.png">
+            <ShellContent ContentTemplate="{DataTemplate views:NotesPage}" Route="NotesPage" />
+        </Tab>
+        <Tab Title="{x:Static res:AppStrings.TabSettings}" Icon="tab_settings.png">
+            <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
+        </Tab>
+    </TabBar>
 
 </Shell>

@@ -30,6 +30,20 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(DailyReminderTime), value.Ticks);
     }
 
+    // Veri düzeni sürümü (güncellemelerde tek seferlik dönüşümler için)
+    public static int DataVersion
+    {
+        get => Preferences.Default.Get(nameof(DataVersion), 1);
+        set => Preferences.Default.Set(nameof(DataVersion), value);
+    }
+
+    // Görev listelerinde tamamlananları gizle
+    public static bool HideCompleted
+    {
+        get => Preferences.Default.Get(nameof(HideCompleted), false);
+        set => Preferences.Default.Set(nameof(HideCompleted), value);
+    }
+
     public static bool OnboardingDone
     {
         get => Preferences.Default.Get(nameof(OnboardingDone), false);

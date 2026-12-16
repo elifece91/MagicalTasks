@@ -11,6 +11,97 @@ public static class AppStrings
 
     private static string T(string en, string tr) => IsTurkish ? tr : en;
 
+    // Tarih ve gün adları için kullanılan kültür (yazıların diliyle uyumlu olsun)
+    public static CultureInfo Culture { get; } =
+        IsTurkish ? new CultureInfo("tr-TR") : CultureInfo.CurrentCulture;
+
+    // Haftanın günleri, dile göre ilk günden başlayarak (Türkçe'de Pazartesi)
+    public static IEnumerable<DayOfWeek> WeekOrder()
+    {
+        int first = (int)Culture.DateTimeFormat.FirstDayOfWeek;
+        for (int i = 0; i < 7; i++)
+            yield return (DayOfWeek)((first + i) % 7);
+    }
+
+    // "Bugün", "Yarın", "Dün" ya da "20 Ara Cum"
+    public static string RelativeDay(DateTime date)
+    {
+        var diff = (date.Date - DateTime.Today).Days;
+        return diff switch
+        {
+            0 => T("Today", "Bugün"),
+            1 => T("Tomorrow", "Yarın"),
+            -1 => T("Yesterday", "Dün"),
+            _ => date.Year == DateTime.Today.Year
+                ? date.ToString("d MMM ddd", Culture)
+                : date.ToString("d MMM yyyy", Culture)
+        };
+    }
+
+    public static string Greeting()
+    {
+        int h = DateTime.Now.Hour;
+        if (h >= 5 && h < 12) return T("Good morning", "Günaydın");
+        if (h >= 12 && h < 18) return T("Good afternoon", "İyi günler");
+        if (h >= 18 && h < 23) return T("Good evening", "İyi akşamlar");
+        return T("Good night", "İyi geceler");
+    }
+
+    public static string TodayDateText => DateTime.Today.ToString("d MMMM dddd", Culture);
+
+    // --- Sekmeler ---
+    public static string TabToday => T("Today", "Bugün");
+    public static string TabTasks => T("Tasks", "Görevler");
+    public static string TabSpellbook => T("Spellbook", "Büyü Kitabı");
+    public static string TabSettings => T("Settings", "Ayarlar");
+
+    // --- Bugün ekranı ---
+    public static string SectionOverdue => T("⚠️ Overdue", "⚠️ Gecikenler");
+    public static string SectionToday => T("📜 Due today", "📜 Bugün yapılacaklar");
+    public static string SectionRoutine => T("☀️ Daily routine", "☀️ Günlük rutin");
+    public static string SectionWeek => T("📅 This week", "📅 Bu hafta");
+    public static string TodayProgressFormat => T("{0}/{1} done today", "Bugün {0}/{1} tamamlandı");
+    public static string TodayFresh => T("✨ A new day, new magic", "✨ Yeni bir gün, yeni büyüler");
+    public static string TodayAllDone => T("All of today's magic is done! 🧚", "Bugünün tüm büyüleri tamam! 🧚");
+    public static string TodayEmpty => T("No spells for today yet.\nAdd your first task below ✨", "Bugün için henüz bir büyü yok.\nİlk görevini aşağıdan ekle ✨");
+    public static string TodayAddPlaceholder => T("Add a task for today...", "Bugün için bir görev ekle...");
+
+    // --- Geri al ---
+    public static string TaskDeleted => T("Task deleted", "Görev silindi");
+    public static string Undo => T("Undo", "Geri al");
+
+    // --- Görev düzenleyici ---
+    public static string NewTask => T("New Task", "Yeni Görev");
+    public static string Repeat => T("🔁 Repeat", "🔁 Tekrar");
+    public static string RepeatDaysHint => T("Which days? (none selected = every day)", "Hangi günler? (hiçbiri seçili değilse her gün)");
+    public static string DueDateLabel => T("📅 Due date", "📅 Son tarih");
+    public static string NoDate => T("No date", "Tarih yok");
+    public static string TodayShort => T("Today", "Bugün");
+    public static string TomorrowShort => T("Tomorrow", "Yarın");
+    public static string NextWeek => T("Next week", "Gelecek hafta");
+    public static string PickDate => T("Pick a date", "Tarih seç");
+    public static string ReminderDailyHint => T("Repeats every day at this time", "Her gün bu saatte hatırlatır");
+    public static string ReminderDaysHint => T("Repeats on the selected days at this time", "Seçili günlerde bu saatte hatırlatır");
+    public static string ReminderWeeklyHint => T("Repeats every week on this day and time", "Her hafta bu gün ve saatte hatırlatır");
+    public static string FoldersLabel => T("🗂 Folders", "🗂 Klasörler");
+    public static string Important => T("⭐ Important", "⭐ Önemli");
+    public static string DetailsLabel => T("Details", "Detaylar");
+    public static string AutoSaveHint => T("Changes are saved automatically ✨", "Değişiklikler otomatik kaydedilir ✨");
+    public static string TaskNameRequired => T("Please give your task a name.", "Lütfen görevine bir ad ver.");
+
+    public static string PeriodChipLabel(Models.TaskPeriod period) => period switch
+    {
+        Models.TaskPeriod.Daily => T("Every day", "Her gün"),
+        Models.TaskPeriod.Weekly => T("Every week", "Her hafta"),
+        Models.TaskPeriod.Monthly => T("Every month", "Her ay"),
+        Models.TaskPeriod.Yearly => T("Every year", "Her yıl"),
+        _ => T("Once", "Tek sefer")
+    };
+
+    // --- Tamamlananları gizle/göster ---
+    public static string ShowCompletedFormat => T("✓ {0} done · show", "✓ {0} tamamlandı · göster");
+    public static string HideCompleted => T("✓ Hide completed", "✓ Tamamlananları gizle");
+
     // --- Genel ---
     public static string Ok => T("OK", "Tamam");
     public static string Cancel => T("Cancel", "Vazgeç");
@@ -37,10 +128,12 @@ public static class AppStrings
     public static string WeeklyTasks => T("Weekly Tasks", "Haftalık Görevler");
     public static string MonthlyTasks => T("Monthly Tasks", "Aylık Görevler");
     public static string YearlyTasks => T("Yearly Tasks", "Yıllık Görevler");
-    public static string DailyDesc => T("Prioritize your daily routine (1, 2, 3...)", "Günlük rutinini sırala (1, 2, 3...)");
-    public static string WeeklyDesc => T("Manage your week", "Haftanı planla");
-    public static string MonthlyDesc => T("Long-term monthly goals", "Aylık uzun vadeli hedefler");
-    public static string YearlyDesc => T("Your biggest goals and resolutions", "En büyük hedeflerin ve kararların");
+    public static string OneTimeTasks => T("To-dos", "Yapılacaklar");
+    public static string OneTimeDesc => T("One-off tasks, with or without a due date", "Tek seferlik işler, istersen son tarihli");
+    public static string DailyDesc => T("Your routine, renewed every morning", "Her sabah yenilenen rutinin");
+    public static string WeeklyDesc => T("Renewed at the start of every week", "Her hafta başında yenilenir");
+    public static string MonthlyDesc => T("Monthly goals, renewed every month", "Her ay yenilenen aylık hedeflerin");
+    public static string YearlyDesc => T("Your biggest goals, renewed every year", "Her yıl yenilenen büyük hedeflerin");
     public static string NoTasksYet => T("No tasks yet", "Henüz görev yok");
     public static string CompletedCountFormat => T("{0}/{1} completed", "{0}/{1} tamamlandı");
 
@@ -49,7 +142,8 @@ public static class AppStrings
         Models.TaskPeriod.Weekly => WeeklyTasks,
         Models.TaskPeriod.Monthly => MonthlyTasks,
         Models.TaskPeriod.Yearly => YearlyTasks,
-        _ => DailyTasks
+        Models.TaskPeriod.Daily => DailyTasks,
+        _ => OneTimeTasks
     };
 
     // --- Görev listesi ---
@@ -59,7 +153,7 @@ public static class AppStrings
     public static string AddButton => T("➕ Add", "➕ Ekle");
     public static string AddFromAll => T("➕ Add from All", "➕ Tümünden ekle");
     public static string DeleteFolder => T("🗑 Delete folder", "🗑 Klasörü sil");
-    public static string ReorderHint => T("Hold a task and drag to reorder", "Sıralamak için göreve basılı tutup sürükle");
+    public static string ReorderHint => T("Tap to edit · hold and drag to reorder", "Düzenlemek için dokun · sıralamak için basılı tutup sürükle");
     public static string NewFolderTitle => T("New Folder", "Yeni Klasör");
     public static string NewFolderMessage => T("Type a folder name (e.g. Movies, Groceries):", "Bir klasör adı yaz (ör. Filmler, Market):");
     public static string NoMoreTasksToAdd => T("There are no other tasks to add.", "Eklenebilecek başka görev yok.");
@@ -128,6 +222,7 @@ public static class AppStrings
     public static string DailyNotifTitle => "✨ Magical Tasks";
     public static string DailyNotifPendingOne => T("The fairies are waiting for you ✨ You have 1 pending task.", "Periler seni bekliyor ✨ 1 bekleyen görevin var.");
     public static string DailyNotifPendingFormat => T("The fairies are waiting for you ✨ You have {0} pending tasks.", "Periler seni bekliyor ✨ {0} bekleyen görevin var.");
+    public static string DailyNotifMissYou => T("The fairies miss you ✨ Take a look at today's tasks.", "Periler seni özledi ✨ Bugünün görevlerine bir göz at.");
     public static string DailyNotifEmpty => T("A new day, new magic ✨ Add today's tasks.", "Yeni bir gün, yeni büyüler ✨ Bugünün görevlerini ekle.");
 
     // --- Puanlama ---
@@ -140,7 +235,7 @@ public static class AppStrings
     public static string Onb1Title => T("Welcome to the enchanted forest", "Büyülü ormana hoş geldin");
     public static string Onb1Text => T("Magical Tasks turns your to-do list into a little fairy tale.", "Magical Tasks yapılacaklar listeni küçük bir masala dönüştürür.");
     public static string Onb2Title => T("Organize your days", "Günlerini düzenle");
-    public static string Onb2Text => T("Add daily, weekly, monthly and yearly tasks. Tick them off to collect Fairy Dust ✨ and keep your streak alive 🔥", "Günlük, haftalık, aylık ve yıllık görevler ekle. Tamamladıkça Peri Tozu topla ✨ ve serini bozma 🔥");
+    public static string Onb2Text => T("See everything for today in one place. Daily routines renew every morning. Tick tasks off to collect Fairy Dust ✨ and keep your streak alive 🔥", "Bugün yapacağın her şey tek ekranda. Günlük rutinlerin her sabah yenilenir. Tamamladıkça Peri Tozu topla ✨ ve serini bozma 🔥");
     public static string Onb3Title => T("Your spellbook", "Büyü kitabın");
     public static string Onb3Text => T("Keep your notes and secrets in your spellbook. The fairies can remind you of your tasks every day.", "Notlarını ve sırlarını büyü kitabında sakla. Periler her gün görevlerini sana hatırlatabilir.");
     public static string Next => T("Next", "İleri");

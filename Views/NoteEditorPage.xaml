@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
              x:Class="ToDoListApp.Views.NoteEditorPage"
+             Shell.TabBarIsVisible="False"
              Title="{Binding HeaderText}">
 
     <Grid>
@@ -12,11 +13,11 @@
         <!-- Yarı saydam karanlık katman okumayı kolaylaştırır -->
         <BoxView BackgroundColor="#BB000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
 
-        <Grid RowDefinitions="Auto, *" Padding="20">
+        <Grid RowDefinitions="Auto, *, Auto" Padding="20">
 
             <!-- Üst Bar: Başlık ve Butonlar -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,20">
-                <Button Grid.Column="0" Text="❌" Command="{Binding CancelCommand}" BackgroundColor="Transparent" FontSize="20" Padding="10"/>
+                <Button Grid.Column="0" Text="⬅" Command="{Binding DoneCommand}" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Padding="0" WidthRequest="44"/>
 
                 <Label Grid.Column="1" Text="{Binding HeaderText}" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="30" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label.Shadow>
@@ -24,7 +25,7 @@
                     </Label.Shadow>
                 </Label>
 
-                <Button Grid.Column="2" Text="{x:Static res:AppStrings.SaveButton}" Command="{Binding SaveCommand}" BackgroundColor="Transparent" TextColor="#FF1493" FontAttributes="Bold" FontSize="18" Padding="10"/>
+                <Button Grid.Column="2" Text="✓" Command="{Binding DoneCommand}" BackgroundColor="Transparent" TextColor="#FFD700" FontAttributes="Bold" FontSize="26" Padding="0" WidthRequest="44"/>
             </Grid>
 
             <!-- Metin Giriş Alanı -->
@@ -46,6 +47,9 @@
                     <Editor Grid.Row="2" Text="{Binding Content}" Placeholder="{x:Static res:AppStrings.NoteContentPlaceholder}" PlaceholderColor="#AAFFD1DC" TextColor="White" FontSize="16" BackgroundColor="Transparent" VerticalOptions="Fill" />
                 </Grid>
             </Border>
+
+            <Label Grid.Row="2" Text="{x:Static res:AppStrings.AutoSaveHint}" TextColor="#AAFFD1DC" FontSize="12"
+                   HorizontalOptions="Center" Margin="0,8,0,0" />
         </Grid>
     </Grid>
 </ContentPage>

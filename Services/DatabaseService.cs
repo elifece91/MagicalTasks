@@ -54,6 +54,13 @@ public class DatabaseService
         return await _connection!.DeleteAsync(item);
     }
 
+    // Silinen görevi aynı Id ile geri koyar ("Geri al" için)
+    public async Task RestoreTaskAsync(TodoItem item)
+    {
+        await InitAsync();
+        await _connection!.InsertOrReplaceAsync(item);
+    }
+
     // --- NOTLAR ---
 
     public async Task<List<NoteItem>> GetNotesAsync()

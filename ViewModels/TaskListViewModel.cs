@@ -10,15 +10,12 @@ namespace ToDoListApp.ViewModels;
 [QueryProperty(nameof(PeriodString), "Period")]
 public partial class TaskListViewModel : ObservableObject
 {
-    private readonly DatabaseService _databaseService;
+    private readonly TaskService _taskService;
 
     // Sisteme girilen TÜM görevler
     private List<TodoItem> _allTasks = new();
 
-    // Görev tamamlanınca sayfa parıltı animasyonunu oynatsın diye haber verir
-    public event EventHandler? TaskCompleted;
-
-    // Ekranda (o anki periyot ve klasörde) gösterilen görevler
+    // Ekranda (o anki dönem ve klasörde) gösterilen görevler
     [ObservableProperty]
     private ObservableCollection<TodoItem> _tasks = new();
 
@@ -36,6 +33,13 @@ public partial class TaskListViewModel : ObservableObject
     [ObservableProperty]
     private bool _isCustomFolderSelected;
 
+    // Tamamlananları gizle / göster
+    [ObservableProperty]
+    private string _completedToggleText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasCompleted;
+
     private string _selectedCategory = CategoryChip.AllKey;
     public string SelectedCategory
     {
@@ -52,7 +56,7 @@ public partial class TaskListViewModel : ObservableObject
         }
     }
 
-    // PeriodsPage'den gelen dönem bilgisi (Daily, Weekly vs.)
+    // Dönemler sayfasından gelen dönem bilgisi (None, Daily, Weekly...)
     private string _periodString = nameof(TaskPeriod.Daily);
     public string PeriodString
     {
@@ -71,15 +75,15 @@ public partial class TaskListViewModel : ObservableObject
     private TaskPeriod CurrentPeriod =>
         Enum.TryParse<TaskPeriod>(PeriodString, out var p) ? p : TaskPeriod.Daily;
 
-    public TaskListViewModel(DatabaseService databaseService)
+    public TaskListViewModel(TaskService taskService)
     {
-        _databaseService = databaseService;
+        _taskService = taskService;
     }
 
     [RelayCommand]
     private async Task LoadTasksAsync()
     {
-        _allTasks = await _databaseService.GetTasksAsync();
+        _allTasks = await _taskService.GetAllAsync();
         RebuildCategories();
         RefreshList();
         UpdateCounts();
@@ -117,12 +121,22 @@ public partial class TaskListViewModel : ObservableObject
         if (SelectedCategory != CategoryChip.AllKey)
             filtered = filtered.Where(t => t.Categories.Contains(SelectedCategory)).ToList();
 
+        int completed = filtered.Count(t => t.IsCompleted);
+        HasCompleted = completed > 0;
+        CompletedToggleText = SettingsService.HideCompleted
+            ? string.Format(AppStrings.ShowCompletedFormat, completed)
+            : AppStrings.HideCompleted;
+
+        if (SettingsService.HideCompleted)
+            filtered = filtered.Where(t => !t.IsCompleted).ToList();
+
         Tasks.Clear();
         foreach (var task in filtered)
             Tasks.Add(task);
     }
 
     // --- Dönemler (Periods) sayfası için görev sayıları ---
+    public string OnceTaskCountText => GetCountText(TaskPeriod.None);
     public string DailyTaskCountText => GetCountText(TaskPeriod.Daily);
     public string WeeklyTaskCountText => GetCountText(TaskPeriod.Weekly);
     public string MonthlyTaskCountText => GetCountText(TaskPeriod.Monthly);
@@ -138,21 +152,26 @@ public partial class TaskListViewModel : ObservableObject
 
     private void UpdateCounts()
     {
+        OnPropertyChanged(nameof(OnceTaskCountText));
         OnPropertyChanged(nameof(DailyTaskCountText));
         OnPropertyChanged(nameof(WeeklyTaskCountText));
         OnPropertyChanged(nameof(MonthlyTaskCountText));
         OnPropertyChanged(nameof(YearlyTaskCountText));
     }
 
-    private Task RefreshDailyReminderAsync() =>
-        ReminderService.RefreshDailyReminderAsync(
-            _allTasks.Count(t => t.Period == TaskPeriod.Daily && !t.IsCompleted));
-
     [RelayCommand]
     private void SelectCategory(CategoryChip chip)
     {
         if (chip != null)
             SelectedCategory = chip.Name;
+    }
+
+    [RelayCommand]
+    private void ToggleHideCompleted()
+    {
+        SettingsService.HideCompleted = !SettingsService.HideCompleted;
+        AudioService.PlayWaterDrop();
+        RefreshList();
     }
 
     // --- GÖREV EKLEME ---
@@ -163,30 +182,13 @@ public partial class TaskListViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(NewTaskTitle))
             return;
 
-        AudioService.PlayWaterDrop();
+        var folder = SelectedCategory != CategoryChip.AllKey ? SelectedCategory : null;
+        var task = await _taskService.AddAsync(NewTaskTitle, CurrentPeriod, folder: folder);
 
-        var period = CurrentPeriod;
-        var existing = TasksOfPeriod(period);
-
-        var task = new TodoItem
-        {
-            Title = NewTaskTitle.Trim(),
-            Description = string.Empty,
-            Period = period,
-            Sequence = existing.Count == 0 ? 1 : existing.Max(t => t.Sequence) + 1,
-            IsCompleted = false
-        };
-
-        if (SelectedCategory != CategoryChip.AllKey)
-            task.Categories.Add(SelectedCategory);
-
-        await _databaseService.SaveTaskAsync(task);
         _allTasks.Add(task);
         Tasks.Add(task);
         NewTaskTitle = string.Empty;
-
         UpdateCounts();
-        await RefreshDailyReminderAsync();
     }
 
     // --- TAMAMLAMA (TİK) ---
@@ -197,43 +199,36 @@ public partial class TaskListViewModel : ObservableObject
         if (task == null)
             return;
 
-        task.IsCompleted = !task.IsCompleted;
-        await _databaseService.SaveTaskAsync(task); // Artık kalıcı olarak kaydediliyor
+        await _taskService.ToggleCompleteAsync(task);
+        UpdateCounts();
 
-        if (task.IsCompleted)
+        // Tamamlananlar gizliyse, tik animasyonu görünsün diye biraz bekleyip listeden çıkar
+        if (SettingsService.HideCompleted && task.IsCompleted)
         {
-            GamificationService.RegisterCompletion();
-            AudioService.PlayComplete();
-            Vibrate();
-            ReminderService.CancelTaskReminder(task);
-            TaskCompleted?.Invoke(this, EventArgs.Empty);
+            await Task.Delay(600);
+            RefreshList();
         }
         else
         {
-            GamificationService.RegisterUncompletion();
-            AudioService.PlayWaterDrop();
-            await ReminderService.ScheduleTaskReminderAsync(task);
-        }
-
-        UpdateCounts();
-        await RefreshDailyReminderAsync();
-
-        if (task.IsCompleted)
-        {
-            await Task.Delay(1200); // Önce parıltı animasyonu bitsin
-            await ReviewService.MaybeAskAsync();
+            int completed = Tasks.Count(t => t.IsCompleted);
+            HasCompleted = completed > 0;
         }
     }
 
-    private static void Vibrate()
+    // --- DÜZENLEME ---
+
+    [RelayCommand]
+    private async Task OpenTaskAsync(TodoItem task)
     {
-        try
-        {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-        }
-        catch
-        {
-        }
+        if (task == null || Shell.Current == null) return;
+        AudioService.PlayWaterDrop();
+        await Shell.Current.GoToAsync($"{nameof(Views.TaskEditorPage)}?TaskId={task.Id}");
+    }
+
+    public async Task UndoDeleteAsync()
+    {
+        await _taskService.UndoDeleteAsync();
+        await LoadTasksAsync();
     }
 
     // --- KLASÖRLER ---
@@ -277,7 +272,7 @@ public partial class TaskListViewModel : ObservableObject
         // Görevler silinmez, sadece klasörden çıkarılır
         var changed = _allTasks.Where(t => t.Categories.Remove(folder)).ToList();
         if (changed.Count > 0)
-            await _databaseService.SaveTasksAsync(changed);
+            await _taskService.SaveOrderAsync(changed);
 
         SettingsService.Folders = SettingsService.Folders.Where(f => f != folder).ToList();
 
@@ -312,208 +307,13 @@ public partial class TaskListViewModel : ObservableObject
 
         var selectedTask = availableTasks[index];
         selectedTask.Categories.Add(SelectedCategory);
-        await _databaseService.SaveTaskAsync(selectedTask);
+        await _taskService.SaveOrderAsync(new[] { selectedTask });
         RefreshList();
-    }
-
-    // --- 3 NOKTA MENÜSÜ ---
-
-    [ObservableProperty]
-    private bool _isOptionsMenuVisible;
-
-    [ObservableProperty]
-    private string _optionsStarText = AppStrings.AddStar;
-
-    private TodoItem? _selectedTaskForOptions;
-
-    [RelayCommand]
-    private void ShowOptions(TodoItem task)
-    {
-        _selectedTaskForOptions = task;
-        OptionsStarText = task.IsStarred ? AppStrings.RemoveStar : AppStrings.AddStar;
-        IsOptionsMenuVisible = true;
-    }
-
-    [RelayCommand]
-    private void CloseOptions()
-    {
-        IsOptionsMenuVisible = false;
-    }
-
-    [RelayCommand]
-    private async Task DeleteTaskAsync()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null) return;
-
-        AudioService.PlayWaterDrop();
-        ReminderService.CancelTaskReminder(task);
-        await _databaseService.DeleteTaskAsync(task);
-
-        _allTasks.Remove(task);
-        Tasks.Remove(task);
-        await CompactSequencesAsync(task.Period); // 1, 2, 4 gibi boşluk kalmasın
-
-        CloseOptions();
-        UpdateCounts();
-        await RefreshDailyReminderAsync();
-    }
-
-    // Silmeden sonra sıra numaralarını 1'den başlayarak yeniden düzenler
-    private async Task CompactSequencesAsync(TaskPeriod period)
-    {
-        var changed = new List<TodoItem>();
-        int i = 1;
-        foreach (var t in TasksOfPeriod(period))
-        {
-            if (t.Sequence != i)
-            {
-                t.Sequence = i;
-                changed.Add(t);
-            }
-            i++;
-        }
-
-        if (changed.Count > 0)
-            await _databaseService.SaveTasksAsync(changed);
-    }
-
-    [RelayCommand]
-    private async Task ToggleStarAsync()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null) return;
-
-        AudioService.PlayWaterDrop();
-        task.IsStarred = !task.IsStarred;
-        await _databaseService.SaveTaskAsync(task);
-        CloseOptions();
-    }
-
-    // --- GÖREV DÜZENLEME (başlık + açıklama) ---
-
-    [ObservableProperty]
-    private bool _isEditVisible;
-
-    [ObservableProperty]
-    private string? _editTitle;
-
-    [ObservableProperty]
-    private string? _editDescription;
-
-    [RelayCommand]
-    private void EditTask()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null) return;
-
-        EditTitle = task.Title;
-        EditDescription = task.Description;
-        IsOptionsMenuVisible = false;
-        IsEditVisible = true;
-    }
-
-    [RelayCommand]
-    private void CancelEdit()
-    {
-        IsEditVisible = false;
-    }
-
-    [RelayCommand]
-    private async Task SaveEditAsync()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null || string.IsNullOrWhiteSpace(EditTitle))
-            return;
-
-        task.Title = EditTitle.Trim();
-        task.Description = EditDescription?.Trim();
-        await _databaseService.SaveTaskAsync(task);
-        await ReminderService.ScheduleTaskReminderAsync(task); // Bildirimdeki başlık da güncellensin
-        IsEditVisible = false;
-    }
-
-    // --- HATIRLATICI ---
-
-    [ObservableProperty]
-    private bool _isReminderVisible;
-
-    [ObservableProperty]
-    private DateTime _reminderDate = DateTime.Today;
-
-    [ObservableProperty]
-    private TimeSpan _reminderTime = new(9, 0, 0);
-
-    [ObservableProperty]
-    private bool _selectedTaskHasReminder;
-
-    public DateTime Today => DateTime.Today;
-
-    [RelayCommand]
-    private void SetReminder()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null) return;
-
-        var suggested = task.ReminderAt ?? DateTime.Now.AddHours(1);
-        if (suggested < DateTime.Now)
-            suggested = DateTime.Now.AddHours(1);
-
-        OnPropertyChanged(nameof(Today));
-        ReminderDate = suggested.Date;
-        ReminderTime = new TimeSpan(suggested.Hour, suggested.Minute, 0);
-        SelectedTaskHasReminder = task.HasReminder;
-        IsOptionsMenuVisible = false;
-        IsReminderVisible = true;
-    }
-
-    [RelayCommand]
-    private void CancelReminder()
-    {
-        IsReminderVisible = false;
-    }
-
-    [RelayCommand]
-    private async Task SaveReminderAsync()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null || Shell.Current == null) return;
-
-        var when = ReminderDate.Date.Add(ReminderTime);
-        if (when <= DateTime.Now)
-        {
-            await Shell.Current.DisplayAlertAsync(AppStrings.ReminderTitle, AppStrings.ReminderPast, AppStrings.Ok);
-            return;
-        }
-
-        if (!await ReminderService.EnsurePermissionAsync())
-        {
-            await Shell.Current.DisplayAlertAsync(AppStrings.ReminderTitle, AppStrings.NotificationsDenied, AppStrings.Ok);
-            return;
-        }
-
-        task.ReminderAt = when;
-        await _databaseService.SaveTaskAsync(task);
-        await ReminderService.ScheduleTaskReminderAsync(task);
-        AudioService.PlayWaterDrop();
-        IsReminderVisible = false;
-    }
-
-    [RelayCommand]
-    private async Task RemoveReminderAsync()
-    {
-        var task = _selectedTaskForOptions;
-        if (task == null) return;
-
-        ReminderService.CancelTaskReminder(task);
-        task.ReminderAt = null;
-        await _databaseService.SaveTaskAsync(task);
-        IsReminderVisible = false;
     }
 
     // --- SIRALAMA (basılı tutup sürükle) ---
     // Liste ekranda zaten yeni sırada; biz sadece sıra numaralarını yeni sıraya göre dağıtıyoruz.
-    // Klasör filtresi açıkken diğer görevlerin sırası bozulmasın diye mevcut numaralar yeniden kullanılır.
+    // Klasör filtresi ya da gizlenen tamamlananlar varken diğer görevlerin sırası bozulmasın diye mevcut numaralar yeniden kullanılır.
     [RelayCommand]
     private async Task ReorderCompletedAsync()
     {
@@ -531,7 +331,7 @@ public partial class TaskListViewModel : ObservableObject
 
         if (changed.Count > 0)
         {
-            await _databaseService.SaveTasksAsync(changed);
+            await _taskService.SaveOrderAsync(changed);
             AudioService.PlayWaterDrop();
         }
     }

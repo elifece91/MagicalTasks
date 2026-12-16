@@ -18,8 +18,9 @@
         <Setter Property="StrokeThickness" Value="1"/>
     </Style>
 
+    <!-- BoxView'lar katman/ayraç olarak kullanılıyor: arka planları şeffaf olmalı -->
     <Style TargetType="BoxView">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
     <Style TargetType="Button">
@@ -410,10 +411,11 @@
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
-        <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
-        <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+        <!-- Alt sekme çubuğu: gece mavisi zemin, altın seçili, soluk pembe seçili olmayan -->
+        <Setter Property="Shell.TabBarBackgroundColor" Value="#0B0A2A" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="#FFD700" />
+        <Setter Property="Shell.TabBarTitleColor" Value="#FFD700" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="#99FFD1DC" />
     </Style>
 
     <Style TargetType="NavigationPage">

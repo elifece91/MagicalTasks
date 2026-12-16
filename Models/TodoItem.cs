@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Text.Json.Serialization;
 using SQLite;
+using ToDoListApp.Resources.Strings;
 
 namespace ToDoListApp.Models;
 
@@ -30,13 +30,22 @@ public class TodoItem : ObservableModel
         }
     }
 
-    // Görev tamamlandı mı? (true = evet, false = hayır)
+    // Görev tamamlandı mı? Tekrarlayan görevlerde yeni dönem başlayınca kendiliğinden false olur.
     private bool _isCompleted;
     public bool IsCompleted
     {
         get => _isCompleted;
-        set => SetField(ref _isCompleted, value);
+        set
+        {
+            if (SetField(ref _isCompleted, value))
+                OnPropertyChanged(nameof(IsOverdue));
+        }
     }
+
+    // Ne zaman tamamlandı? (Tekrarlayan görevlerin sıfırlanması buna bakar)
+    public DateTime? CompletedAt { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     // Görev yıldızlanmış mı? (Önemli mi?)
     private bool _isStarred;
@@ -46,7 +55,8 @@ public class TodoItem : ObservableModel
         set => SetField(ref _isStarred, value);
     }
 
-    // Görev için hatırlatıcı zamanı (boşsa hatırlatıcı yok)
+    // Görev için hatırlatıcı zamanı (boşsa hatırlatıcı yok).
+    // Günlük görevlerde sadece saati, haftalık görevlerde gün + saati kullanılır.
     private DateTime? _reminderAt;
     public DateTime? ReminderAt
     {
@@ -57,9 +67,30 @@ public class TodoItem : ObservableModel
             {
                 OnPropertyChanged(nameof(HasReminder));
                 OnPropertyChanged(nameof(ReminderText));
+                OnPropertyChanged(nameof(SubtitleText));
+                OnPropertyChanged(nameof(HasSubtitle));
             }
         }
     }
+
+    // Tek seferlik görevlerin son tarihi (sadece gün)
+    private DateTime? _dueDate;
+    public DateTime? DueDate
+    {
+        get => _dueDate;
+        set
+        {
+            if (SetField(ref _dueDate, value?.Date))
+            {
+                OnPropertyChanged(nameof(HasDueDate));
+                OnPropertyChanged(nameof(DueText));
+                OnPropertyChanged(nameof(IsOverdue));
+            }
+        }
+    }
+
+    // Günlük görevlerin hangi günlerde yapılacağı. Bit = (1 << (int)DayOfWeek). 0 = her gün.
+    public int RepeatDays { get; set; }
 
     // SQLite veritabanı Liste (List<string>) yapısını anlamaz.
     // Bu yüzden "Ignore" diyerek veritabanının burayı görmezden gelmesini sağlıyoruz.
@@ -75,7 +106,7 @@ public class TodoItem : ObservableModel
             : value.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
     }
 
-    // Görevin periyodu (Günlük mü, haftalık mı?)
+    // Görevin dönemi: None = tek seferlik, diğerleri o dönemde bir kez yapılıp yeni dönemde yenilenir
     public TaskPeriod Period { get; set; }
 
     // Liste içindeki sıra numarası (1, 2, 3...)
@@ -86,16 +117,78 @@ public class TodoItem : ObservableModel
         set => SetField(ref _sequence, value);
     }
 
+    // --- Yardımcı metotlar ---
+
+    public bool RepeatsOn(DayOfWeek day) => RepeatDays == 0 || (RepeatDays & (1 << (int)day)) != 0;
+
+    // Bu görev verilen günün rutininde yer alır mı?
+    public bool IsScheduledOn(DateTime day) => Period == TaskPeriod.Daily && RepeatsOn(day.DayOfWeek);
+
     // --- Sadece ekranda kullanılan yardımcı özellikler (veritabanına yazılmaz) ---
 
     [Ignore, JsonIgnore]
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
 
+    // Günlük ve haftalık hatırlatıcılar kendini tekrarlar, diğerleri zamanı geçince biter
     [Ignore, JsonIgnore]
-    public bool HasReminder => ReminderAt.HasValue && ReminderAt.Value > DateTime.Now;
+    public bool HasReminder => ReminderAt.HasValue &&
+        (Period is TaskPeriod.Daily or TaskPeriod.Weekly || ReminderAt.Value > DateTime.Now);
 
     [Ignore, JsonIgnore]
-    public string ReminderText => ReminderAt.HasValue
-        ? "⏰ " + ReminderAt.Value.ToString("d MMM, HH:mm", CultureInfo.CurrentCulture)
-        : string.Empty;
+    public string ReminderText
+    {
+        get
+        {
+            if (!HasReminder)
+                return string.Empty;
+            var r = ReminderAt!.Value;
+            return Period switch
+            {
+                TaskPeriod.Daily => "⏰ " + r.ToString("HH:mm"),
+                TaskPeriod.Weekly => "⏰ " + r.ToString("ddd HH:mm", AppStrings.Culture),
+                _ => "⏰ " + r.ToString("d MMM, HH:mm", AppStrings.Culture)
+            };
+        }
+    }
+
+    [Ignore, JsonIgnore]
+    public bool HasDueDate => DueDate.HasValue && Period == TaskPeriod.None;
+
+    [Ignore, JsonIgnore]
+    public bool IsOverdue => HasDueDate && !IsCompleted && DueDate!.Value < DateTime.Today;
+
+    [Ignore, JsonIgnore]
+    public string DueText => HasDueDate ? "📅 " + AppStrings.RelativeDay(DueDate!.Value) : string.Empty;
+
+    // Günlük görevin günleri: "Pzt · Çar · Cum"
+    [Ignore, JsonIgnore]
+    public string RepeatText
+    {
+        get
+        {
+            if (Period != TaskPeriod.Daily || RepeatDays == 0)
+                return string.Empty;
+            var names = AppStrings.WeekOrder()
+                .Where(RepeatsOn)
+                .Select(d => AppStrings.Culture.DateTimeFormat.GetAbbreviatedDayName(d));
+            return "🔁 " + string.Join(" · ", names);
+        }
+    }
+
+    // Başlığın altındaki küçük bilgi satırı: tekrar günleri · hatırlatıcı · klasörler
+    [Ignore, JsonIgnore]
+    public string SubtitleText
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(RepeatText)) parts.Add(RepeatText);
+            if (HasReminder) parts.Add(ReminderText);
+            if (Categories.Count > 0) parts.Add("🗂 " + string.Join(", ", Categories));
+            return string.Join("   ", parts);
+        }
+    }
+
+    [Ignore, JsonIgnore]
+    public bool HasSubtitle => !string.IsNullOrEmpty(SubtitleText);
 }

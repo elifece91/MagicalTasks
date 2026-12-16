@@ -3,51 +3,68 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
              x:Class="ToDoListApp.Views.PeriodsPage"
+             BackgroundColor="{DynamicResource NightDeep}"
              Title="{x:Static res:AppStrings.TaskPeriods}">
 
     <ContentPage.Resources>
         <!-- Dönem kartlarının ortak görünümü -->
-        <LinearGradientBrush x:Key="MagicStroke" EndPoint="1,1">
-            <GradientStop Color="#FF1493" Offset="0.0" />
-            <GradientStop Color="#FFD700" Offset="1.0" />
-        </LinearGradientBrush>
-        <Style x:Key="PeriodCard" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="#77000015" />
-            <Setter Property="StrokeThickness" Value="2" />
-            <Setter Property="Padding" Value="20" />
+        <Style x:Key="PeriodCard" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+            <Setter Property="Padding" Value="18,14" />
             <Setter Property="StrokeShape" Value="RoundRectangle 20" />
-            <Setter Property="Stroke" Value="{StaticResource MagicStroke}" />
+        </Style>
+        <Style x:Key="PeriodTitle" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style x:Key="PeriodDesc" TargetType="Label">
+            <Setter Property="TextColor" Value="{DynamicResource MagicBlush}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="PeriodCount" TargetType="Label">
+            <Setter Property="TextColor" Value="{DynamicResource MagicGold}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Margin" Value="0,4,0,0" />
         </Style>
     </ContentPage.Resources>
 
     <Grid>
         <!-- Büyücü Masası Arka Planı -->
-        <Image Source="fantasy_desk.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
-        <BoxView BackgroundColor="#99000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <Image Source="fantasy_desk.jpg" Aspect="AspectFill" />
+        <BoxView Color="#99000015" />
 
-        <Grid RowDefinitions="Auto, *" Padding="20">
-            <!-- Custom Title Bar -->
-            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,10,0,20">
-                <Button Grid.Column="0" Text="⬅" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" Padding="0" WidthRequest="44"/>
-                <Label Grid.Column="1" Text="{x:Static res:AppStrings.TaskPeriods}" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label.Shadow>
-                        <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
-                    </Label.Shadow>
-                </Label>
-                <BoxView Grid.Column="2" WidthRequest="44" BackgroundColor="Transparent"/>
-            </Grid>
+        <Grid RowDefinitions="Auto, *" Padding="16,0">
+            <Label Text="{x:Static res:AppStrings.TaskPeriods}" TextColor="{DynamicResource MagicGold}" FontFamily="FantasyFont"
+                   FontSize="40" HorizontalOptions="Center" Margin="0,20,0,12">
+                <Label.Shadow>
+                    <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                </Label.Shadow>
+            </Label>
 
-            <ScrollView Grid.Row="1" VerticalOptions="Center">
-                <VerticalStackLayout Spacing="25">
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="14" Padding="0,0,0,20">
+                    <!-- Tek seferlik -->
+                    <Border Style="{StaticResource PeriodCard}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnOnceTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding Source={x:Static res:AppStrings.OneTimeTasks}, StringFormat='📜 {0}'}" Style="{StaticResource PeriodTitle}" />
+                            <Label Text="{x:Static res:AppStrings.OneTimeDesc}" Style="{StaticResource PeriodDesc}" />
+                            <Label Text="{Binding OnceTaskCountText}" Style="{StaticResource PeriodCount}" />
+                        </VerticalStackLayout>
+                    </Border>
+
                     <!-- Günlük -->
                     <Border Style="{StaticResource PeriodCard}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnDailyTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Source={x:Static res:AppStrings.DailyTasks}, StringFormat='☀️ {0}'}" TextColor="White" FontSize="22" FontAttributes="Bold" />
-                            <Label Text="{x:Static res:AppStrings.DailyDesc}" TextColor="#FFD1DC" FontSize="14" />
-                            <Label Text="{Binding DailyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding Source={x:Static res:AppStrings.DailyTasks}, StringFormat='☀️ {0}'}" Style="{StaticResource PeriodTitle}" />
+                            <Label Text="{x:Static res:AppStrings.DailyDesc}" Style="{StaticResource PeriodDesc}" />
+                            <Label Text="{Binding DailyTaskCountText}" Style="{StaticResource PeriodCount}" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -56,10 +73,10 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnWeeklyTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Source={x:Static res:AppStrings.WeeklyTasks}, StringFormat='📅 {0}'}" TextColor="White" FontSize="22" FontAttributes="Bold" />
-                            <Label Text="{x:Static res:AppStrings.WeeklyDesc}" TextColor="#FFD1DC" FontSize="14" />
-                            <Label Text="{Binding WeeklyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding Source={x:Static res:AppStrings.WeeklyTasks}, StringFormat='📅 {0}'}" Style="{StaticResource PeriodTitle}" />
+                            <Label Text="{x:Static res:AppStrings.WeeklyDesc}" Style="{StaticResource PeriodDesc}" />
+                            <Label Text="{Binding WeeklyTaskCountText}" Style="{StaticResource PeriodCount}" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -68,10 +85,10 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMonthlyTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Source={x:Static res:AppStrings.MonthlyTasks}, StringFormat='🌙 {0}'}" TextColor="White" FontSize="22" FontAttributes="Bold" />
-                            <Label Text="{x:Static res:AppStrings.MonthlyDesc}" TextColor="#FFD1DC" FontSize="14" />
-                            <Label Text="{Binding MonthlyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding Source={x:Static res:AppStrings.MonthlyTasks}, StringFormat='🌙 {0}'}" Style="{StaticResource PeriodTitle}" />
+                            <Label Text="{x:Static res:AppStrings.MonthlyDesc}" Style="{StaticResource PeriodDesc}" />
+                            <Label Text="{Binding MonthlyTaskCountText}" Style="{StaticResource PeriodCount}" />
                         </VerticalStackLayout>
                     </Border>
 
@@ -80,10 +97,10 @@
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnYearlyTapped" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Source={x:Static res:AppStrings.YearlyTasks}, StringFormat='🌟 {0}'}" TextColor="White" FontSize="22" FontAttributes="Bold" />
-                            <Label Text="{x:Static res:AppStrings.YearlyDesc}" TextColor="#FFD1DC" FontSize="14" />
-                            <Label Text="{Binding YearlyTaskCountText}" TextColor="#FFD700" FontSize="18" FontAttributes="Bold" Margin="0,5,0,0" />
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{Binding Source={x:Static res:AppStrings.YearlyTasks}, StringFormat='🌟 {0}'}" Style="{StaticResource PeriodTitle}" />
+                            <Label Text="{x:Static res:AppStrings.YearlyDesc}" Style="{StaticResource PeriodDesc}" />
+                            <Label Text="{Binding YearlyTaskCountText}" Style="{StaticResource PeriodCount}" />
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>

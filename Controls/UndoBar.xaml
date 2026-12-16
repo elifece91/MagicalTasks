@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Alttan çıkan "Görev silindi · Geri al" çubuğu -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             x:Class="ToDoListApp.Controls.UndoBar"
+             IsVisible="False"
+             VerticalOptions="End"
+             Margin="16,0,16,96">
+    <Border x:Name="Bar" Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassStrong}" Padding="16,6,8,6">
+        <Grid ColumnDefinitions="*, Auto">
+            <Label x:Name="MessageLabel" TextColor="White" FontSize="15" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="{x:Static res:AppStrings.Undo}" Clicked="OnUndoClicked"
+                    Style="{StaticResource PrimaryButton}" HeightRequest="38" Padding="16,0" />
+        </Grid>
+    </Border>
+</ContentView>

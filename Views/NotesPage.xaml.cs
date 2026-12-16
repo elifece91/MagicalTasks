@@ -1,4 +1,3 @@
-using ToDoListApp.Services;
 using ToDoListApp.ViewModels;
 
 namespace ToDoListApp.Views;
@@ -23,11 +22,5 @@ public partial class NotesPage : ContentPage
     private void OnReorderCompleted(object? sender, EventArgs e)
     {
         _viewModel.ReorderCompletedCommand.Execute(null);
-    }
-
-    private async void OnBackClicked(object? sender, EventArgs e)
-    {
-        AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync("..");
     }
 }
