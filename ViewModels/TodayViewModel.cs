@@ -58,23 +58,8 @@ public partial class TodayViewModel : ObservableObject
     public async Task LoadAsync()
     {
         var all = await _taskService.GetAllAsync();
-        var today = DateTime.Today;
-
-        var overdue = all
-            .Where(t => t.Period == TaskPeriod.None && !t.IsCompleted && t.DueDate < today)
-            .OrderBy(t => t.DueDate).ThenBy(t => t.Sequence).ToList();
-
-        var dueToday = all
-            .Where(t => t.Period == TaskPeriod.None && t.DueDate == today)
-            .OrderBy(t => t.IsCompleted).ThenBy(t => t.Sequence).ToList();
-
-        var routine = all
-            .Where(t => t.IsScheduledOn(today))
-            .OrderBy(t => t.Sequence).ToList();
-
-        var thisWeek = all
-            .Where(t => t.Period == TaskPeriod.Weekly && !t.IsCompleted)
-            .OrderBy(t => t.Sequence).ToList();
+        var plan = new TodayPlan(all, DateTime.Today);
+        var (overdue, dueToday, routine, thisWeek) = (plan.Overdue, plan.DueToday, plan.Routine, plan.ThisWeek);
 
         var groups = new ObservableCollection<TaskGroup>();
         if (overdue.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionOverdue, Icons.Warning, overdue, isWarning: true));
@@ -83,8 +68,8 @@ public partial class TodayViewModel : ObservableObject
         if (thisWeek.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionWeek, Icons.Calendar, thisWeek));
         Groups = groups;
 
-        // İlerleme çubuğu sadece bugüne ait olanları sayar (haftalıklar hariç)
-        _todayItems = overdue.Concat(dueToday).Concat(routine).ToList();
+        _todayItems = plan.TodayItems;
+        WidgetService.Publish(plan);
 
         Greeting = AppStrings.Greeting();
         DateText = AppStrings.TodayDateText;

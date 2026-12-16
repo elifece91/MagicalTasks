@@ -212,6 +212,7 @@ public class TaskService
     {
         var tasks = await _db.GetTasksAsync();
         await ReminderService.RefreshDailyReminderAsync(tasks);
+        WidgetService.Publish(new TodayPlan(tasks, DateTime.Today));
     }
 
     private static void Vibrate()

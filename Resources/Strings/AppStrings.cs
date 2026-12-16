@@ -129,6 +129,11 @@ public static class AppStrings
     public static string StatsStartHint => T("Complete a task to light your first star", "İlk yıldızını yakmak için bir görev tamamla");
     public static string StatsBestDayFormat => T("Brightest day: {0} · {1} tasks", "En parlak gün: {0} · {1} görev");
     public static string StatsActiveDaysFormat => T("{0} active days recorded", "{0} aktif gün kaydedildi");
+    public static string WidgetTitle => T("Today's spells", "Bugünün büyüleri");
+    public static string WidgetAllDone => T("All of today's spells are done! 🧚", "Bugünün tüm büyüleri tamam! 🧚");
+    public static string WidgetNothing => T("A quiet day. Tap to add a spell ✨", "Sakin bir gün. Büyü eklemek için dokun ✨");
+    public static string WidgetMoreFormat => T("+{0} more", "+{0} görev daha");
+    public static string WidgetNewDay => T("A new day dawned ✨ Tap to see your spells", "Yeni bir gün doğdu ✨ Büyülerini görmek için dokun");
     public static string SwipeComplete => T("Done", "Tamam");
     public static string Add => T("Add", "Ekle");
     public static string Info => T("Info", "Bilgi");
