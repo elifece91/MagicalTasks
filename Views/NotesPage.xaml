@@ -72,6 +72,11 @@
                             <Border BackgroundColor="{DynamicResource NightGlass}" StrokeThickness="2" Padding="20,16,10,16" StrokeShape="RoundRectangle 20"
                                     Stroke="{DynamicResource MagicStrokeBrush}">
                                 <Border.Triggers>
+                                    <!-- Renkli parşömen -->
+                                    <DataTrigger TargetType="Border" Binding="{Binding HasColor}" Value="True">
+                                        <Setter Property="Stroke" Value="{Binding ColorStroke}" />
+                                        <Setter Property="BackgroundColor" Value="{Binding ColorTint}" />
+                                    </DataTrigger>
                                     <!-- Sabitlenen notlar altın çerçeveli -->
                                     <DataTrigger TargetType="Border" Binding="{Binding IsPinned}" Value="True">
                                         <Setter Property="Stroke" Value="{DynamicResource Highlight}" />

@@ -21,6 +21,7 @@ public partial class NoteEditorViewModel : ObservableObject
     // Son kaydedilen hali (gereksiz kayıt yapmamak için)
     private string _savedTitle = string.Empty;
     private string _savedContent = string.Empty;
+    private string _savedColor = string.Empty;
 
     private int _noteId;
     public int NoteId
@@ -42,6 +43,32 @@ public partial class NoteEditorViewModel : ObservableObject
     [ObservableProperty]
     private string _headerText = AppStrings.NewScroll;
 
+    // Parşömen rengi
+    [ObservableProperty]
+    private string _colorKey = string.Empty;
+
+    [ObservableProperty]
+    private Color _tintColor = Colors.Transparent;
+
+    public IReadOnlyList<NoteColorOption> ColorOptions { get; } =
+        NoteColors.All.Select(c => new NoteColorOption(c)).ToList();
+
+    partial void OnColorKeyChanged(string value)
+    {
+        foreach (var option in ColorOptions)
+            option.IsSelected = option.Key == value;
+        TintColor = NoteColors.Get(value).Tint;
+        ScheduleAutoSave();
+    }
+
+    [RelayCommand]
+    private void PickColor(NoteColorOption option)
+    {
+        if (option == null || option.Key == ColorKey) return;
+        AudioService.PlayWaterDrop();
+        ColorKey = option.Key;
+    }
+
     public NoteEditorViewModel(DatabaseService databaseService)
     {
         _databaseService = databaseService;
@@ -55,8 +82,11 @@ public partial class NoteEditorViewModel : ObservableObject
         HeaderText = _currentNote == null ? AppStrings.NewScroll : AppStrings.EditScroll;
         Title = _currentNote?.Title ?? string.Empty;
         Content = _currentNote?.Content ?? string.Empty;
+        ColorKey = _currentNote?.ColorKey ?? string.Empty;
+        OnColorKeyChanged(ColorKey); // ilk açılışta seçim halkası için
         _savedTitle = Title;
         _savedContent = Content;
+        _savedColor = ColorKey;
         _isLoading = false;
     }
 
@@ -98,7 +128,8 @@ public partial class NoteEditorViewModel : ObservableObject
         {
             var title = Title ?? string.Empty;
             var content = Content ?? string.Empty;
-            if (title == _savedTitle && content == _savedContent)
+            var color = ColorKey ?? string.Empty;
+            if (title == _savedTitle && content == _savedContent && color == _savedColor)
                 return;
 
             bool isEmpty = string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(content);
@@ -117,6 +148,7 @@ public partial class NoteEditorViewModel : ObservableObject
                 _currentNote ??= new NoteItem { CreatedAt = DateTime.Now };
                 _currentNote.Title = title.Trim();
                 _currentNote.Content = content;
+                _currentNote.ColorKey = color;
                 _currentNote.UpdatedAt = DateTime.Now;
                 await _databaseService.SaveNoteAsync(_currentNote);
                 if (isNew)
@@ -125,6 +157,7 @@ public partial class NoteEditorViewModel : ObservableObject
 
             _savedTitle = title;
             _savedContent = content;
+            _savedColor = color;
         }
         finally
         {
@@ -137,7 +170,8 @@ public partial class NoteEditorViewModel : ObservableObject
     private async Task DoneAsync()
     {
         _autoSaveCts?.Cancel();
-        bool changed = (Title ?? string.Empty) != _savedTitle || (Content ?? string.Empty) != _savedContent;
+        bool changed = (Title ?? string.Empty) != _savedTitle || (Content ?? string.Empty) != _savedContent
+                       || (ColorKey ?? string.Empty) != _savedColor;
         await PersistAsync();
         if (changed)
             AudioService.PlayWaterDrop();

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using SQLite;
 
 namespace ToDoListApp.Models;
@@ -16,6 +17,18 @@ public class NoteItem : ObservableModel
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
     public int Sequence { get; set; }
+
+    // Parşömen rengi (boş = varsayılan)
+    public string ColorKey { get; set; } = string.Empty;
+
+    [Ignore, JsonIgnore]
+    public bool HasColor => !string.IsNullOrEmpty(ColorKey);
+
+    [Ignore, JsonIgnore]
+    public Color ColorStroke => NoteColors.Get(ColorKey).Stroke;
+
+    [Ignore, JsonIgnore]
+    public Color ColorTint => NoteColors.Get(ColorKey).Tint;
 
     // Sabitlenen notlar listenin en üstünde durur
     private bool _isPinned;
