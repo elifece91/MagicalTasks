@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using ToDoListApp.Services;
 
 namespace ToDoListApp;
 
@@ -11,6 +11,12 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		var window = new Window(new AppShell());
+
+		// Uygulama arka plana geçince şelale sesi dursun, geri dönünce devam etsin
+		window.Stopped += (_, _) => AudioService.PauseAmbient();
+		window.Resumed += async (_, _) => await AudioService.StartAmbientAsync();
+
+		return window;
 	}
 }

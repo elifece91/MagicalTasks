@@ -5,16 +5,12 @@ namespace ToDoListApp.Services;
 
 public class DatabaseService
 {
-    // 1. Sarı uyarıyı çözmek için '_connection' yanına '?' ekledik. 
-    // Bu C#'a "Bu kablo başta takılı (dolu) olmayabilir, sorun etme" demektir.
     private SQLiteAsyncConnection? _connection;
-
     private readonly string _dbPath;
 
     public DatabaseService()
     {
-        string dbName = "TodoList.db3";
-        _dbPath = Path.Combine(FileSystem.AppDataDirectory, dbName);
+        _dbPath = Path.Combine(FileSystem.AppDataDirectory, "TodoList.db3");
     }
 
     public async Task InitAsync()
@@ -23,64 +19,88 @@ public class DatabaseService
             return;
 
         _connection = new SQLiteAsyncConnection(_dbPath);
+        // CreateTable, modele yeni eklenen sütunları (IsPinned, ReminderAt) mevcut tabloya da otomatik ekler
         await _connection.CreateTableAsync<TodoItem>();
         await _connection.CreateTableAsync<NoteItem>();
     }
 
-    // 2. GETİR (READ): Tüm görevleri veritabanından okuyup liste olarak verir
+    // --- GÖREVLER ---
+
     public async Task<List<TodoItem>> GetTasksAsync()
     {
-        await InitAsync(); // Önce motorun çalıştığından emin ol
-        return await _connection!.Table<TodoItem>().ToListAsync(); // Tablodaki her şeyi listeye çevir ve gönder
+        await InitAsync();
+        return await _connection!.Table<TodoItem>().ToListAsync();
     }
 
-    // 3. KAYDET / GÜNCELLE (CREATE & UPDATE): Görevi veritabanına yazar
+    // Id 0 ise yeni görevdir (EKLE), değilse eski görevdir (GÜNCELLE)
     public async Task<int> SaveTaskAsync(TodoItem item)
     {
         await InitAsync();
-        
-        // Eğer görevin Id'si 0'dan büyükse (Yani veritabanı buna daha önce bir numara vermişse) bu eski bir görevdir, sadece GÜNCELLE.
-        if (item.Id != 0)
-        {
-            return await _connection!.UpdateAsync(item);
-        }
-        // Eğer Id 0 ise (Yepyeni bir görevse) onu yepyeni bir satır olarak EKLE.
-        else
-        {
-            return await _connection!.InsertAsync(item);
-        }
+        return item.Id != 0
+            ? await _connection!.UpdateAsync(item)
+            : await _connection!.InsertAsync(item);
     }
 
-    // 4. SİL (DELETE): Görevi veritabanından kalıcı olarak siler
+    // Birden fazla görevi tek seferde günceller (sıralama değişince hızlı olsun diye)
+    public async Task SaveTasksAsync(IEnumerable<TodoItem> items)
+    {
+        await InitAsync();
+        await _connection!.UpdateAllAsync(items, runInTransaction: true);
+    }
+
     public async Task<int> DeleteTaskAsync(TodoItem item)
     {
         await InitAsync();
         return await _connection!.DeleteAsync(item);
     }
-    // --- NOTLAR (NOTES) İÇİN İŞLEMLER ---
+
+    // --- NOTLAR ---
 
     public async Task<List<NoteItem>> GetNotesAsync()
     {
         await InitAsync();
-        return await _connection!.Table<NoteItem>().OrderByDescending(n => n.UpdatedAt).ToListAsync();
+        return await _connection!.Table<NoteItem>().ToListAsync();
+    }
+
+    public async Task<NoteItem?> GetNoteAsync(int id)
+    {
+        await InitAsync();
+        return await _connection!.Table<NoteItem>().Where(n => n.Id == id).FirstOrDefaultAsync();
     }
 
     public async Task<int> SaveNoteAsync(NoteItem item)
     {
         await InitAsync();
-        if (item.Id != 0)
-        {
-            return await _connection!.UpdateAsync(item);
-        }
-        else
-        {
-            return await _connection!.InsertAsync(item);
-        }
+        return item.Id != 0
+            ? await _connection!.UpdateAsync(item)
+            : await _connection!.InsertAsync(item);
+    }
+
+    public async Task SaveNotesAsync(IEnumerable<NoteItem> items)
+    {
+        await InitAsync();
+        await _connection!.UpdateAllAsync(items, runInTransaction: true);
     }
 
     public async Task<int> DeleteNoteAsync(NoteItem item)
     {
         await InitAsync();
         return await _connection!.DeleteAsync(item);
+    }
+
+    // --- YEDEKTEN GERİ YÜKLEME ---
+    // Tüm görev ve notları siler, yedektekileri yazar (hepsi ya olur ya hiç olmaz)
+    public async Task ReplaceAllAsync(List<TodoItem> tasks, List<NoteItem> notes)
+    {
+        await InitAsync();
+        await _connection!.RunInTransactionAsync(db =>
+        {
+            db.DeleteAll<TodoItem>();
+            db.DeleteAll<NoteItem>();
+            foreach (var task in tasks)
+                db.Insert(task, "OR REPLACE");
+            foreach (var note in notes)
+                db.Insert(note, "OR REPLACE");
+        });
     }
 }

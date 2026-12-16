@@ -1,0 +1,81 @@
+using System.Text.Json;
+using ToDoListApp.Models;
+using ToDoListApp.Resources.Strings;
+
+namespace ToDoListApp.Services;
+
+// Görev ve notları bir JSON dosyasına yedekler / geri yükler
+public class BackupService
+{
+    private readonly DatabaseService _databaseService;
+
+    public BackupService(DatabaseService databaseService)
+    {
+        _databaseService = databaseService;
+    }
+
+    // Yedek dosyası oluşturup paylaşım ekranını açar (Drive'a, e-postaya, dosyalara kaydedilebilir)
+    public async Task ExportAsync()
+    {
+        var data = new BackupData
+        {
+            ExportedAt = DateTime.Now,
+            Tasks = await _databaseService.GetTasksAsync(),
+            Notes = await _databaseService.GetNotesAsync(),
+            Folders = SettingsService.Folders
+        };
+
+        var fileName = $"MagicalTasks-backup-{DateTime.Now:yyyy-MM-dd}.json";
+        var path = Path.Combine(FileSystem.CacheDirectory, fileName);
+
+        await using (var stream = File.Create(path))
+        {
+            await JsonSerializer.SerializeAsync(stream, data, BackupJsonContext.Default.BackupData);
+        }
+
+        await Share.Default.RequestAsync(new ShareFileRequest
+        {
+            Title = AppStrings.ExportShareTitle,
+            File = new ShareFile(path, "application/json")
+        });
+    }
+
+    // Kullanıcının seçtiği yedek dosyasını okur. Okuyamazsa null döner.
+    public async Task<BackupData?> PickBackupAsync()
+    {
+        var jsonType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+        {
+            { DevicePlatform.Android, new[] { "application/json", "application/octet-stream", "text/plain" } },
+            { DevicePlatform.iOS, new[] { "public.json", "public.text" } },
+            { DevicePlatform.MacCatalyst, new[] { "public.json", "public.text" } },
+            { DevicePlatform.WinUI, new[] { ".json" } },
+        });
+
+        var file = await FilePicker.Default.PickAsync(new PickOptions { FileTypes = jsonType });
+        if (file == null)
+            return null; // Kullanıcı vazgeçti
+
+        try
+        {
+            await using var stream = await file.OpenReadAsync();
+            var data = await JsonSerializer.DeserializeAsync(stream, BackupJsonContext.Default.BackupData);
+            if (data == null || data.Version < 1)
+                throw new InvalidDataException();
+            return data;
+        }
+        catch
+        {
+            throw new InvalidDataException(AppStrings.ImportFailed);
+        }
+    }
+
+    public async Task RestoreAsync(BackupData data)
+    {
+        await _databaseService.ReplaceAllAsync(data.Tasks, data.Notes);
+        SettingsService.Folders = data.Folders
+            .Where(f => !string.IsNullOrWhiteSpace(f) && f != CategoryChip.AllKey)
+            .Distinct()
+            .ToList();
+        await ReminderService.RescheduleAllAsync(data.Tasks);
+    }
+}

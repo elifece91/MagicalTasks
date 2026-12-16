@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.SettingsPage"
+             x:DataType="viewmodels:SettingsViewModel"
+             Title="{x:Static res:AppStrings.Settings}">
+
+    <ContentPage.Resources>
+        <LinearGradientBrush x:Key="MagicStroke" EndPoint="1,1">
+            <GradientStop Color="#FF1493" Offset="0.0" />
+            <GradientStop Color="#FFD700" Offset="1.0" />
+        </LinearGradientBrush>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="#99000015" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+            <Setter Property="Stroke" Value="{StaticResource MagicStroke}" />
+        </Style>
+        <Style x:Key="SettingTitle" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="SettingDesc" TargetType="Label">
+            <Setter Property="TextColor" Value="#FFD1DC" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="MagicSwitch" TargetType="Switch">
+            <Setter Property="OnColor" Value="#FF1493" />
+            <Setter Property="ThumbColor" Value="#FFD700" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="OutlineButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#55000015" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BorderColor" Value="#FF1493" />
+            <Setter Property="BorderWidth" Value="2" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="HeightRequest" Value="46" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Image Source="fantasy_library.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <BoxView BackgroundColor="#99000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <Grid RowDefinitions="Auto, *">
+            <!-- Başlık -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,10">
+                <Button Grid.Column="0" Text="⬅" Command="{Binding BackCommand}" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="24" FontAttributes="Bold" Padding="0" WidthRequest="44"/>
+                <Label Grid.Column="1" Text="{x:Static res:AppStrings.Settings}" TextColor="#FFD700" FontFamily="FantasyFont" FontSize="40" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                    </Label.Shadow>
+                </Label>
+                <BoxView Grid.Column="2" WidthRequest="44" BackgroundColor="Transparent"/>
+            </Grid>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="16" Padding="20,0,20,30">
+
+                    <!-- Ses efektleri -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="{x:Static res:AppStrings.SoundEffects}" Style="{StaticResource SettingTitle}" />
+                            <Switch Grid.Column="1" IsToggled="{Binding SoundEffectsEnabled}" Style="{StaticResource MagicSwitch}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Şelale sesi -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                            <Label Text="{x:Static res:AppStrings.Ambience}" Style="{StaticResource SettingTitle}" />
+                            <Label Grid.Row="1" Text="{x:Static res:AppStrings.AmbienceDesc}" Style="{StaticResource SettingDesc}" />
+                            <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding AmbientEnabled}" Style="{StaticResource MagicSwitch}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Günlük hatırlatma -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                <Label Text="{x:Static res:AppStrings.DailyReminder}" Style="{StaticResource SettingTitle}" />
+                                <Label Grid.Row="1" Text="{x:Static res:AppStrings.DailyReminderDesc}" Style="{StaticResource SettingDesc}" />
+                                <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding DailyReminderEnabled}" Style="{StaticResource MagicSwitch}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding DailyReminderEnabled}">
+                                <Label Text="{x:Static res:AppStrings.ReminderTime}" TextColor="#FFD700" FontSize="16" VerticalOptions="Center" />
+                                <TimePicker Grid.Column="1" Time="{Binding DailyReminderTime}" Format="HH:mm"
+                                            TextColor="White" FontSize="20" FontAttributes="Bold" BackgroundColor="Transparent" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Yedekleme -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{x:Static res:AppStrings.Backup}" Style="{StaticResource SettingTitle}" />
+                            <Label Text="{x:Static res:AppStrings.BackupDesc}" Style="{StaticResource SettingDesc}" />
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0,5,0,0">
+                                <Button Grid.Column="0" Text="{x:Static res:AppStrings.Export}" Command="{Binding ExportCommand}" Style="{StaticResource OutlineButton}" />
+                                <Button Grid.Column="1" Text="{x:Static res:AppStrings.Import}" Command="{Binding ImportCommand}" Style="{StaticResource OutlineButton}" />
+                            </Grid>
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#FF1493" HeightRequest="24" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Puan ver & Tanıtım -->
+                    <Button Text="{x:Static res:AppStrings.RateApp}" Command="{Binding RateCommand}" Style="{StaticResource OutlineButton}" BorderColor="#FFD700" />
+                    <Button Text="{x:Static res:AppStrings.ShowIntro}" Command="{Binding ShowIntroCommand}" Style="{StaticResource OutlineButton}" />
+
+                    <Label Text="{Binding VersionText}" TextColor="#AAFFFFFF" FontSize="12" HorizontalOptions="Center" Margin="0,10,0,0" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

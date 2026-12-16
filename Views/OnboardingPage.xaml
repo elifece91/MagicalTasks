@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             x:Class="ToDoListApp.Views.OnboardingPage"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid>
+        <!-- Ana sayfadaki büyülü orman -->
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <BoxView BackgroundColor="#66000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+
+        <Grid.GestureRecognizers>
+            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft" />
+            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight" />
+        </Grid.GestureRecognizers>
+
+        <Grid RowDefinitions="Auto, *, Auto" Padding="24,20,24,40">
+
+            <!-- Geç -->
+            <Button Grid.Row="0" x:Name="SkipButton" Text="{x:Static res:AppStrings.Skip}" Clicked="OnFinishClicked"
+                    HorizontalOptions="End" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="16" />
+
+            <!-- Adım içeriği -->
+            <VerticalStackLayout Grid.Row="1" x:Name="StepContent" VerticalOptions="Center" Spacing="20">
+                <Label x:Name="StepEmoji" FontSize="72" HorizontalOptions="Center" />
+                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="44" TextColor="#FFD1DC"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                    </Label.Shadow>
+                </Label>
+                <Border BackgroundColor="#99000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
+                    <Border.Stroke>
+                        <LinearGradientBrush EndPoint="1,1">
+                            <GradientStop Color="#FF1493" Offset="0.0" />
+                            <GradientStop Color="#FFD700" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Stroke>
+                    <Label x:Name="StepText" TextColor="White" FontSize="17" HorizontalTextAlignment="Center" LineHeight="1.2" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Noktalar ve İleri butonu -->
+            <VerticalStackLayout Grid.Row="2" Spacing="24">
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <BoxView x:Name="Dot0" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
+                    <BoxView x:Name="Dot1" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
+                    <BoxView x:Name="Dot2" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
+                </HorizontalStackLayout>
+
+                <Button x:Name="NextButton" Clicked="OnNextClicked"
+                        BackgroundColor="#FF1493" TextColor="White" FontAttributes="Bold" FontSize="18"
+                        CornerRadius="28" HeightRequest="56" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
 
 namespace ToDoListApp;
 
@@ -9,6 +10,7 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			.UseLocalNotification() // Hatırlatıcı bildirimleri
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -20,19 +22,26 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
-        // Dependency Injection Kayıtları (State Loss yaşamamak için)
+        // Dependency Injection Kayıtları
         builder.Services.AddSingleton<Services.DatabaseService>();
+        builder.Services.AddSingleton<Services.BackupService>();
+
         builder.Services.AddSingleton<ViewModels.HomeViewModel>();
         builder.Services.AddTransient<Views.HomePage>();
+
         builder.Services.AddSingleton<ViewModels.TaskListViewModel>();
         builder.Services.AddTransient<Views.TaskListPage>();
         builder.Services.AddTransient<Views.PeriodsPage>();
-        
-        // Notes Feature
+
+        // Notlar
         builder.Services.AddSingleton<ViewModels.NotesViewModel>();
         builder.Services.AddTransient<Views.NotesPage>();
         builder.Services.AddTransient<ViewModels.NoteEditorViewModel>();
         builder.Services.AddTransient<Views.NoteEditorPage>();
+
+        // Ayarlar
+        builder.Services.AddTransient<ViewModels.SettingsViewModel>();
+        builder.Services.AddTransient<Views.SettingsPage>();
 
 		return builder.Build();
 	}

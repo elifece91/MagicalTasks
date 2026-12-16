@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="ToDoListApp.Views.HomePage">
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.HomePage"
+             x:DataType="viewmodels:HomeViewModel">
 
     <Grid>
         <!-- Arka Plan Görseli (Z Katmanı En Alt) -->
-        <Image Source="fantasy_bg.png" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
 
-        <VerticalStackLayout Spacing="40" 
-                             VerticalOptions="Center" 
+        <!-- Üst Köşe Butonları: Şelale sesi ve Ayarlar -->
+        <Grid ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,0" VerticalOptions="Start">
+            <Button Grid.Column="0" Text="{Binding AmbientIcon}" Command="{Binding ToggleAmbientCommand}"
+                    BackgroundColor="#55000015" BorderColor="#FF1493" BorderWidth="1" CornerRadius="22"
+                    WidthRequest="44" HeightRequest="44" Padding="0" FontSize="20" />
+            <Button Grid.Column="2" Text="⚙️" Clicked="OnSettingsClicked"
+                    BackgroundColor="#55000015" BorderColor="#FF1493" BorderWidth="1" CornerRadius="22"
+                    WidthRequest="44" HeightRequest="44" Padding="0" FontSize="20" />
+        </Grid>
+
+        <VerticalStackLayout Spacing="30"
+                             VerticalOptions="Center"
                              HorizontalOptions="Center"
                              Padding="20">
-            
-            <!-- Karşılama Yazısı (Kısaltıldı ve Parlayan Gölge Efektli) -->
-            <Label Text="Welcome" 
+
+            <!-- Karşılama Yazısı (Parlayan Gölge Efektli) -->
+            <Label Text="{x:Static res:AppStrings.Welcome}"
                    FontFamily="FantasyFont"
-                   TextColor="#FFD1DC" 
-                   FontSize="84"
+                   TextColor="#FFD1DC"
+                   FontSize="76"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    HorizontalTextAlignment="Center">
@@ -25,26 +38,39 @@
                 </Label.Shadow>
             </Label>
 
-            <!-- Bekleyen Görev İstatistiği (Estetik Yazı Tipi) -->
-            <Label Text="{Binding PendingTasksText}" 
+            <!-- Bekleyen Görev İstatistiği -->
+            <Label Text="{Binding PendingTasksText}"
                    FontFamily="FantasyFont"
-                   TextColor="#FFD1DC" 
+                   TextColor="#FFD1DC"
                    FontSize="34"
-                   HorizontalOptions="Center">
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center">
                 <Label.Shadow>
                     <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
                 </Label.Shadow>
             </Label>
 
+            <!-- Seri ve Mana -->
+            <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#FF1493"
+                        BackgroundColor="#77000015" Padding="14,6" IsVisible="{Binding HasStreak}">
+                    <Label Text="{Binding StreakText}" TextColor="#FFD700" FontSize="15" FontAttributes="Bold" />
+                </Border>
+                <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#FFD700"
+                        BackgroundColor="#77000015" Padding="14,6">
+                    <Label Text="{Binding ManaText}" TextColor="#FFD700" FontSize="15" FontAttributes="Bold" />
+                </Border>
+            </HorizontalStackLayout>
+
             <!-- Butonlar Bölümü (Sihirli Cam Efekti) -->
-            <VerticalStackLayout Spacing="25" Margin="0,30,0,0" HorizontalOptions="Center">
-                
+            <VerticalStackLayout Spacing="25" Margin="0,20,0,0" HorizontalOptions="Center">
+
                 <!-- Notes Button -->
-                <Border StrokeShape="RoundRectangle 32" 
-                        StrokeThickness="2" 
-                        BackgroundColor="#77000015" 
-                        Padding="0" 
-                        WidthRequest="260" 
+                <Border StrokeShape="RoundRectangle 32"
+                        StrokeThickness="2"
+                        BackgroundColor="#77000015"
+                        Padding="0"
+                        WidthRequest="260"
                         HeightRequest="65">
                     <Border.Stroke>
                         <LinearGradientBrush EndPoint="1,1">
@@ -55,25 +81,25 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNotesClicked" />
                     </Border.GestureRecognizers>
-                    
-                    <Label Text="📝 Notes" 
-                           TextColor="White" 
-                           FontAttributes="Bold" 
-                           FontSize="24" 
-                           HorizontalOptions="Center" 
+
+                    <Label Text="{x:Static res:AppStrings.NotesButton}"
+                           TextColor="White"
+                           FontAttributes="Bold"
+                           FontSize="24"
+                           HorizontalOptions="Center"
                            VerticalOptions="Center">
                         <Label.Shadow>
                             <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
                         </Label.Shadow>
                     </Label>
                 </Border>
-                
+
                 <!-- Tasks Button -->
-                <Border StrokeShape="RoundRectangle 32" 
-                        StrokeThickness="2" 
-                        BackgroundColor="#77000015" 
-                        Padding="0" 
-                        WidthRequest="260" 
+                <Border StrokeShape="RoundRectangle 32"
+                        StrokeThickness="2"
+                        BackgroundColor="#77000015"
+                        Padding="0"
+                        WidthRequest="260"
                         HeightRequest="65">
                     <Border.Stroke>
                         <LinearGradientBrush EndPoint="1,1">
@@ -84,12 +110,12 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnViewTasksClicked" />
                     </Border.GestureRecognizers>
-                    
-                    <Label Text="📋 Tasks" 
-                           TextColor="White" 
-                           FontAttributes="Bold" 
-                           FontSize="24" 
-                           HorizontalOptions="Center" 
+
+                    <Label Text="{x:Static res:AppStrings.TasksButton}"
+                           TextColor="White"
+                           FontAttributes="Bold"
+                           FontSize="24"
+                           HorizontalOptions="Center"
                            VerticalOptions="Center">
                         <Label.Shadow>
                             <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>

@@ -1,0 +1,97 @@
+using System.Text.Json;
+
+namespace ToDoListApp.Services;
+
+// Kullanıcı ayarları ve küçük bilgiler telefonda (Preferences) saklanır.
+public static class SettingsService
+{
+    public static bool SoundEffectsEnabled
+    {
+        get => Preferences.Default.Get(nameof(SoundEffectsEnabled), true);
+        set => Preferences.Default.Set(nameof(SoundEffectsEnabled), value);
+    }
+
+    public static bool AmbientEnabled
+    {
+        get => Preferences.Default.Get(nameof(AmbientEnabled), false);
+        set => Preferences.Default.Set(nameof(AmbientEnabled), value);
+    }
+
+    public static bool DailyReminderEnabled
+    {
+        get => Preferences.Default.Get(nameof(DailyReminderEnabled), false);
+        set => Preferences.Default.Set(nameof(DailyReminderEnabled), value);
+    }
+
+    // Varsayılan hatırlatma saati: 09:00
+    public static TimeSpan DailyReminderTime
+    {
+        get => TimeSpan.FromTicks(Preferences.Default.Get(nameof(DailyReminderTime), TimeSpan.FromHours(9).Ticks));
+        set => Preferences.Default.Set(nameof(DailyReminderTime), value.Ticks);
+    }
+
+    public static bool OnboardingDone
+    {
+        get => Preferences.Default.Get(nameof(OnboardingDone), false);
+        set => Preferences.Default.Set(nameof(OnboardingDone), value);
+    }
+
+    // Kullanıcının oluşturduğu klasörler (içinde görev olmasa bile kaybolmasın diye)
+    public static List<string> Folders
+    {
+        get
+        {
+            var json = Preferences.Default.Get(nameof(Folders), string.Empty);
+            if (string.IsNullOrEmpty(json))
+                return new List<string>();
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
+        }
+        set => Preferences.Default.Set(nameof(Folders), JsonSerializer.Serialize(value));
+    }
+
+    // --- Mana & Seri ---
+    public static int Mana
+    {
+        get => Preferences.Default.Get(nameof(Mana), 0);
+        set => Preferences.Default.Set(nameof(Mana), value);
+    }
+
+    public static int Streak
+    {
+        get => Preferences.Default.Get(nameof(Streak), 0);
+        set => Preferences.Default.Set(nameof(Streak), value);
+    }
+
+    // Son görev tamamlanan gün (yyyy-MM-dd)
+    public static string LastCompletionDay
+    {
+        get => Preferences.Default.Get(nameof(LastCompletionDay), string.Empty);
+        set => Preferences.Default.Set(nameof(LastCompletionDay), value);
+    }
+
+    public static int TotalCompleted
+    {
+        get => Preferences.Default.Get(nameof(TotalCompleted), 0);
+        set => Preferences.Default.Set(nameof(TotalCompleted), value);
+    }
+
+    // Puanlama isteğinin gösterildiği son tamamlanan-görev sayısı (0 = hiç gösterilmedi)
+    public static int ReviewAskedAt
+    {
+        get => Preferences.Default.Get(nameof(ReviewAskedAt), 0);
+        set => Preferences.Default.Set(nameof(ReviewAskedAt), value);
+    }
+
+    public static bool ReviewDone
+    {
+        get => Preferences.Default.Get(nameof(ReviewDone), false);
+        set => Preferences.Default.Set(nameof(ReviewDone), value);
+    }
+}

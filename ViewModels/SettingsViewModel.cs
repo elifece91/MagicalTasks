@@ -1,0 +1,170 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ToDoListApp.Models;
+using ToDoListApp.Resources.Strings;
+using ToDoListApp.Services;
+
+namespace ToDoListApp.ViewModels;
+
+public partial class SettingsViewModel : ObservableObject
+{
+    private readonly DatabaseService _databaseService;
+    private readonly BackupService _backupService;
+    private bool _isLoading;
+
+    [ObservableProperty]
+    private bool _soundEffectsEnabled;
+
+    [ObservableProperty]
+    private bool _ambientEnabled;
+
+    [ObservableProperty]
+    private bool _dailyReminderEnabled;
+
+    [ObservableProperty]
+    private TimeSpan _dailyReminderTime;
+
+    [ObservableProperty]
+    private bool _isBusy;
+
+    public string VersionText => string.Format(AppStrings.VersionFormat, AppInfo.Current.VersionString);
+
+    public SettingsViewModel(DatabaseService databaseService, BackupService backupService)
+    {
+        _databaseService = databaseService;
+        _backupService = backupService;
+    }
+
+    public void Load()
+    {
+        _isLoading = true;
+        SoundEffectsEnabled = SettingsService.SoundEffectsEnabled;
+        AmbientEnabled = SettingsService.AmbientEnabled;
+        DailyReminderEnabled = SettingsService.DailyReminderEnabled;
+        DailyReminderTime = SettingsService.DailyReminderTime;
+        _isLoading = false;
+    }
+
+    partial void OnSoundEffectsEnabledChanged(bool value)
+    {
+        if (_isLoading) return;
+        SettingsService.SoundEffectsEnabled = value;
+        AudioService.PlayWaterDrop();
+    }
+
+    partial void OnAmbientEnabledChanged(bool value)
+    {
+        if (_isLoading) return;
+        SettingsService.AmbientEnabled = value;
+        if (value)
+            _ = AudioService.StartAmbientAsync();
+        else
+            AudioService.StopAmbient();
+    }
+
+    partial void OnDailyReminderEnabledChanged(bool value)
+    {
+        if (_isLoading) return;
+        _ = ApplyDailyReminderAsync(value);
+    }
+
+    partial void OnDailyReminderTimeChanged(TimeSpan value)
+    {
+        if (_isLoading) return;
+        SettingsService.DailyReminderTime = value;
+        _ = RefreshDailyReminderAsync();
+    }
+
+    private async Task ApplyDailyReminderAsync(bool enable)
+    {
+        if (enable && !await ReminderService.EnsurePermissionAsync())
+        {
+            // İzin verilmediyse anahtarı geri kapat
+            _isLoading = true;
+            DailyReminderEnabled = false;
+            _isLoading = false;
+            if (Shell.Current != null)
+                await Shell.Current.DisplayAlertAsync(AppStrings.DailyReminder, AppStrings.NotificationsDenied, AppStrings.Ok);
+            return;
+        }
+
+        SettingsService.DailyReminderEnabled = enable;
+        await RefreshDailyReminderAsync();
+    }
+
+    private async Task RefreshDailyReminderAsync()
+    {
+        var tasks = await _databaseService.GetTasksAsync();
+        await ReminderService.RefreshDailyReminderAsync(
+            tasks.Count(t => t.Period == TaskPeriod.Daily && !t.IsCompleted));
+    }
+
+    [RelayCommand]
+    private async Task ExportAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            await _backupService.ExportAsync();
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlertAsync(AppStrings.Backup, ex.Message, AppStrings.Ok);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var data = await _backupService.PickBackupAsync();
+            if (data == null)
+                return; // Vazgeçildi
+
+            bool confirm = await Shell.Current.DisplayAlertAsync(
+                AppStrings.ImportConfirmTitle,
+                string.Format(AppStrings.ImportConfirmFormat, data.Tasks.Count, data.Notes.Count),
+                AppStrings.Continue, AppStrings.Cancel);
+
+            if (!confirm)
+                return;
+
+            await _backupService.RestoreAsync(data);
+            AudioService.PlayComplete();
+            await Shell.Current.DisplayAlertAsync(AppStrings.Backup, AppStrings.ImportSuccess, AppStrings.Ok);
+        }
+        catch (Exception ex)
+        {
+            var message = ex is InvalidDataException ? AppStrings.ImportFailed : ex.Message;
+            await Shell.Current.DisplayAlertAsync(AppStrings.Backup, message, AppStrings.Ok);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task RateAsync() => ReviewService.OpenStorePageAsync();
+
+    [RelayCommand]
+    private async Task ShowIntroAsync()
+    {
+        await Shell.Current.Navigation.PushModalAsync(new Views.OnboardingPage());
+    }
+
+    [RelayCommand]
+    private async Task BackAsync()
+    {
+        AudioService.PlayWaterDrop();
+        await Shell.Current.GoToAsync("..");
+    }
+}

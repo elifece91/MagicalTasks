@@ -1,43 +1,42 @@
+using ToDoListApp.Services;
 using ToDoListApp.ViewModels;
 
 namespace ToDoListApp.Views;
 
 public partial class PeriodsPage : ContentPage
 {
+    private readonly TaskListViewModel _viewModel;
+
     public PeriodsPage(TaskListViewModel viewModel)
     {
         InitializeComponent();
+        _viewModel = viewModel;
         BindingContext = viewModel;
     }
 
-    private async void OnDailyTapped(object? sender, TappedEventArgs e)
+    protected override void OnAppearing()
     {
-        Services.AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period=Daily");
+        base.OnAppearing();
+        _viewModel.LoadTasksCommand.Execute(null); // Görev sayılarını güncelle
     }
 
+    private Task OpenPeriodAsync(string period)
+    {
+        AudioService.PlayWaterDrop();
+        return Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period={period}");
+    }
+
+    private async void OnDailyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Daily");
+
+    private async void OnWeeklyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Weekly");
+
+    private async void OnMonthlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Monthly");
+
+    private async void OnYearlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync("Yearly");
 
     private async void OnBackClicked(object? sender, EventArgs e)
     {
-        Services.AudioService.PlayWaterDrop();
+        AudioService.PlayWaterDrop();
         await Shell.Current.GoToAsync("..");
-    }
-
-    private async void OnWeeklyTapped(object? sender, TappedEventArgs e)
-    {
-        Services.AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period=Weekly");
-    }
-
-    private async void OnMonthlyTapped(object? sender, TappedEventArgs e)
-    {
-        Services.AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period=Monthly");
-    }
-
-    private async void OnYearlyTapped(object? sender, TappedEventArgs e)
-    {
-        Services.AudioService.PlayWaterDrop();
-        await Shell.Current.GoToAsync($"{nameof(TaskListPage)}?Period=Yearly");
     }
 }
