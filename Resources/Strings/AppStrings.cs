@@ -110,6 +110,8 @@ public static class AppStrings
     public static string Cancel => T("Cancel", "Vazgeç");
     public static string Save => T("Save", "Kaydet");
     public static string Delete => T("Delete", "Sil");
+    public static string SearchTasksPlaceholder => T("Search all tasks...", "Tüm görevlerde ara...");
+    public static string NoSearchResults => T("No spell matches that word", "Bu kelimeyle eşleşen bir büyü yok");
     public static string SwipeComplete => T("Done", "Tamam");
     public static string Add => T("Add", "Ekle");
     public static string Info => T("Info", "Bilgi");

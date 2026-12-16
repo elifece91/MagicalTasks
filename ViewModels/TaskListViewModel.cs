@@ -87,7 +87,57 @@ public partial class TaskListViewModel : ObservableObject
         RebuildCategories();
         RefreshList();
         UpdateCounts();
+        RunSearch();
     }
+
+    // --- ARAMA (Görevler sayfası) ---
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSearching;
+
+    [ObservableProperty]
+    private bool _noSearchResults;
+
+    public ObservableCollection<TodoItem> SearchResults { get; } = new();
+
+    public bool ShowPeriods => !IsSearching;
+
+    partial void OnIsSearchingChanged(bool value) => OnPropertyChanged(nameof(ShowPeriods));
+
+    partial void OnSearchTextChanged(string value) => RunSearch();
+
+    private void RunSearch()
+    {
+        var query = SearchText?.Trim() ?? string.Empty;
+        IsSearching = query.Length > 0;
+        SearchResults.Clear();
+        if (!IsSearching)
+        {
+            NoSearchResults = false;
+            return;
+        }
+
+        bool Has(string? text) => !string.IsNullOrEmpty(text) &&
+            text.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+
+        var matches = _allTasks
+            .Where(t => Has(t.Title) || Has(t.Description) ||
+                        t.Subtasks.Any(st => Has(st.Text)) || t.Categories.Any(Has))
+            .OrderBy(t => t.IsCompleted)
+            .ThenBy(t => t.Period)
+            .ThenBy(t => t.Sequence)
+            .Take(60);
+
+        foreach (var task in matches)
+            SearchResults.Add(task);
+        NoSearchResults = SearchResults.Count == 0;
+    }
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = string.Empty;
 
     // Klasörler = kullanıcının oluşturdukları + görevlerde geçenler
     private void RebuildCategories()

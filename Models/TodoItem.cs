@@ -208,4 +208,8 @@ public class TodoItem : ObservableModel
 
     [Ignore, JsonIgnore]
     public bool HasMeta => HasSubtitle || HasDueDate;
+
+    // Arama sonuçlarında görevin hangi listede olduğunu gösterir
+    [Ignore, JsonIgnore]
+    public string PeriodLabel => AppStrings.PeriodTitle(Period);
 }

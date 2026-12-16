@@ -24,8 +24,8 @@
     </ContentView.Resources>
 
     <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
-        <ContentView x:Name="DueHost">
-            <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasDueDate}">
+        <ContentView x:Name="DueHost" IsVisible="False">
+            <HorizontalStackLayout Style="{StaticResource MetaGroup}">
                 <Label x:Name="DueIcon" Text="{x:Static icons:Icons.Event}" Style="{StaticResource MetaIcon}" />
                 <Label Text="{Binding DueText}" Style="{StaticResource MetaText}" TextColor="{DynamicResource Highlight}">
                     <Label.Triggers>

@@ -36,4 +36,13 @@ public partial class PeriodsPage : ContentPage
     private async void OnMonthlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Monthly);
 
     private async void OnYearlyTapped(object? sender, TappedEventArgs e) => await OpenPeriodAsync(TaskPeriod.Yearly);
+
+    // Arama sonucuna dokununca düzenleyici açılır
+    private void OnSearchResultSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not CollectionView cv || e.CurrentSelection.FirstOrDefault() is not TodoItem task)
+            return;
+        cv.SelectedItem = null;
+        _viewModel.OpenTaskCommand.Execute(task);
+    }
 }
