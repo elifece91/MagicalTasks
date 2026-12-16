@@ -16,6 +16,31 @@ public class MagicTreeView : GraphicsView
         set => SetValue(GrowthProperty, value);
     }
 
+    // Canlılık 0..1: düştükçe yapraklar solar, dökülür, ağaç uykuya dalar
+    public static readonly BindableProperty VitalityProperty = BindableProperty.Create(
+        nameof(Vitality), typeof(double), typeof(MagicTreeView), 1.0,
+        propertyChanged: (b, _, n) => ((MagicTreeView)b)._drawable.TargetVitality = (double)n);
+
+    public double Vitality
+    {
+        get => (double)GetValue(VitalityProperty);
+        set => SetValue(VitalityProperty, value);
+    }
+
+    // Kış uykusu (tatil modu): hafif kar yağar, hale buz mavisine döner
+    public static readonly BindableProperty RestingProperty = BindableProperty.Create(
+        nameof(Resting), typeof(bool), typeof(MagicTreeView), false,
+        propertyChanged: (b, _, n) => ((MagicTreeView)b)._drawable.Resting = (bool)n);
+
+    public bool Resting
+    {
+        get => (bool)GetValue(RestingProperty);
+        set => SetValue(RestingProperty, value);
+    }
+
+    // Sulama animasyonu: tacın üstünden sihirli su damlaları yağar
+    public void PlayWater() => _drawable.WaterStart = _drawable.Time;
+
     private readonly MagicTreeDrawable _drawable = new();
     private IDispatcherTimer? _timer;
     private readonly DateTime _start = DateTime.Now;
@@ -53,6 +78,10 @@ internal sealed class MagicTreeDrawable : IDrawable
 {
     public float Time { get; set; }
     public double TargetGrowth { get; set; }
+    public double TargetVitality { get; set; } = 1;
+    public bool Resting { get; set; }
+    public float WaterStart { get; set; } = -100;
+    private double _shownVitality = 1;
 
     // Ekranda gösterilen büyüme hedefe doğru yumuşakça ilerler (açılışta ağaç "büyür")
     private double _shownGrowth;
@@ -89,8 +118,15 @@ internal sealed class MagicTreeDrawable : IDrawable
         float g = (float)_shownGrowth;
         float t = Time;
 
+        _shownVitality += (TargetVitality - _shownVitality) * 0.05;
+        float v = (float)Math.Clamp(_shownVitality, 0, 1);
+        // lush: 1 = ışıl ışıl (>= 0.85), 0 = kurumuş (<= 0.15); sleep: uykuya dalma (0.15 -> 0)
+        float lush = Math.Clamp((v - 0.15f) / 0.7f, 0f, 1f);
+        float sleep = Math.Clamp((0.15f - v) / 0.15f, 0f, 1f);
+
         var accent = ThemeService.GetColor("Accent", Colors.DeepPink);
         var highlight = ThemeService.GetColor("Highlight", Colors.Gold);
+        var haloColor = Resting ? Color.FromArgb("#8FC8FF") : accent;
 
         float w = rect.Width, h = rect.Height;
         float cx = w / 2f;
@@ -105,7 +141,7 @@ internal sealed class MagicTreeDrawable : IDrawable
         canvas.SaveState();
         canvas.SetFillPaint(new RadialGradientPaint
             {
-                GradientStops = [new PaintGradientStop(0f, accent.WithAlpha(0.32f)), new PaintGradientStop(1f, accent.WithAlpha(0f))],
+                GradientStops = [new PaintGradientStop(0f, haloColor.WithAlpha(0.32f * (0.25f + 0.75f * lush))), new PaintGradientStop(1f, haloColor.WithAlpha(0f))],
                 Center = new Point(0.5, 0.5),
                 Radius = 0.5
             },
@@ -133,13 +169,14 @@ internal sealed class MagicTreeDrawable : IDrawable
 
         if (g < 1f)
         {
-            DrawSeed(canvas, cx, groundY - moundH * 0.3f, g, t, accent, highlight, h);
-            DrawFireflies(canvas, cx, groundY - h * 0.2f, w * 0.3f, h * 0.15f, 3, t, highlight);
+            DrawSeed(canvas, cx, groundY - moundH * 0.3f, g, t, accent, Blend(highlight, Color.FromArgb("#8A8A99"), 1 - lush), h);
+            DrawFireflies(canvas, cx, groundY - h * 0.2f, w * 0.3f, h * 0.15f, (int)(3 * lush), t, highlight);
+            DrawMoodEffects(canvas, cx, groundY - h * 0.25f, w, h, groundY, t, lush, sleep);
             return;
         }
 
         // Gövde
-        float sway = MathF.Sin(t * 1.1f) * (0.012f + 0.01f * (1 - f));
+        float sway = MathF.Sin(t * 1.1f) * (0.012f + 0.01f * (1 - f)) * (0.3f + 0.7f * (1 - sleep));
         float trunkH = h * (0.10f + 0.34f * f);
         float baseW = 6f + 30f * f;
         float topX = cx + sway * trunkH;
@@ -165,14 +202,17 @@ internal sealed class MagicTreeDrawable : IDrawable
         canvas.DrawLine(cx, baseY - 2, topX, topY + trunkH * 0.1f);
 
         // Filiz aşaması: iki yaprak
+        var sproutColor = LeafColor(Blend(Color.FromArgb("#3FA38C"), accent, 0.3f), Color.FromArgb("#9C7A3C"), Color.FromArgb("#5A5A66"), lush, sleep);
         if (g < 2.2f)
         {
             float leaf = h * (0.05f + 0.04f * Math.Clamp(g - 1f, 0f, 1.2f));
-            DrawLeaf(canvas, topX, topY, leaf, -35 + sway * 400, accent, highlight);
-            DrawLeaf(canvas, topX, topY, leaf, 215 + sway * 400, accent, highlight);
-            if (g >= 1.8f)
-                DrawLeaf(canvas, topX, topY, leaf * 0.8f, -90 + sway * 400, accent, highlight);
-            DrawFireflies(canvas, cx, topY, w * 0.3f, h * 0.2f, 4, t, highlight);
+            float droopDeg = 35f * (1 - lush);
+            DrawLeaf(canvas, topX, topY, leaf, -35 + droopDeg + sway * 400, sproutColor, highlight.WithAlpha(0.3f + 0.7f * lush));
+            DrawLeaf(canvas, topX, topY, leaf, 215 - droopDeg + sway * 400, sproutColor, highlight.WithAlpha(0.3f + 0.7f * lush));
+            if (g >= 1.8f && lush > 0.3f)
+                DrawLeaf(canvas, topX, topY, leaf * 0.8f, -90 + sway * 400, sproutColor, highlight);
+            DrawFireflies(canvas, cx, topY, w * 0.3f, h * 0.2f, (int)(4 * lush), t, highlight);
+            DrawMoodEffects(canvas, topX, topY, w, h, groundY, t, lush, sleep);
             return;
         }
 
@@ -188,7 +228,7 @@ internal sealed class MagicTreeDrawable : IDrawable
             var b = Branches[i];
             float bx = cx + (topX - cx) * b.At;
             float by = baseY - (baseY - topY) * b.At;
-            float ang = (-90f + b.Side * (35f + 30f * b.Angle)) * MathF.PI / 180f + sway * 2f;
+            float ang = (-90f + b.Side * (35f + 30f * b.Angle + 28f * (1 - lush))) * MathF.PI / 180f + sway * 2f;
             float len = canopyR * (0.6f + 0.5f * b.Length);
             float ex = bx + MathF.Cos(ang) * len;
             float ey = by + MathF.Sin(ang) * len;
@@ -199,12 +239,14 @@ internal sealed class MagicTreeDrawable : IDrawable
         }
 
         // Taç: arkada yumuşak bir hale, sonra gölge / ana renk / ışık katmanlarıyla hacimli yaprak kümeleri
-        int blobCount = Math.Clamp((int)(4 + (g - 2) * 3f), 4, Blobs.Length);
-        var leafDeep = Blend(Color.FromArgb("#0B2530"), accent, 0.30f);
-        var leafMid = Blend(Color.FromArgb("#1E6A5A"), accent, 0.12f);
-        var leafLight = Blend(Color.FromArgb("#58C79F"), highlight, 0.15f);
+        int fullBlobs = Math.Clamp((int)(4 + (g - 2) * 3f), 4, Blobs.Length);
+        // Soldukça yaprak kümeleri seyrekleşir; uykuda yalnızca birkaç kuru yaprak kalır
+        int blobCount = Math.Max(2, (int)Math.Round(fullBlobs * (0.15f + 0.85f * lush) * (1 - 0.6f * sleep)));
+        var leafDeep = LeafColor(Blend(Color.FromArgb("#0B2530"), accent, 0.30f), Color.FromArgb("#2E2214"), Color.FromArgb("#24242C"), lush, sleep);
+        var leafMid = LeafColor(Blend(Color.FromArgb("#1E6A5A"), accent, 0.12f), Color.FromArgb("#7A5A2E"), Color.FromArgb("#4B4B58"), lush, sleep);
+        var leafLight = LeafColor(Blend(Color.FromArgb("#58C79F"), highlight, 0.15f), Color.FromArgb("#C9A25A"), Color.FromArgb("#7A7A88"), lush, sleep);
 
-        canvas.FillColor = accent.WithAlpha(0.16f);
+        canvas.FillColor = accent.WithAlpha(0.16f * lush);
         canvas.FillEllipse(topX - canopyR * 1.3f, canopyY - canopyR * 1.0f, canopyR * 2.6f, canopyR * 2.0f);
 
         var blobs = new List<(float X, float Y, float R)>();
@@ -223,24 +265,24 @@ internal sealed class MagicTreeDrawable : IDrawable
         foreach (var b in blobs) canvas.FillCircle(b.X - b.R * 0.25f, b.Y - b.R * 0.3f, b.R * 0.55f);
 
         // Tomurcuklar (3. aşamadan) ve çiçekler (4. aşamadan): kümelerin kenarlarına serpiştirilir
-        if (g >= 3f)
+        if (g >= 3f && lush > 0.5f)
         {
-            int buds = Math.Clamp((int)(3 + (g - 3) * 3), 3, 10);
+            int buds = (int)(Math.Clamp((int)(3 + (g - 3) * 3), 3, 10) * lush);
             for (int i = 0; i < buds; i++)
             {
                 var b = blobs[(i * 3 + 1) % blobs.Count];
                 float a = i * 2.9f + 1f;
                 float px = b.X + MathF.Cos(a) * b.R * 0.65f, py = b.Y + MathF.Sin(a) * b.R * 0.55f;
                 float pulse = 0.6f + 0.4f * MathF.Sin(t * 2.2f + i);
-                canvas.FillColor = highlight.WithAlpha(0.25f * pulse);
+                canvas.FillColor = highlight.WithAlpha(0.25f * pulse * lush);
                 canvas.FillCircle(px, py, 6f);
-                canvas.FillColor = highlight.WithAlpha(0.95f);
+                canvas.FillColor = highlight.WithAlpha(0.95f * lush);
                 canvas.FillCircle(px, py, 2.6f);
             }
         }
-        if (g >= 4f)
+        if (g >= 4f && lush > 0.6f)
         {
-            int flowers = Math.Clamp((int)(4 + (g - 4) * 5), 4, 14);
+            int flowers = (int)(Math.Clamp((int)(4 + (g - 4) * 5), 4, 14) * lush);
             float fr = Math.Max(4f, canopyR * 0.085f);
             for (int i = 0; i < flowers; i++)
             {
@@ -251,8 +293,9 @@ internal sealed class MagicTreeDrawable : IDrawable
         }
 
         // Fenerler (en son aşama)
-        if (g >= 6f)
+        if (g >= 6f && sleep < 1f)
         {
+            float glow = 0.25f + 0.75f * lush;
             foreach (var tip in tips.Take(6))
             {
                 float swing = MathF.Sin(t * 1.5f + tip.X) * 3f;
@@ -260,23 +303,93 @@ internal sealed class MagicTreeDrawable : IDrawable
                 canvas.StrokeColor = highlight.WithAlpha(0.6f);
                 canvas.StrokeSize = 1;
                 canvas.DrawLine(tip.X, tip.Y, tip.X + swing, ly);
-                canvas.FillColor = highlight.WithAlpha(0.25f);
+                canvas.FillColor = highlight.WithAlpha(0.25f * glow);
                 canvas.FillCircle(tip.X + swing, ly + 5, 11);
-                canvas.FillColor = Color.FromArgb("#FFF3C4");
+                canvas.FillColor = Color.FromArgb("#FFF3C4").WithAlpha(0.35f + 0.65f * glow);
                 canvas.FillRoundedRectangle(tip.X + swing - 4, ly, 8, 10, 3);
             }
         }
 
         // Ateşböcekleri
-        int flies = Math.Clamp((int)(4 + g * 4), 4, Flies.Length);
+        int flies = (int)(Math.Clamp((int)(4 + g * 4), 4, Flies.Length) * (0.1f + 0.9f * lush) * (1 - sleep));
         DrawFireflies(canvas, topX, canopyY, canopyR * 1.6f, canopyR * 1.3f, flies, t, highlight);
 
-        // Peri (5. aşamadan itibaren ağacın etrafında süzülür)
-        if (g >= 5f)
+        // Dökülen yapraklar (susamış / kuruyan ağaç)
+        if (lush < 0.95f && sleep < 1f)
+        {
+            int falling = (int)(2 + 7 * (1 - lush));
+            float fallH = groundY - canopyY;
+            for (int i = 0; i < falling; i++)
+            {
+                float speed = 22f + (i % 3) * 9f;
+                float y0 = (t * speed + i * 61f) % fallH;
+                float x0 = topX + (((i * 37) % 100) / 100f - 0.5f) * canopyR * 2f + MathF.Sin(t * 1.3f + i) * 14f;
+                float a = 1f - y0 / fallH;
+                DrawLeaf(canvas, x0, canopyY + y0, 9f, t * 90f + i * 40f, leafLight.WithAlpha(0.35f + 0.6f * a), Colors.Transparent);
+            }
+        }
+
+        DrawMoodEffects(canvas, topX, canopyY - canopyR, w, h, groundY, t, lush, sleep);
+
+        // Peri (5. aşamadan itibaren ağacın etrafında süzülür; ağaç kuruyunca gider)
+        if (g >= 5f && v >= 0.55f)
         {
             float fx = topX + MathF.Cos(t * 0.6f) * canopyR * 1.15f;
             float fy = canopyY + MathF.Sin(t * 1.2f) * canopyR * 0.45f;
             DrawFairy(canvas, fx, fy, t, accent, highlight);
+        }
+    }
+
+    // Sağlıklı renkten kuru (kahverengi) renge, uykuda griye geçiş
+    private static Color LeafColor(Color healthy, Color dry, Color sleeping, float lush, float sleep) =>
+        Blend(Blend(dry, healthy, lush), sleeping, sleep);
+
+    // Uyku "z"leri, kış uykusu karı ve sulama damlaları
+    private void DrawMoodEffects(ICanvas canvas, float x, float topY, float w, float h, float groundY, float t, float lush, float sleep)
+    {
+        if (sleep > 0.3f && !Resting)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float phase = (t * 0.45f + i / 3f) % 1f;
+                canvas.FontColor = Colors.White.WithAlpha(0.8f * (1 - phase) * sleep);
+                canvas.FontSize = 14 + i * 5;
+                canvas.DrawString("z", x + 20 + phase * 30 + i * 8, topY - phase * 50 - i * 6, 30, 30,
+                    HorizontalAlignment.Left, VerticalAlignment.Top);
+            }
+        }
+
+        if (Resting)
+        {
+            for (int i = 0; i < 22; i++)
+            {
+                float speed = 14f + (i % 4) * 5f;
+                float fy = (t * speed + i * 47f) % groundY;
+                float fx = ((i * 53) % 100) / 100f * w + MathF.Sin(t * 0.8f + i) * 10f;
+                canvas.FillColor = Colors.White.WithAlpha(0.55f);
+                canvas.FillCircle(fx, fy, 1.6f + (i % 3) * 0.7f);
+            }
+        }
+
+        float wt = Time - WaterStart;
+        if (wt >= 0 && wt < 1.8f)
+        {
+            var water = Color.FromArgb("#8FE3FF");
+            for (int i = 0; i < 14; i++)
+            {
+                float delay = (i % 5) * 0.12f;
+                float p = Math.Clamp((wt - delay) / 1.1f, 0f, 1f);
+                if (p <= 0 || p >= 1) continue;
+                float dx = x + ((i * 41) % 100 / 100f - 0.5f) * w * 0.45f;
+                float dy = topY - 30 + p * (groundY - topY + 10);
+                canvas.FillColor = water.WithAlpha(0.85f * (1 - p * 0.5f));
+                canvas.FillEllipse(dx - 2.5f, dy - 5, 5, 10);
+            }
+            // Parıltı halkası
+            float ring = Math.Clamp(wt / 1.8f, 0, 1);
+            canvas.StrokeColor = water.WithAlpha(0.6f * (1 - ring));
+            canvas.StrokeSize = 3;
+            canvas.DrawEllipse(x - w * 0.3f * ring, groundY - h * 0.05f * ring, w * 0.6f * ring, h * 0.1f * ring);
         }
     }
 
@@ -303,7 +416,7 @@ internal sealed class MagicTreeDrawable : IDrawable
         }
     }
 
-    private static void DrawLeaf(ICanvas canvas, float x, float y, float len, float angleDeg, Color accent, Color highlight)
+    private static void DrawLeaf(ICanvas canvas, float x, float y, float len, float angleDeg, Color fill, Color vein)
     {
         canvas.SaveState();
         canvas.Translate(x, y);
@@ -313,9 +426,9 @@ internal sealed class MagicTreeDrawable : IDrawable
         leaf.QuadTo(len * 0.5f, -len * 0.45f, len, 0);
         leaf.QuadTo(len * 0.5f, len * 0.45f, 0, 0);
         leaf.Close();
-        canvas.FillColor = Blend(Color.FromArgb("#3FA38C"), accent, 0.3f);
+        canvas.FillColor = fill;
         canvas.FillPath(leaf);
-        canvas.StrokeColor = highlight.WithAlpha(0.6f);
+        canvas.StrokeColor = vein.WithAlpha(vein.Alpha * 0.6f);
         canvas.StrokeSize = 1.2f;
         canvas.DrawLine(0, 0, len * 0.85f, 0);
         canvas.RestoreState();
@@ -383,5 +496,5 @@ internal sealed class MagicTreeDrawable : IDrawable
         a.Red + (b.Red - a.Red) * amount,
         a.Green + (b.Green - a.Green) * amount,
         a.Blue + (b.Blue - a.Blue) * amount,
-        1f);
+        a.Alpha + (b.Alpha - a.Alpha) * amount);
 }

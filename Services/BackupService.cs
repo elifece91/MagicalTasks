@@ -35,6 +35,9 @@ public class BackupService
                 UnlockedThemes = SettingsService.UnlockedThemes,
                 Achievements = SettingsService.Achievements,
                 CompletionHistory = SettingsService.CompletionHistory,
+                Vitality = SettingsService.Vitality,
+                VitalityCheckedThrough = SettingsService.VitalityCheckedThrough,
+                VacationMode = SettingsService.VacationMode,
                 ThemeKey = SettingsService.ThemeKey
             }
         };
@@ -103,6 +106,9 @@ public class BackupService
             SettingsService.UnlockedThemes = p.UnlockedThemes ?? new();
             SettingsService.Achievements = p.Achievements ?? new();
             SettingsService.CompletionHistory = p.CompletionHistory ?? string.Empty;
+            SettingsService.Vitality = Math.Clamp(p.Vitality, 0, VitalityService.Max);
+            SettingsService.VitalityCheckedThrough = p.VitalityCheckedThrough ?? string.Empty;
+            SettingsService.VacationMode = p.VacationMode;
             if (ThemeService.Themes.FirstOrDefault(t => t.Key == p.ThemeKey) is { } theme && GardenService.IsOwned(theme))
                 ThemeService.Select(theme);
         }

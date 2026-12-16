@@ -110,6 +110,25 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(UnlockedThemes), string.Join(",", value));
     }
 
+    // Ağacın canlılığı (VitalityService yönetir)
+    public static int Vitality
+    {
+        get => Preferences.Default.Get(nameof(Vitality), 100);
+        set => Preferences.Default.Set(nameof(Vitality), value);
+    }
+
+    public static string VitalityCheckedThrough
+    {
+        get => Preferences.Default.Get(nameof(VitalityCheckedThrough), string.Empty);
+        set => Preferences.Default.Set(nameof(VitalityCheckedThrough), value);
+    }
+
+    public static bool VacationMode
+    {
+        get => Preferences.Default.Get(nameof(VacationMode), false);
+        set => Preferences.Default.Set(nameof(VacationMode), value);
+    }
+
     // Gün gün tamamlanan görev sayısı (StatsService yönetir)
     public static string CompletionHistory
     {

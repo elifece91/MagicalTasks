@@ -86,7 +86,10 @@ public class TodayWidgetProvider : AppWidgetProvider
         if (launch != null)
         {
             launch.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop);
-            var pending = PendingIntent.GetActivity(context, 0, launch, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
+            var flags = PendingIntentFlags.UpdateCurrent;
+            if (OperatingSystem.IsAndroidVersionAtLeast(23))
+                flags |= PendingIntentFlags.Immutable;
+            var pending = PendingIntent.GetActivity(context, 0, launch, flags);
             views.SetOnClickPendingIntent(Resource.Id.widget_root, pending);
         }
         return views;

@@ -109,8 +109,10 @@ public class TaskService
 
         if (task.IsCompleted)
         {
+            VitalityService.Update();
             GamificationService.RegisterCompletion();
             StatsService.RecordCompletion(DateTime.Today);
+            VitalityService.OnTaskCompleted();
             GardenService.CheckAchievements();
             AudioService.PlayComplete();
             Vibrate();
@@ -120,6 +122,7 @@ public class TaskService
         {
             GamificationService.RegisterUncompletion();
             StatsService.RecordUncompletion((completedBefore ?? DateTime.Now).Date);
+            VitalityService.OnTaskUncompleted();
             AudioService.PlayWaterDrop();
         }
 

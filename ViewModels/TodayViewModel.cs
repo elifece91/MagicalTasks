@@ -93,7 +93,10 @@ public partial class TodayViewModel : ObservableObject
         HasStreak = streak > 0;
         StreakText = string.Format(AppStrings.StreakFormat, streak);
         ManaText = string.Format(AppStrings.ManaFormat, GamificationService.Mana);
-        GardenText = GardenService.CurrentStage.Name;
+        VitalityService.Update();
+        GardenText = VitalityService.NeedsCare
+            ? $"{GardenService.CurrentStage.Name} · {VitalityService.MoodName}"
+            : GardenService.CurrentStage.Name;
     }
 
     [ObservableProperty]

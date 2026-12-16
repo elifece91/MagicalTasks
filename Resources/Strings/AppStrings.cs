@@ -134,6 +134,24 @@ public static class AppStrings
     public static string WidgetNothing => T("A quiet day. Tap to add a spell ✨", "Sakin bir gün. Büyü eklemek için dokun ✨");
     public static string WidgetMoreFormat => T("+{0} more", "+{0} görev daha");
     public static string WidgetNewDay => T("A new day dawned ✨ Tap to see your spells", "Yeni bir gün doğdu ✨ Büyülerini görmek için dokun");
+    public static string VitalityTitle => T("Tree's life", "Ağacın canlılığı");
+    public static string VitalityHint => T("Each day without a task, your tree fades a little. Every task brings it back to life, and magic water helps too.",
+                                           "Görev yapmadığın her gün ağacın biraz solar. Her görev onu canlandırır, sihirli su da yardım eder.");
+    public static string MoodRadiant => T("Radiant", "Işıl ışıl");
+    public static string MoodThirsty => T("Thirsty", "Susamış");
+    public static string MoodWilting => T("Wilting", "Kuruyor");
+    public static string MoodDormant => T("Deep sleep", "Derin uykuda");
+    public static string MoodResting => T("Winter rest", "Kış uykusu");
+    public static string MoodRadiantDesc => T("Your tree is healthy and happy. Keep it glowing with a task today.", "Ağacın sağlıklı ve mutlu. Bugün bir görevle ışığını koru.");
+    public static string MoodThirstyDesc => T("No spells were cast for a day. Its leaves are losing their glow.", "Bir gündür büyü yapılmadı, yaprakların ışığı soluyor.");
+    public static string MoodWiltingDesc => T("Leaves are falling! Complete a task or water it with magic water.", "Yapraklar dökülüyor! Bir görev yap ya da sihirli suyla sula.");
+    public static string MoodDormantDesc => T("Your tree fell asleep. Its growth is safe; complete tasks or water it to wake it up.", "Ağacın uykuya daldı. Büyümesi kaybolmadı; görev yaparak ya da sulayarak onu uyandır.");
+    public static string MoodRestingDesc => T("Winter rest is on. Your tree won't fade while you're away.", "Kış uykusu açık. Sen yokken ağacın solmayacak.");
+    public static string WaterButtonFormat => T("Magic water · {0}", "Sihirli su · {0}");
+    public static string WaterFull => T("Your tree is already full of life ✨", "Ağacın zaten canlılıkla dolu ✨");
+    public static string WaterNotEnoughFormat => T("You need {0} Fairy Dust. Complete tasks to earn more!", "{0} Peri Tozu gerekiyor. Görev tamamlayarak kazanabilirsin!");
+    public static string VacationLabel => T("Winter rest (holiday mode)", "Kış uykusu (tatil modu)");
+    public static string VacationDesc => T("Going away or feeling unwell? Your tree waits without fading.", "Tatile mi gidiyorsun, hasta mısın? Ağacın solmadan seni bekler.");
     public static string SwipeComplete => T("Done", "Tamam");
     public static string Add => T("Add", "Ekle");
     public static string Info => T("Info", "Bilgi");

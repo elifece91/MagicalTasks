@@ -55,6 +55,8 @@ public static class Icons
     public const string TrendingUp = "\ue8e5";
     public const string ColorLens = "\ue3b7";
     public const string ChevronRight = "\ue5cc";
+    public const string WaterDrop = "\ue798";
+    public const string Snow = "\ueb3b";        // ac_unit
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

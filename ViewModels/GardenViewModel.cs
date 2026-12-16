@@ -32,6 +32,65 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<AchievementItem> _achievements = [];
     [ObservableProperty] private string _achievementsCountText = string.Empty;
 
+    // --- Canlılık ---
+    [ObservableProperty] private double _vitalityValue = 1;
+    [ObservableProperty] private string _vitalityText = string.Empty;
+    [ObservableProperty] private string _moodName = string.Empty;
+    [ObservableProperty] private string _moodDescription = string.Empty;
+    [ObservableProperty] private string _moodIcon = string.Empty;
+    [ObservableProperty] private bool _needsCare;
+    [ObservableProperty] private bool _isResting;
+    public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
+
+    // Sayfa ağaçta sulama animasyonunu oynatsın diye
+    public event Action? Watered;
+
+    private bool _loading;
+
+    private void LoadVitality()
+    {
+        VitalityValue = VitalityService.Fraction;
+        VitalityText = $"{VitalityService.Vitality}/{VitalityService.Max}";
+        MoodName = VitalityService.MoodName;
+        MoodDescription = VitalityService.MoodDescription;
+        MoodIcon = VitalityService.MoodIcon;
+        NeedsCare = VitalityService.NeedsCare;
+        _loading = true;
+        IsResting = VitalityService.IsResting;
+        _loading = false;
+    }
+
+    partial void OnIsRestingChanged(bool value)
+    {
+        if (_loading || value == VitalityService.IsResting) return;
+        VitalityService.SetResting(value);
+        AudioService.PlayWaterDrop();
+        LoadVitality();
+    }
+
+    [RelayCommand]
+    private async Task WaterAsync()
+    {
+        var page = Shell.Current?.CurrentPage;
+        switch (VitalityService.Water())
+        {
+            case VitalityService.WaterResult.Watered:
+                AudioService.PlayComplete();
+                Watered?.Invoke();
+                ManaText = GamificationService.Mana.ToString();
+        LoadVitality();
+                LoadVitality();
+                break;
+            case VitalityService.WaterResult.AlreadyFull:
+                if (page != null) await page.DisplayAlertAsync(AppStrings.MoodRadiant, AppStrings.WaterFull, AppStrings.Ok);
+                break;
+            default:
+                if (page != null) await page.DisplayAlertAsync(AppStrings.MoodThirsty,
+                    string.Format(AppStrings.WaterNotEnoughFormat, VitalityService.WaterCost), AppStrings.Ok);
+                break;
+        }
+    }
+
     [RelayCommand]
     private Task OpenStatsAsync()
     {
@@ -59,6 +118,9 @@ public partial class GardenViewModel : ObservableObject
         ManaText = GamificationService.Mana.ToString();
         StreakText = string.Format(AppStrings.BestStreakFormat, SettingsService.BestStreak);
         TotalText = string.Format(AppStrings.TotalTasksFormat, SettingsService.TotalCompleted);
+
+        VitalityService.Update();
+        LoadVitality();
 
         ShopItems = ThemeService.Themes.Select(t => new ThemeOption(t)).ToList();
         var items = GardenService.Achievements.Select(a => new AchievementItem(a))

@@ -11,6 +11,7 @@ public partial class GardenPage : ContentPage
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = viewModel;
+        viewModel.Watered += () => Tree.PlayWater();
     }
 
     protected override void OnAppearing()

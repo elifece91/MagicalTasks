@@ -30,6 +30,9 @@ public class ProgressData
     public List<string> Achievements { get; set; } = new();
     public string ThemeKey { get; set; } = string.Empty;
     public string CompletionHistory { get; set; } = string.Empty;
+    public int Vitality { get; set; } = 100;
+    public string VitalityCheckedThrough { get; set; } = string.Empty;
+    public bool VacationMode { get; set; }
 }
 
 // JSON dönüşümünü derleme anında hazırlar (Release modunda da güvenle çalışır)
