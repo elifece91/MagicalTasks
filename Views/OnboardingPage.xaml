@@ -19,24 +19,18 @@
 
             <!-- Geç -->
             <Button Grid.Row="0" x:Name="SkipButton" Text="{x:Static res:AppStrings.Skip}" Clicked="OnFinishClicked"
-                    HorizontalOptions="End" BackgroundColor="Transparent" TextColor="#FFD1DC" FontSize="16" />
+                    HorizontalOptions="End" BackgroundColor="Transparent" TextColor="{DynamicResource SoftText}" FontSize="16" />
 
             <!-- Adım içeriği -->
             <VerticalStackLayout Grid.Row="1" x:Name="StepContent" VerticalOptions="Center" Spacing="20">
                 <Label x:Name="StepEmoji" FontSize="72" HorizontalOptions="Center" />
-                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="44" TextColor="#FFD1DC"
+                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="44" TextColor="{DynamicResource SoftText}"
                        HorizontalOptions="Center" HorizontalTextAlignment="Center">
                     <Label.Shadow>
-                        <Shadow Brush="#FF1493" Offset="0,0" Radius="15" Opacity="1.0"/>
+                        <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
                     </Label.Shadow>
                 </Label>
-                <Border BackgroundColor="#99000015" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20">
-                    <Border.Stroke>
-                        <LinearGradientBrush EndPoint="1,1">
-                            <GradientStop Color="#FF1493" Offset="0.0" />
-                            <GradientStop Color="#FFD700" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Stroke>
+                <Border BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
                     <Label x:Name="StepText" TextColor="White" FontSize="17" HorizontalTextAlignment="Center" LineHeight="1.2" />
                 </Border>
             </VerticalStackLayout>
@@ -50,7 +44,7 @@
                 </HorizontalStackLayout>
 
                 <Button x:Name="NextButton" Clicked="OnNextClicked"
-                        BackgroundColor="#FF1493" TextColor="White" FontAttributes="Bold" FontSize="18"
+                        BackgroundColor="{DynamicResource Accent}" TextColor="White" FontAttributes="Bold" FontSize="18"
                         CornerRadius="28" HeightRequest="56" />
             </VerticalStackLayout>
         </Grid>

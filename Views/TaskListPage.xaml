@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
              xmlns:controls="clr-namespace:ToDoListApp.Controls"
              x:Class="ToDoListApp.Views.TaskListPage"
@@ -17,11 +18,11 @@
 
             <!-- Başlık -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="10,20,10,10">
-                <Button Text="⬅" Style="{StaticResource GhostButton}" FontSize="24" FontAttributes="Bold" Clicked="OnBackClicked" WidthRequest="44"/>
-                <Label Grid.Column="1" Text="{Binding PageTitle}" TextColor="{DynamicResource MagicGold}" FontFamily="FantasyFont" FontSize="32"
+                <Button Text="{x:Static icons:Icons.Back}" Style="{StaticResource IconButton}" Clicked="OnBackClicked" />
+                <Label Grid.Column="1" Text="{Binding PageTitle}" TextColor="{DynamicResource Highlight}" FontFamily="FantasyFont" FontSize="32"
                        HorizontalOptions="Center" VerticalOptions="Center">
                     <Label.Shadow>
-                        <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                        <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="10" Opacity="1.0"/>
                     </Label.Shadow>
                 </Label>
                 <BoxView Grid.Column="2" WidthRequest="44" Color="Transparent"/>
@@ -37,7 +38,7 @@
                                         Padding="16,0" HeightRequest="40" Stroke="{StaticResource MagicStrokeBrush}">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="#CCFF1493" />
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource AccentDim}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <Border.GestureRecognizers>
@@ -50,19 +51,19 @@
                     </HorizontalStackLayout>
 
                     <!-- Yeni Klasör Ekle Butonu (+) -->
-                    <Button Text="➕" Command="{Binding AddCategoryCommand}"
-                            BackgroundColor="{DynamicResource NightGlass}" TextColor="{DynamicResource MagicPink}"
-                            BorderColor="{DynamicResource MagicPink}" BorderWidth="2" CornerRadius="20"
+                    <Button Text="{x:Static icons:Icons.Add}" FontFamily="Icons" FontSize="22" Command="{Binding AddCategoryCommand}"
+                            BackgroundColor="{DynamicResource NightGlass}" TextColor="{DynamicResource Accent}"
+                            BorderColor="{DynamicResource Accent}" BorderWidth="2" CornerRadius="20"
                             WidthRequest="40" HeightRequest="40" Padding="0" />
                 </HorizontalStackLayout>
             </ScrollView>
 
             <!-- İpucu + tamamlananları gizle/göster -->
             <Grid Grid.Row="2" ColumnDefinitions="*, Auto" Margin="16,0,12,2">
-                <Label Text="{x:Static res:AppStrings.ReorderHint}" TextColor="{DynamicResource MagicBlushSoft}" FontSize="12" VerticalOptions="Center" />
+                <Label Text="{x:Static res:AppStrings.ReorderHint}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="{Binding CompletedToggleText}" Command="{Binding ToggleHideCompletedCommand}"
                         IsVisible="{Binding HasCompleted}" Style="{StaticResource GhostButton}"
-                        TextColor="{DynamicResource MagicGold}" FontSize="12" FontAttributes="Bold" HeightRequest="32" MinimumHeightRequest="32" />
+                        TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold" HeightRequest="32" MinimumHeightRequest="32" />
             </Grid>
 
             <!-- Görev Listesi (basılı tutup sürükleyerek sıralanır, dokununca düzenleyici açılır) -->
@@ -70,10 +71,10 @@
                             CanReorderItems="True" ReorderCompleted="OnReorderCompleted">
                 <CollectionView.EmptyView>
                     <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="20">
-                        <Label Text="{x:Static res:AppStrings.EmptyTasks}" TextColor="{DynamicResource MagicBlush}"
+                        <Label Text="{x:Static res:AppStrings.EmptyTasks}" TextColor="{DynamicResource SoftText}"
                                FontSize="30" FontFamily="FantasyFont" HorizontalTextAlignment="Center" HorizontalOptions="Center">
                             <Label.Shadow>
-                                <Shadow Brush="#FF1493" Offset="0,0" Radius="10" Opacity="1.0"/>
+                                <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="10" Opacity="1.0"/>
                             </Label.Shadow>
                         </Label>
                     </VerticalStackLayout>
@@ -92,14 +93,14 @@
                                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=ToggleCompleteCommand}" CommandParameter="{Binding .}" />
                                         </Grid.GestureRecognizers>
                                         <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 14" StrokeThickness="2"
-                                                Stroke="{DynamicResource MagicPink}" BackgroundColor="Transparent" HorizontalOptions="Center" VerticalOptions="Center">
+                                                Stroke="{DynamicResource Accent}" BackgroundColor="Transparent" HorizontalOptions="Center" VerticalOptions="Center">
                                             <Border.Triggers>
                                                 <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
-                                                    <Setter Property="BackgroundColor" Value="{DynamicResource MagicPink}" />
-                                                    <Setter Property="Stroke" Value="{DynamicResource MagicGold}" />
+                                                    <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                                                    <Setter Property="Stroke" Value="{DynamicResource Highlight}" />
                                                 </DataTrigger>
                                             </Border.Triggers>
-                                            <Label Text="✓" TextColor="White" FontSize="16" FontAttributes="Bold"
+                                            <Label Text="{x:Static icons:Icons.Check}" Style="{StaticResource IconLabel}" TextColor="White" FontSize="20"
                                                    HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsCompleted}" />
                                         </Border>
                                     </Grid>
@@ -116,11 +117,12 @@
                                         </VerticalStackLayout.Triggers>
 
                                         <Grid ColumnDefinitions="Auto, *">
-                                            <Label Text="⭐ " FontSize="18" IsVisible="{Binding IsStarred}" VerticalOptions="Start" />
+                                            <Label Text="{x:Static icons:Icons.Star}" Style="{StaticResource IconLabel}" TextColor="{DynamicResource Highlight}" FontSize="18"
+                                                   Margin="0,0,4,0" IsVisible="{Binding IsStarred}" VerticalOptions="Center" />
                                             <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="18" TextColor="White">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsStarred}" Value="True">
-                                                        <Setter Property="TextColor" Value="{DynamicResource MagicBlush}" />
+                                                        <Setter Property="TextColor" Value="{DynamicResource SoftText}" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
                                                         <Setter Property="TextDecorations" Value="Strikethrough" />
@@ -129,23 +131,16 @@
                                             </Label>
                                         </Grid>
 
-                                        <Label Text="{Binding Description}" FontSize="13" TextColor="{DynamicResource MagicBlush}"
+                                        <Label Text="{Binding Description}" FontSize="13" TextColor="{DynamicResource SoftText}"
                                                IsVisible="{Binding HasDescription}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                        <Label Text="{Binding DueText}" FontSize="12" TextColor="{DynamicResource MagicGold}" IsVisible="{Binding HasDueDate}">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
-                                                    <Setter Property="TextColor" Value="{DynamicResource MagicDanger}" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-                                        <Label Text="{Binding SubtitleText}" FontSize="12" TextColor="{DynamicResource MagicGold}" IsVisible="{Binding HasSubtitle}" />
+                                        <controls:TaskMeta IsVisible="{Binding HasMeta}" />
                                     </VerticalStackLayout>
 
                                     <!-- Sıra Numarası -->
                                     <Label Grid.Column="2" Text="{Binding Sequence}" FontSize="32" FontFamily="FantasyFont"
-                                           TextColor="{DynamicResource MagicGold}" VerticalOptions="Center" Margin="4,0,8,0">
+                                           TextColor="{DynamicResource Highlight}" VerticalOptions="Center" Margin="4,0,8,0">
                                         <Label.Shadow>
-                                            <Shadow Brush="#FF1493" Offset="0,0" Radius="5" Opacity="1.0"/>
+                                            <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="5" Opacity="1.0"/>
                                         </Label.Shadow>
                                     </Label>
                                 </Grid>
@@ -161,8 +156,8 @@
                 <!-- Sadece özel bir klasör seçiliyken görünür -->
                 <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding IsCustomFolderSelected}">
                     <Button Text="{x:Static res:AppStrings.AddFromAll}" Command="{Binding AddExistingTaskCommand}"
-                            BackgroundColor="{DynamicResource NightGlass}" TextColor="{DynamicResource MagicBlush}"
-                            BorderColor="{DynamicResource MagicPink}" BorderWidth="2" CornerRadius="20" HeightRequest="45" />
+                            BackgroundColor="{DynamicResource NightGlass}" TextColor="{DynamicResource SoftText}"
+                            BorderColor="{DynamicResource Accent}" BorderWidth="2" CornerRadius="20" HeightRequest="45" />
                     <Button Grid.Column="1" Text="{x:Static res:AppStrings.DeleteFolder}" Command="{Binding DeleteCategoryCommand}"
                             BackgroundColor="{DynamicResource NightGlass}" TextColor="#FF8888"
                             BorderColor="#FF4444" BorderWidth="2" CornerRadius="20" HeightRequest="45" />
@@ -171,7 +166,7 @@
                 <!-- Şipşak Görev Ekleme Kutusu -->
                 <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="10,6" StrokeShape="RoundRectangle 20">
                     <Grid ColumnDefinitions="*, Auto">
-                        <Entry Placeholder="{x:Static res:AppStrings.NewTaskPlaceholder}" PlaceholderColor="{DynamicResource MagicBlushSoft}"
+                        <Entry Placeholder="{x:Static res:AppStrings.NewTaskPlaceholder}" PlaceholderColor="{DynamicResource SoftTextDim}"
                                Text="{Binding NewTaskTitle}" ReturnType="Done" ReturnCommand="{Binding AddTaskCommand}"
                                BackgroundColor="Transparent" TextColor="White" />
                         <Button Grid.Column="1" Text="{x:Static res:AppStrings.AddButton}" Command="{Binding AddTaskCommand}"

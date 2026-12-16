@@ -44,6 +44,13 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(HideCompleted), value);
     }
 
+    // Seçili büyülü tema (ThemeService.Themes içindeki Key)
+    public static string ThemeKey
+    {
+        get => Preferences.Default.Get(nameof(ThemeKey), "fairy");
+        set => Preferences.Default.Set(nameof(ThemeKey), value);
+    }
+
     public static bool OnboardingDone
     {
         get => Preferences.Default.Get(nameof(OnboardingDone), false);

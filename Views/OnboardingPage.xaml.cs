@@ -41,7 +41,7 @@ public partial class OnboardingPage : ContentPage
         var dots = new[] { Dot0, Dot1, Dot2 };
         for (int i = 0; i < dots.Length; i++)
         {
-            dots[i].Color = i == _index ? Color.FromArgb("#FFD700") : Color.FromArgb("#66FFFFFF");
+            dots[i].Color = i == _index ? ThemeService.GetColor("Highlight", Colors.Gold) : Color.FromArgb("#66FFFFFF");
             dots[i].WidthRequest = i == _index ? 24 : 10;
         }
 

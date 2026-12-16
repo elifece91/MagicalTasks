@@ -1,3 +1,4 @@
+using ToDoListApp.Resources;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,7 +45,7 @@ public partial class TodayViewModel : ObservableObject
     private string _manaText = string.Empty;
 
     [ObservableProperty]
-    private string _ambientIcon = "🔇";
+    private string _ambientIcon = Icons.MusicOff;
 
     [ObservableProperty]
     private string? _newTaskTitle;
@@ -76,10 +77,10 @@ public partial class TodayViewModel : ObservableObject
             .OrderBy(t => t.Sequence).ToList();
 
         var groups = new ObservableCollection<TaskGroup>();
-        if (overdue.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionOverdue, overdue));
-        if (dueToday.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionToday, dueToday));
-        if (routine.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionRoutine, routine));
-        if (thisWeek.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionWeek, thisWeek));
+        if (overdue.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionOverdue, Icons.Warning, overdue, isWarning: true));
+        if (dueToday.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionToday, Icons.Scroll, dueToday));
+        if (routine.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionRoutine, Icons.Sun, routine));
+        if (thisWeek.Count > 0) groups.Add(new TaskGroup(AppStrings.SectionWeek, Icons.Calendar, thisWeek));
         Groups = groups;
 
         // İlerleme çubuğu sadece bugüne ait olanları sayar (haftalıklar hariç)
@@ -87,7 +88,7 @@ public partial class TodayViewModel : ObservableObject
 
         Greeting = AppStrings.Greeting();
         DateText = AppStrings.TodayDateText;
-        AmbientIcon = SettingsService.AmbientEnabled ? "🎵" : "🔇";
+        AmbientIcon = SettingsService.AmbientEnabled ? Icons.MusicOn : Icons.MusicOff;
         UpdateStats();
     }
 
@@ -139,7 +140,7 @@ public partial class TodayViewModel : ObservableObject
     private async Task ToggleAmbientAsync()
     {
         SettingsService.AmbientEnabled = !SettingsService.AmbientEnabled;
-        AmbientIcon = SettingsService.AmbientEnabled ? "🎵" : "🔇";
+        AmbientIcon = SettingsService.AmbientEnabled ? Icons.MusicOn : Icons.MusicOff;
 
         if (SettingsService.AmbientEnabled)
             await AudioService.StartAmbientAsync();

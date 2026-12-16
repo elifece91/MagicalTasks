@@ -4,10 +4,13 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <Color x:Key="MagicPink">#FF1493</Color>
-    <Color x:Key="MagicGold">#FFD700</Color>
-    <Color x:Key="MagicBlush">#FFD1DC</Color>
-    <Color x:Key="MagicBlushSoft">#AAFFD1DC</Color>
+    <!-- Varsayılan "Peri Tozu" teması. ThemeService seçilen temaya göre bu anahtarları çalışma anında değiştirir. -->
+    <Color x:Key="Accent">#FF1493</Color>
+    <Color x:Key="AccentDim">#CCFF1493</Color>
+    <Color x:Key="AccentFaint">#55FF1493</Color>
+    <Color x:Key="Highlight">#FFD700</Color>
+    <Color x:Key="SoftText">#FFD1DC</Color>
+    <Color x:Key="SoftTextDim">#AAFFD1DC</Color>
     <Color x:Key="MagicDanger">#FF6B6B</Color>
     <Color x:Key="NightDeep">#0B0A2A</Color>
     <Color x:Key="NightGlass">#77000015</Color>
@@ -15,10 +18,30 @@
     <Color x:Key="NightGlassStrong">#E6000015</Color>
     <Color x:Key="NightScrim">#B2000000</Color>
 
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF1493" />
+    <SolidColorBrush x:Key="HighlightBrush" Color="#FFD700" />
+
     <LinearGradientBrush x:Key="MagicStrokeBrush" EndPoint="1,1">
         <GradientStop Color="#FF1493" Offset="0.0" />
         <GradientStop Color="#FFD700" Offset="1.0" />
     </LinearGradientBrush>
+
+    <!-- İkon etiketi: Material Icons Round -->
+    <Style x:Key="IconLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="Icons" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="IconButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="Icons" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource SoftText}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="44" />
+    </Style>
 
     <!-- Arka plan görselinin üstüne okunabilirlik için koyulan karartma -->
     <LinearGradientBrush x:Key="NightOverlayBrush" StartPoint="0,0" EndPoint="0,1">
@@ -40,26 +63,26 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource NightGlass}" />
         <Setter Property="StrokeThickness" Value="1.5" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-        <Setter Property="Stroke" Value="{DynamicResource MagicPink}" />
+        <Setter Property="Stroke" Value="{DynamicResource Accent}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="HeightRequest" Value="36" />
     </Style>
 
     <Style x:Key="SectionLabel" TargetType="Label">
-        <Setter Property="TextColor" Value="{DynamicResource MagicGold}" />
+        <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontAttributes" Value="Bold" />
     </Style>
 
     <Style x:Key="FieldLabel" TargetType="Label">
-        <Setter Property="TextColor" Value="{DynamicResource MagicGold}" />
+        <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="Margin" Value="2,6,0,2" />
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{DynamicResource MagicPink}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
         <Setter Property="TextColor" Value="White" />
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="FontAttributes" Value="Bold" />
@@ -67,7 +90,7 @@
 
     <Style x:Key="GhostButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{DynamicResource MagicBlush}" />
+        <Setter Property="TextColor" Value="{DynamicResource SoftText}" />
         <Setter Property="Padding" Value="0" />
     </Style>
 </ResourceDictionary>

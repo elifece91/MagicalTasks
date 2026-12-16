@@ -1,0 +1,50 @@
+namespace ToDoListApp.Resources;
+
+// Material Icons Round (Apache 2.0) glifleri. XAML'da: FontFamily="Icons" Text="{x:Static icons:Icons.Back}"
+public static class Icons
+{
+    public const string FontFamily = "Icons";
+
+    // Gezinme ve eylemler
+    public const string Back = "\ue5c4";
+    public const string Add = "\ue145";
+    public const string Check = "\ue5ca";
+    public const string Close = "\ue5cd";
+    public const string Delete = "\ue872";
+    public const string Pin = "\uf10d";
+    public const string Undo = "\ue166";
+    public const string Search = "\ue8b6";
+
+    // Görev bilgileri
+    public const string Alarm = "\ue855";
+    public const string Event = "\ue878";
+    public const string Repeat = "\ue040";
+    public const string Today = "\ue8df";
+    public const string Folder = "\ue2c7";
+    public const string Warning = "\ue002";
+    public const string Star = "\ue838";
+    public const string StarBorder = "\ue83a";
+
+    // Büyülü süsler
+    public const string Sparkle = "\ue65f";      // auto_awesome
+    public const string Book = "\ue666";         // auto_stories
+    public const string Scroll = "\uea3e";       // history_edu
+    public const string Fire = "\uef55";         // local_fire_department
+    public const string Sun = "\ue430";          // wb_sunny
+    public const string Moon = "\uef44";         // bedtime
+    public const string Stars = "\ue8d0";
+    public const string Calendar = "\uebcc";     // calendar_month
+    public const string Diamond = "\uead5";
+    public const string Castle = "\ueab1";
+    public const string Palette = "\ue40a";
+
+    // Ayarlar
+    public const string Bell = "\ue7f4";        // notifications
+    public const string Backup = "\ue864";
+    public const string Waves = "\ue798";       // water_drop
+    public const string Settings = "\ue8b8";
+
+    // Ses
+    public const string MusicOn = "\ue405";      // music_note
+    public const string MusicOff = "\ue04f";     // volume_off
+}

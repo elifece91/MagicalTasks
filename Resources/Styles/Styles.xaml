@@ -401,21 +401,21 @@
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="Padding" Value="0"/>
         <!-- Gece mavisi: durum çubuğunun arkası da fantastik temayla uyumlu olsun -->
-        <Setter Property="BackgroundColor" Value="#0B0A2A" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource NightDeep}" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="#0B0A2A" />
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource NightDeep}" />
         <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}" />
         <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}" />
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
         <!-- Alt sekme çubuğu: gece mavisi zemin, altın seçili, soluk pembe seçili olmayan -->
-        <Setter Property="Shell.TabBarBackgroundColor" Value="#0B0A2A" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="#FFD700" />
-        <Setter Property="Shell.TabBarTitleColor" Value="#FFD700" />
-        <Setter Property="Shell.TabBarUnselectedColor" Value="#99FFD1DC" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{DynamicResource NightDeep}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{DynamicResource Highlight}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{DynamicResource Highlight}" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="{DynamicResource SoftTextDim}" />
     </Style>
 
     <Style TargetType="NavigationPage">

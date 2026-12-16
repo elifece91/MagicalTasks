@@ -1,3 +1,4 @@
+using ToDoListApp.Services;
 namespace ToDoListApp.Controls;
 
 public partial class SparkleOverlay : ContentView
@@ -23,7 +24,7 @@ public partial class SparkleOverlay : ContentView
                 {
                     Text = SparkleSymbols[i],
                     FontSize = Random.Shared.Next(22, 34),
-                    TextColor = i % 2 == 0 ? Color.FromArgb("#FFD700") : Color.FromArgb("#FF69B4"),
+                    TextColor = i % 2 == 0 ? ThemeService.GetColor("Highlight", Colors.Gold) : ThemeService.GetColor("Accent", Colors.HotPink),
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center,
                     Scale = 0.3,

@@ -56,10 +56,10 @@ public static class AppStrings
     public static string TabSettings => T("Settings", "Ayarlar");
 
     // --- Bugün ekranı ---
-    public static string SectionOverdue => T("⚠️ Overdue", "⚠️ Gecikenler");
-    public static string SectionToday => T("📜 Due today", "📜 Bugün yapılacaklar");
-    public static string SectionRoutine => T("☀️ Daily routine", "☀️ Günlük rutin");
-    public static string SectionWeek => T("📅 This week", "📅 Bu hafta");
+    public static string SectionOverdue => T("Overdue", "Gecikenler");
+    public static string SectionToday => T("Due today", "Bugün yapılacaklar");
+    public static string SectionRoutine => T("Daily routine", "Günlük rutin");
+    public static string SectionWeek => T("This week", "Bu hafta");
     public static string TodayProgressFormat => T("{0}/{1} done today", "Bugün {0}/{1} tamamlandı");
     public static string TodayFresh => T("✨ A new day, new magic", "✨ Yeni bir gün, yeni büyüler");
     public static string TodayAllDone => T("All of today's magic is done! 🧚", "Bugünün tüm büyüleri tamam! 🧚");
@@ -72,9 +72,9 @@ public static class AppStrings
 
     // --- Görev düzenleyici ---
     public static string NewTask => T("New Task", "Yeni Görev");
-    public static string Repeat => T("🔁 Repeat", "🔁 Tekrar");
+    public static string Repeat => T("Repeat", "Tekrar");
     public static string RepeatDaysHint => T("Which days? (none selected = every day)", "Hangi günler? (hiçbiri seçili değilse her gün)");
-    public static string DueDateLabel => T("📅 Due date", "📅 Son tarih");
+    public static string DueDateLabel => T("Due date", "Son tarih");
     public static string NoDate => T("No date", "Tarih yok");
     public static string TodayShort => T("Today", "Bugün");
     public static string TomorrowShort => T("Tomorrow", "Yarın");
@@ -83,7 +83,7 @@ public static class AppStrings
     public static string ReminderDailyHint => T("Repeats every day at this time", "Her gün bu saatte hatırlatır");
     public static string ReminderDaysHint => T("Repeats on the selected days at this time", "Seçili günlerde bu saatte hatırlatır");
     public static string ReminderWeeklyHint => T("Repeats every week on this day and time", "Her hafta bu gün ve saatte hatırlatır");
-    public static string FoldersLabel => T("🗂 Folders", "🗂 Klasörler");
+    public static string FoldersLabel => T("Folders", "Klasörler");
     public static string Important => T("⭐ Important", "⭐ Önemli");
     public static string DetailsLabel => T("Details", "Detaylar");
     public static string AutoSaveHint => T("Changes are saved automatically ✨", "Değişiklikler otomatik kaydedilir ✨");
@@ -119,8 +119,8 @@ public static class AppStrings
     public static string PendingManyFormat => T("You have {0} pending tasks today.", "Bugün {0} bekleyen görevin var.");
     public static string NotesButton => T("📝 Notes", "📝 Notlar");
     public static string TasksButton => T("📋 Tasks", "📋 Görevler");
-    public static string StreakFormat => T("🔥 {0}-day streak", "🔥 {0} günlük seri");
-    public static string ManaFormat => T("✨ {0} Fairy Dust", "✨ {0} Peri Tozu");
+    public static string StreakFormat => T("{0}-day streak", "{0} günlük seri");
+    public static string ManaFormat => T("{0} Fairy Dust", "{0} Peri Tozu");
 
     // --- Dönemler ---
     public static string TaskPeriods => T("Task Periods", "Görev Dönemleri");
@@ -167,8 +167,9 @@ public static class AppStrings
     public static string AddStar => T("⭐ Add Star", "⭐ Yıldız Ekle");
     public static string RemoveStar => T("⭐ Remove Star", "⭐ Yıldızı Kaldır");
     public static string EditTask => T("✏️ Edit Task", "✏️ Görevi Düzenle");
+    public static string ReminderLabel => T("Reminder", "Hatırlatıcı");
     public static string SetReminder => T("⏰ Reminder", "⏰ Hatırlatıcı");
-    public static string DeleteTask => T("🗑 Delete Task", "🗑 Görevi Sil");
+    public static string DeleteTask => T("Delete Task", "Görevi Sil");
 
     // Görev düzenleme
     public static string EditTaskTitle => T("Edit Task", "Görevi Düzenle");
@@ -199,13 +200,15 @@ public static class AppStrings
 
     // --- Ayarlar ---
     public static string Settings => T("Settings", "Ayarlar");
-    public static string SoundEffects => T("🔊 Sound effects", "🔊 Ses efektleri");
-    public static string Ambience => T("🌊 Waterfall ambience", "🌊 Şelale sesi");
+    public static string SoundEffects => T("Sound effects", "Ses efektleri");
+    public static string Ambience => T("Waterfall ambience", "Şelale sesi");
     public static string AmbienceDesc => T("Relaxing forest sounds while you work", "Çalışırken rahatlatıcı orman sesleri");
-    public static string DailyReminder => T("🔔 Daily reminder", "🔔 Günlük hatırlatma");
+    public static string DailyReminder => T("Daily reminder", "Günlük hatırlatma");
     public static string DailyReminderDesc => T("Let the fairies remind you of your tasks", "Periler sana görevlerini hatırlatsın");
+    public static string ThemeTitle => T("Magic theme", "Büyülü tema");
+    public static string ThemeDesc => T("Choose the colour spell of your realm", "Diyarının renk büyüsünü seç");
     public static string ReminderTime => T("Time", "Saat");
-    public static string Backup => T("💾 Backup", "💾 Yedekleme");
+    public static string Backup => T("Backup", "Yedekleme");
     public static string BackupDesc => T("Save your tasks and notes, or restore them on a new phone.", "Görevlerini ve notlarını kaydet ya da yeni telefonuna geri yükle.");
     public static string Export => T("Export", "Dışa aktar");
     public static string Import => T("Import", "İçe aktar");

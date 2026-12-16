@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Görev başlığının altındaki küçük ikonlu bilgi satırı: tarih · tekrar günleri · hatırlatıcı · klasörler -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:ToDoListApp.Models"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
+             x:Class="ToDoListApp.Controls.TaskMeta"
+             x:DataType="models:TodoItem">
+
+    <ContentView.Resources>
+        <Style x:Key="MetaIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
+            <Setter Property="Margin" Value="0,0,3,0" />
+        </Style>
+        <Style x:Key="MetaText" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{DynamicResource SoftText}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="MetaGroup" TargetType="HorizontalStackLayout">
+            <Setter Property="Margin" Value="0,1,12,1" />
+        </Style>
+    </ContentView.Resources>
+
+    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
+        <ContentView x:Name="DueHost">
+            <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasDueDate}">
+                <Label x:Name="DueIcon" Text="{x:Static icons:Icons.Event}" Style="{StaticResource MetaIcon}" />
+                <Label Text="{Binding DueText}" Style="{StaticResource MetaText}" TextColor="{DynamicResource Highlight}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                            <Setter Property="TextColor" Value="{DynamicResource MagicDanger}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </HorizontalStackLayout>
+        </ContentView>
+
+        <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasRepeatText}">
+            <Label Text="{x:Static icons:Icons.Repeat}" Style="{StaticResource MetaIcon}" />
+            <Label Text="{Binding RepeatText}" Style="{StaticResource MetaText}" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasReminder}">
+            <Label Text="{x:Static icons:Icons.Alarm}" Style="{StaticResource MetaIcon}" />
+            <Label Text="{Binding ReminderText}" Style="{StaticResource MetaText}" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasFolders}">
+            <Label Text="{x:Static icons:Icons.Folder}" Style="{StaticResource MetaIcon}" />
+            <Label Text="{Binding FolderText}" Style="{StaticResource MetaText}" />
+        </HorizontalStackLayout>
+    </FlexLayout>
+</ContentView>

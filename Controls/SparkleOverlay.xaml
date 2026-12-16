@@ -10,10 +10,10 @@
         <Grid x:Name="SparkleLayer" InputTransparent="True" HorizontalOptions="Center" VerticalOptions="Center"
               WidthRequest="10" HeightRequest="10" />
         <Label x:Name="ManaLabel" Text="{x:Static res:AppStrings.ManaGain}" InputTransparent="True"
-               TextColor="{DynamicResource MagicGold}" FontSize="30" FontAttributes="Bold" FontFamily="FantasyFont"
+               TextColor="{DynamicResource Highlight}" FontSize="30" FontAttributes="Bold" FontFamily="FantasyFont"
                HorizontalOptions="Center" VerticalOptions="Center" Opacity="0">
             <Label.Shadow>
-                <Shadow Brush="#FF1493" Offset="0,0" Radius="12" Opacity="1.0"/>
+                <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="12" Opacity="1.0"/>
             </Label.Shadow>
         </Label>
     </Grid>

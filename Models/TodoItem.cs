@@ -67,7 +67,7 @@ public class TodoItem : ObservableModel
             {
                 OnPropertyChanged(nameof(HasReminder));
                 OnPropertyChanged(nameof(ReminderText));
-                OnPropertyChanged(nameof(SubtitleText));
+                OnPropertyChanged(nameof(FolderText));
                 OnPropertyChanged(nameof(HasSubtitle));
             }
         }
@@ -83,6 +83,7 @@ public class TodoItem : ObservableModel
             if (SetField(ref _dueDate, value?.Date))
             {
                 OnPropertyChanged(nameof(HasDueDate));
+                OnPropertyChanged(nameof(HasMeta));
                 OnPropertyChanged(nameof(DueText));
                 OnPropertyChanged(nameof(IsOverdue));
             }
@@ -144,9 +145,9 @@ public class TodoItem : ObservableModel
             var r = ReminderAt!.Value;
             return Period switch
             {
-                TaskPeriod.Daily => "⏰ " + r.ToString("HH:mm"),
-                TaskPeriod.Weekly => "⏰ " + r.ToString("ddd HH:mm", AppStrings.Culture),
-                _ => "⏰ " + r.ToString("d MMM, HH:mm", AppStrings.Culture)
+                TaskPeriod.Daily => r.ToString("HH:mm"),
+                TaskPeriod.Weekly => r.ToString("ddd HH:mm", AppStrings.Culture),
+                _ => r.ToString("d MMM, HH:mm", AppStrings.Culture)
             };
         }
     }
@@ -158,7 +159,7 @@ public class TodoItem : ObservableModel
     public bool IsOverdue => HasDueDate && !IsCompleted && DueDate!.Value < DateTime.Today;
 
     [Ignore, JsonIgnore]
-    public string DueText => HasDueDate ? "📅 " + AppStrings.RelativeDay(DueDate!.Value) : string.Empty;
+    public string DueText => HasDueDate ? AppStrings.RelativeDay(DueDate!.Value) : string.Empty;
 
     // Günlük görevin günleri: "Pzt · Çar · Cum"
     [Ignore, JsonIgnore]
@@ -171,24 +172,23 @@ public class TodoItem : ObservableModel
             var names = AppStrings.WeekOrder()
                 .Where(RepeatsOn)
                 .Select(d => AppStrings.Culture.DateTimeFormat.GetAbbreviatedDayName(d));
-            return "🔁 " + string.Join(" · ", names);
-        }
-    }
-
-    // Başlığın altındaki küçük bilgi satırı: tekrar günleri · hatırlatıcı · klasörler
-    [Ignore, JsonIgnore]
-    public string SubtitleText
-    {
-        get
-        {
-            var parts = new List<string>();
-            if (!string.IsNullOrEmpty(RepeatText)) parts.Add(RepeatText);
-            if (HasReminder) parts.Add(ReminderText);
-            if (Categories.Count > 0) parts.Add("🗂 " + string.Join(", ", Categories));
-            return string.Join("   ", parts);
+            return string.Join(" · ", names);
         }
     }
 
     [Ignore, JsonIgnore]
-    public bool HasSubtitle => !string.IsNullOrEmpty(SubtitleText);
+    public bool HasRepeatText => Period == TaskPeriod.Daily && RepeatDays != 0;
+
+    [Ignore, JsonIgnore]
+    public string FolderText => string.Join(", ", Categories);
+
+    [Ignore, JsonIgnore]
+    public bool HasFolders => Categories.Count > 0;
+
+    // Başlığın altındaki küçük bilgi satırı (tekrar günleri · hatırlatıcı · klasörler) gösterilecek mi
+    [Ignore, JsonIgnore]
+    public bool HasSubtitle => HasRepeatText || HasReminder || HasFolders;
+
+    [Ignore, JsonIgnore]
+    public bool HasMeta => HasSubtitle || HasDueDate;
 }
