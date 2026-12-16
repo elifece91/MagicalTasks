@@ -10,5 +10,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(Views.TaskListPage), typeof(Views.TaskListPage));
         Routing.RegisterRoute(nameof(Views.TaskEditorPage), typeof(Views.TaskEditorPage));
         Routing.RegisterRoute(nameof(Views.NoteEditorPage), typeof(Views.NoteEditorPage));
+        Routing.RegisterRoute(nameof(Views.StatsPage), typeof(Views.StatsPage));
     }
 }

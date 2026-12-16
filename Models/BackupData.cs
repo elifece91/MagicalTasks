@@ -29,6 +29,7 @@ public class ProgressData
     public List<string> UnlockedThemes { get; set; } = new();
     public List<string> Achievements { get; set; } = new();
     public string ThemeKey { get; set; } = string.Empty;
+    public string CompletionHistory { get; set; } = string.Empty;
 }
 
 // JSON dönüşümünü derleme anında hazırlar (Release modunda da güvenle çalışır)

@@ -48,6 +48,8 @@ public static class MauiProgram
         // Ayarlar
         builder.Services.AddTransient<ViewModels.GardenViewModel>();
         builder.Services.AddTransient<Views.GardenPage>();
+        builder.Services.AddTransient<ViewModels.StatsViewModel>();
+        builder.Services.AddTransient<Views.StatsPage>();
         builder.Services.AddTransient<ViewModels.SettingsViewModel>();
         builder.Services.AddTransient<Views.SettingsPage>();
 

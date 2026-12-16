@@ -110,6 +110,13 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(UnlockedThemes), string.Join(",", value));
     }
 
+    // Gün gün tamamlanan görev sayısı (StatsService yönetir)
+    public static string CompletionHistory
+    {
+        get => Preferences.Default.Get(nameof(CompletionHistory), string.Empty);
+        set => Preferences.Default.Set(nameof(CompletionHistory), value);
+    }
+
     // Kazanılmış başarımlar
     public static List<string> Achievements
     {

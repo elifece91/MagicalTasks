@@ -102,6 +102,7 @@ public class TaskService
     // Tik at / kaldır
     public async Task ToggleCompleteAsync(TodoItem task)
     {
+        var completedBefore = task.CompletedAt;
         task.IsCompleted = !task.IsCompleted;
         task.CompletedAt = task.IsCompleted ? DateTime.Now : null;
         await _db.SaveTaskAsync(task);
@@ -109,6 +110,7 @@ public class TaskService
         if (task.IsCompleted)
         {
             GamificationService.RegisterCompletion();
+            StatsService.RecordCompletion(DateTime.Today);
             GardenService.CheckAchievements();
             AudioService.PlayComplete();
             Vibrate();
@@ -117,6 +119,7 @@ public class TaskService
         else
         {
             GamificationService.RegisterUncompletion();
+            StatsService.RecordUncompletion((completedBefore ?? DateTime.Now).Date);
             AudioService.PlayWaterDrop();
         }
 

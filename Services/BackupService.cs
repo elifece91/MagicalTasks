@@ -34,6 +34,7 @@ public class BackupService
                 NotesCreated = SettingsService.NotesCreated,
                 UnlockedThemes = SettingsService.UnlockedThemes,
                 Achievements = SettingsService.Achievements,
+                CompletionHistory = SettingsService.CompletionHistory,
                 ThemeKey = SettingsService.ThemeKey
             }
         };
@@ -101,6 +102,7 @@ public class BackupService
             SettingsService.NotesCreated = Math.Max(p.NotesCreated, data.Notes.Count);
             SettingsService.UnlockedThemes = p.UnlockedThemes ?? new();
             SettingsService.Achievements = p.Achievements ?? new();
+            SettingsService.CompletionHistory = p.CompletionHistory ?? string.Empty;
             if (ThemeService.Themes.FirstOrDefault(t => t.Key == p.ThemeKey) is { } theme && GardenService.IsOwned(theme))
                 ThemeService.Select(theme);
         }

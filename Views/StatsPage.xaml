@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             x:Class="ToDoListApp.Views.StatsPage"
+             x:DataType="viewmodels:StatsViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource NightDeep}">
+
+    <ContentPage.Resources>
+        <Style x:Key="TileValue" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="TileLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="{DynamicResource SoftText}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="TileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+            <Setter Property="Padding" Value="8,12" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource NightGlassMid}" />
+        </Style>
+        <Style x:Key="BlockTitle" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
+        <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16,12,16,28" Spacing="14">
+
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Text="{x:Static icons:Icons.Back}" Style="{StaticResource IconButton}" Clicked="OnBackClicked" />
+                    <Label Grid.Column="1" Text="{x:Static res:AppStrings.StatsTitle}" TextColor="{DynamicResource Highlight}"
+                           FontFamily="FantasyFont" FontSize="40" HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    <BoxView Grid.Column="2" WidthRequest="44" Color="Transparent" />
+                </Grid>
+
+                <!-- Özet kutucukları -->
+                <Grid ColumnDefinitions="*, *, *" RowDefinitions="Auto, Auto" ColumnSpacing="10" RowSpacing="10">
+                    <Border Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.TaskAlt}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{Binding WeekText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsThisWeek}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.Moon}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{Binding MonthText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsThisMonth}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.CheckCircle}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{Binding TotalText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsTotal}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.Fire}" Style="{StaticResource TileIcon}" TextColor="#FF8A3D" />
+                            <Label Text="{Binding StreakText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsStreak}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.Trophy}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{Binding BestStreakText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsBestStreak}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{Binding PerfectDaysText}" Style="{StaticResource TileValue}" />
+                            <Label Text="{x:Static res:AppStrings.StatsPerfectDays}" Style="{StaticResource TileLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Son 7 gün -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static icons:Icons.BarChart}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{x:Static res:AppStrings.StatsLast7}" Style="{StaticResource BlockTitle}" />
+                        </HorizontalStackLayout>
+                        <GraphicsView x:Name="WeekChartView" Drawable="{Binding WeekChart}" HeightRequest="170" />
+                        <Label Text="{Binding WeekCompareText}" TextColor="{DynamicResource Highlight}" FontSize="13" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Yıldız haritası -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static icons:Icons.Stars}" Style="{StaticResource TileIcon}" />
+                            <Label Text="{x:Static res:AppStrings.StatsStarMap}" Style="{StaticResource BlockTitle}" />
+                        </HorizontalStackLayout>
+                        <Label Text="{x:Static res:AppStrings.StatsStarMapDesc}" TextColor="{DynamicResource SoftText}" FontSize="13" />
+                        <GraphicsView x:Name="StarMapView" Drawable="{Binding StarMap}" HeightRequest="190" />
+                        <Label Text="{Binding BestDayText}" TextColor="{DynamicResource Highlight}" FontSize="13" HorizontalOptions="Center" />
+                        <Label Text="{Binding ActiveDaysText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

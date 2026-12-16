@@ -54,6 +54,7 @@ public static class Icons
     public const string Insights = "\uf092";
     public const string TrendingUp = "\ue8e5";
     public const string ColorLens = "\ue3b7";
+    public const string ChevronRight = "\ue5cc";
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

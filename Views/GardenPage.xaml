@@ -83,6 +83,18 @@
                     </Grid>
                 </Border>
 
+                <!-- Büyü Günlüğü (istatistikler) -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenStatsCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                        <Label Text="{x:Static icons:Icons.Insights}" Style="{StaticResource StatIcon}" FontSize="24" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppStrings.StatsOpen}" Style="{StaticResource BlockTitle}" FontSize="16" />
+                        <Label Grid.Column="2" Text="{x:Static icons:Icons.ChevronRight}" Style="{StaticResource StatIcon}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
                 <!-- Büyülü dükkân -->
                 <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
                     <VerticalStackLayout Spacing="10">

@@ -32,6 +32,13 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<AchievementItem> _achievements = [];
     [ObservableProperty] private string _achievementsCountText = string.Empty;
 
+    [RelayCommand]
+    private Task OpenStatsAsync()
+    {
+        AudioService.PlayWaterDrop();
+        return Shell.Current?.GoToAsync(nameof(Views.StatsPage)) ?? Task.CompletedTask;
+    }
+
     public void Load()
     {
         // Uygulama güncellendiğinde eski ilerlemeye göre hak edilen başarımlar da verilsin
