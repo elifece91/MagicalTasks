@@ -62,7 +62,8 @@
             </Border>
 
             <!-- Bugünün görevleri, bölümlere ayrılmış -->
-            <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" Margin="12,0">
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" Margin="12,0"
+                            SelectionMode="Single" SelectionChanged="OnTaskSelected">
                 <CollectionView.EmptyView>
                     <Label Text="{x:Static res:AppStrings.TodayEmpty}" TextColor="{DynamicResource SoftText}"
                            FontSize="26" FontFamily="FantasyFont" HorizontalTextAlignment="Center"
@@ -91,6 +92,27 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Grid Padding="0,4">
+                            <SwipeView BackgroundColor="Transparent" Threshold="110">
+                                <SwipeView.LeftItems>
+                                    <SwipeItems Mode="Execute">
+                                        <SwipeItemView Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TodayViewModel}}, Path=ToggleCompleteCommand}" CommandParameter="{Binding .}">
+                                            <HorizontalStackLayout HorizontalOptions="Start" VerticalOptions="Center" Spacing="6" Padding="22,0">
+                                                <Label Text="{x:Static icons:Icons.TaskAlt}" Style="{StaticResource IconLabel}" FontSize="28" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                <Label Text="{x:Static res:AppStrings.SwipeComplete}" FontAttributes="Bold" FontSize="15" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </SwipeItemView>
+                                    </SwipeItems>
+                                </SwipeView.LeftItems>
+                                <SwipeView.RightItems>
+                                    <SwipeItems Mode="Execute">
+                                        <SwipeItemView Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TodayViewModel}}, Path=DeleteTaskCommand}" CommandParameter="{Binding .}">
+                                            <HorizontalStackLayout HorizontalOptions="End" VerticalOptions="Center" Spacing="6" Padding="22,0">
+                                                <Label Text="{x:Static icons:Icons.Delete}" Style="{StaticResource IconLabel}" FontSize="28" TextColor="{StaticResource MagicDanger}" VerticalOptions="Center" />
+                                                <Label Text="{x:Static res:AppStrings.Delete}" FontAttributes="Bold" FontSize="15" TextColor="{StaticResource MagicDanger}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </SwipeItemView>
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
                             <Border Style="{StaticResource GlassCard}" Padding="6,8,12,8">
                                 <Grid ColumnDefinitions="Auto, *">
                                     <!-- Sihirli tik kutusu -->
@@ -113,9 +135,6 @@
 
                                     <!-- Başlık ve bilgiler (dokununca düzenleyici açılır) -->
                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="6,0,0,0" Spacing="2">
-                                        <VerticalStackLayout.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TodayViewModel}}, Path=OpenTaskCommand}" CommandParameter="{Binding .}" />
-                                        </VerticalStackLayout.GestureRecognizers>
                                         <VerticalStackLayout.Triggers>
                                             <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsCompleted}" Value="True">
                                                 <Setter Property="Opacity" Value="0.55" />
@@ -146,6 +165,7 @@
                                     </VerticalStackLayout>
                                 </Grid>
                             </Border>
+                            </SwipeView>
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

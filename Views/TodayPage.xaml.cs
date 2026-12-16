@@ -33,6 +33,8 @@ public partial class TodayPage : ContentPage
         _taskService.TaskCompleted += OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         AppEvents.Resumed += OnAppResumed;
+        _viewModel.TaskDeleted -= OnTaskDeleted;
+        _viewModel.TaskDeleted += OnTaskDeleted;
         Toast.Attach();
 
         await _viewModel.LoadAsync();
@@ -45,6 +47,7 @@ public partial class TodayPage : ContentPage
         base.OnDisappearing();
         _taskService.TaskCompleted -= OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
+        _viewModel.TaskDeleted -= OnTaskDeleted;
         UndoBar.Hide();
         Toast.Detach();
     }
@@ -64,7 +67,18 @@ public partial class TodayPage : ContentPage
             _taskService.ForgetDeleted);
     }
 
+    private void OnTaskDeleted(object? sender, EventArgs e) => ShowUndoIfNeeded();
+
     private async void OnAppResumed(object? sender, EventArgs e) => await _viewModel.LoadAsync();
 
     private async void OnTaskCompleted(object? sender, TodoItem e) => await Sparkles.PlayAsync();
+
+    // Karta dokununca düzenleyici açılır (dokunma tanıyıcısı kaydırmayı engellediği için seçim kullanılıyor)
+    private void OnTaskSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not CollectionView cv || e.CurrentSelection.FirstOrDefault() is not TodoItem task)
+            return;
+        cv.SelectedItem = null;
+        _viewModel.OpenTaskCommand.Execute(task);
+    }
 }

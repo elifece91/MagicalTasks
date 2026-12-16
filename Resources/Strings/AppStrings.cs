@@ -110,6 +110,7 @@ public static class AppStrings
     public static string Cancel => T("Cancel", "Vazgeç");
     public static string Save => T("Save", "Kaydet");
     public static string Delete => T("Delete", "Sil");
+    public static string SwipeComplete => T("Done", "Tamam");
     public static string Add => T("Add", "Ekle");
     public static string Info => T("Info", "Bilgi");
     public static string No => T("No", "Hayır");
@@ -156,7 +157,7 @@ public static class AppStrings
     public static string AddButton => T("➕ Add", "➕ Ekle");
     public static string AddFromAll => T("➕ Add from All", "➕ Tümünden ekle");
     public static string DeleteFolder => T("🗑 Delete folder", "🗑 Klasörü sil");
-    public static string ReorderHint => T("Tap to edit · hold and drag to reorder", "Düzenlemek için dokun · sıralamak için basılı tutup sürükle");
+    public static string ReorderHint => T("Tap to edit · hold & drag to reorder · swipe to finish or delete", "Dokun: düzenle · basılı tut: sırala · kaydır: tamamla / sil");
     public static string NewFolderTitle => T("New Folder", "Yeni Klasör");
     public static string NewFolderMessage => T("Type a folder name (e.g. Movies, Groceries):", "Bir klasör adı yaz (ör. Filmler, Market):");
     public static string NoMoreTasksToAdd => T("There are no other tasks to add.", "Eklenebilecek başka görev yok.");

@@ -158,4 +158,16 @@ public partial class TodayViewModel : ObservableObject
     }
 
     public Task UndoDeleteAsync() => _taskService.UndoDeleteAsync();
+
+    // Sola kaydırarak silme: sayfa "Geri al" çubuğunu göstersin diye haber verir
+    public event EventHandler? TaskDeleted;
+
+    [RelayCommand]
+    private async Task DeleteTaskAsync(TodoItem task)
+    {
+        if (task == null) return;
+        await _taskService.DeleteAsync(task);
+        await LoadAsync();
+        TaskDeleted?.Invoke(this, EventArgs.Empty);
+    }
 }

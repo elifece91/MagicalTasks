@@ -68,7 +68,8 @@
 
             <!-- Görev Listesi (basılı tutup sürükleyerek sıralanır, dokununca düzenleyici açılır) -->
             <CollectionView Grid.Row="3" ItemsSource="{Binding Tasks}" Margin="10,0"
-                            CanReorderItems="True" ReorderCompleted="OnReorderCompleted">
+                            CanReorderItems="True" ReorderCompleted="OnReorderCompleted"
+                            SelectionMode="Single" SelectionChanged="OnTaskSelected">
                 <CollectionView.EmptyView>
                     <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="20">
                         <Label Text="{x:Static res:AppStrings.EmptyTasks}" TextColor="{DynamicResource SoftText}"
@@ -84,6 +85,27 @@
                     <DataTemplate>
                         <!-- Dıştaki Grid, öğeler arası boşluk için (Margin sürüklemede sorun çıkarabiliyor) -->
                         <Grid Padding="0,5">
+                            <SwipeView BackgroundColor="Transparent" Threshold="110">
+                                <SwipeView.LeftItems>
+                                    <SwipeItems Mode="Execute">
+                                        <SwipeItemView Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=ToggleCompleteCommand}" CommandParameter="{Binding .}">
+                                            <HorizontalStackLayout HorizontalOptions="Start" VerticalOptions="Center" Spacing="6" Padding="22,0">
+                                                <Label Text="{x:Static icons:Icons.TaskAlt}" Style="{StaticResource IconLabel}" FontSize="28" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                <Label Text="{x:Static res:AppStrings.SwipeComplete}" FontAttributes="Bold" FontSize="15" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </SwipeItemView>
+                                    </SwipeItems>
+                                </SwipeView.LeftItems>
+                                <SwipeView.RightItems>
+                                    <SwipeItems Mode="Execute">
+                                        <SwipeItemView Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=DeleteTaskCommand}" CommandParameter="{Binding .}">
+                                            <HorizontalStackLayout HorizontalOptions="End" VerticalOptions="Center" Spacing="6" Padding="22,0">
+                                                <Label Text="{x:Static icons:Icons.Delete}" Style="{StaticResource IconLabel}" FontSize="28" TextColor="{StaticResource MagicDanger}" VerticalOptions="Center" />
+                                                <Label Text="{x:Static res:AppStrings.Delete}" FontAttributes="Bold" FontSize="15" TextColor="{StaticResource MagicDanger}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </SwipeItemView>
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
                             <Border Style="{StaticResource GlassCard}" Padding="6,8,8,8" StrokeShape="RoundRectangle 15">
                                 <Grid ColumnDefinitions="Auto, *, Auto">
 
@@ -107,9 +129,6 @@
 
                                     <!-- Başlık ve bilgiler: dokununca düzenleyici -->
                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="6,0,0,0" Spacing="2">
-                                        <VerticalStackLayout.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskListViewModel}}, Path=OpenTaskCommand}" CommandParameter="{Binding .}" />
-                                        </VerticalStackLayout.GestureRecognizers>
                                         <VerticalStackLayout.Triggers>
                                             <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsCompleted}" Value="True">
                                                 <Setter Property="Opacity" Value="0.55" />
@@ -145,6 +164,7 @@
                                     </Label>
                                 </Grid>
                             </Border>
+                            </SwipeView>
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

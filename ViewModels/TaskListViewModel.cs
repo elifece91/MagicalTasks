@@ -225,6 +225,18 @@ public partial class TaskListViewModel : ObservableObject
         await Shell.Current.GoToAsync($"{nameof(Views.TaskEditorPage)}?TaskId={task.Id}");
     }
 
+    // Sola kaydırarak silme: sayfa "Geri al" çubuğunu göstersin diye haber verir
+    public event EventHandler? TaskDeleted;
+
+    [RelayCommand]
+    private async Task DeleteTaskAsync(TodoItem task)
+    {
+        if (task == null) return;
+        await _taskService.DeleteAsync(task);
+        await LoadTasksAsync();
+        TaskDeleted?.Invoke(this, EventArgs.Empty);
+    }
+
     public async Task UndoDeleteAsync()
     {
         await _taskService.UndoDeleteAsync();
