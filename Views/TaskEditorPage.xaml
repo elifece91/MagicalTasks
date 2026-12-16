@@ -4,6 +4,7 @@
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
              xmlns:icons="clr-namespace:ToDoListApp.Resources"
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             xmlns:models="clr-namespace:ToDoListApp.Models"
              x:Class="ToDoListApp.Views.TaskEditorPage"
              BackgroundColor="{DynamicResource NightDeep}"
              Shell.TabBarIsVisible="False"
@@ -66,6 +67,60 @@
                             <Editor Text="{Binding Description}" Placeholder="{x:Static res:AppStrings.DetailsPlaceholder}"
                                     PlaceholderColor="{DynamicResource SoftTextDim}" TextColor="White" BackgroundColor="Transparent"
                                     AutoSize="TextChanges" MinimumHeightRequest="70" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Alt görevler -->
+                    <Border Style="{StaticResource GlassCard}" Padding="14,10">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <HorizontalStackLayout Spacing="6" Margin="2,6,0,2">
+                                    <Label Text="{x:Static icons:Icons.Checklist}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="{DynamicResource Highlight}" />
+                                    <Label Text="{x:Static res:AppStrings.SubtasksLabel}" Style="{StaticResource FieldLabel}" Margin="0" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding SubtaskProgress}" TextColor="{DynamicResource Highlight}" FontSize="14"
+                                       FontAttributes="Bold" VerticalOptions="Center" />
+                            </Grid>
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Subtasks}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:SubtaskItem">
+                                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8" MinimumHeightRequest="40">
+                                            <Label Text="{x:Static icons:Icons.CheckBoxBlank}" Style="{StaticResource IconLabel}" FontSize="24"
+                                                   TextColor="{DynamicResource Accent}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                        <Setter Property="Text" Value="{x:Static icons:Icons.CheckBox}" />
+                                                        <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Grid.Column="1" Text="{Binding Text}" TextColor="White" FontSize="16" VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                        <Setter Property="Opacity" Value="0.55" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskEditorViewModel}}, Path=ToggleSubtaskCommand}" CommandParameter="{Binding .}" />
+                                            </Grid.GestureRecognizers>
+                                            <Button Grid.Column="2" Text="{x:Static icons:Icons.Close}" Style="{StaticResource IconButton}" FontSize="18"
+                                                    TextColor="{DynamicResource SoftTextDim}" WidthRequest="36" HeightRequest="36"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:TaskEditorViewModel}}, Path=RemoveSubtaskCommand}" CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                <Entry x:Name="SubtaskEntry" Completed="OnSubtaskCompleted" Text="{Binding NewSubtaskText}" Placeholder="{x:Static res:AppStrings.AddSubtaskPlaceholder}"
+                                       PlaceholderColor="{DynamicResource SoftTextDim}" TextColor="White" BackgroundColor="Transparent"
+                                       ReturnType="Done" ReturnCommand="{Binding AddSubtaskCommand}" />
+                                <Button Grid.Column="1" Text="{x:Static icons:Icons.Add}" FontFamily="Icons" FontSize="22" Command="{Binding AddSubtaskCommand}"
+                                        Style="{StaticResource PrimaryButton}" CornerRadius="18" WidthRequest="36" HeightRequest="36" Padding="0" />
+                            </Grid>
                         </VerticalStackLayout>
                     </Border>
 

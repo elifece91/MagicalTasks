@@ -50,6 +50,15 @@ public partial class TaskEditorViewModel : ObservableObject
     public ObservableCollection<SelectableChip> DayChips { get; } = new();
     public ObservableCollection<SelectableChip> FolderChips { get; } = new();
 
+    // --- Alt görevler ---
+    public ObservableCollection<SubtaskItem> Subtasks { get; } = new();
+
+    [ObservableProperty]
+    private string _newSubtaskText = string.Empty;
+
+    [ObservableProperty]
+    private string _subtaskProgress = string.Empty;
+
     [ObservableProperty]
     private bool _hasFolders;
 
@@ -117,6 +126,11 @@ public partial class TaskEditorViewModel : ObservableObject
         foreach (var chip in DayChips)
             chip.IsSelected = _task.RepeatDays != 0 && _task.RepeatsOn((DayOfWeek)chip.Value);
 
+        Subtasks.Clear();
+        foreach (var sub in _task.Subtasks)
+            Subtasks.Add(new SubtaskItem { Text = sub.Text, IsDone = sub.IsDone });
+        UpdateSubtaskProgress();
+
         HasDueDate = _task.DueDate.HasValue;
         DueDate = _task.DueDate ?? DateTime.Today;
 
@@ -177,6 +191,37 @@ public partial class TaskEditorViewModel : ObservableObject
     {
         IsStarred = !IsStarred;
         AudioService.PlayWaterDrop();
+    }
+
+    private void UpdateSubtaskProgress() =>
+        SubtaskProgress = Subtasks.Count == 0 ? string.Empty : $"{Subtasks.Count(x => x.IsDone)}/{Subtasks.Count}";
+
+    [RelayCommand]
+    private void AddSubtask()
+    {
+        var text = NewSubtaskText?.Trim();
+        if (string.IsNullOrEmpty(text)) return;
+        Subtasks.Add(new SubtaskItem { Text = text });
+        NewSubtaskText = string.Empty;
+        UpdateSubtaskProgress();
+        AudioService.PlayWaterDrop();
+    }
+
+    [RelayCommand]
+    private void ToggleSubtask(SubtaskItem item)
+    {
+        if (item == null) return;
+        item.IsDone = !item.IsDone;
+        UpdateSubtaskProgress();
+        if (item.IsDone) AudioService.PlayComplete(); else AudioService.PlayWaterDrop();
+    }
+
+    [RelayCommand]
+    private void RemoveSubtask(SubtaskItem item)
+    {
+        if (item == null) return;
+        Subtasks.Remove(item);
+        UpdateSubtaskProgress();
     }
 
     // Son tarih kısayolları
@@ -271,6 +316,11 @@ public partial class TaskEditorViewModel : ObservableObject
             : null;
 
         task.Categories = FolderChips.Where(c => c.IsSelected).Select(c => c.Key).ToList();
+
+        // Yazılıp eklenmemiş son alt görev de kaybolmasın
+        if (!string.IsNullOrWhiteSpace(NewSubtaskText))
+            Subtasks.Add(new SubtaskItem { Text = NewSubtaskText.Trim() });
+        task.Subtasks = Subtasks.ToList();
 
         await _taskService.SaveAsync(task);
 

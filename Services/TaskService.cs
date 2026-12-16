@@ -41,6 +41,8 @@ public class TaskService
             {
                 task.IsCompleted = false;
                 task.CompletedAt = null;
+                foreach (var sub in task.Subtasks)
+                    sub.IsDone = false; // Yeni dönemde alt adımlar da baştan
                 changed.Add(task);
             }
         }

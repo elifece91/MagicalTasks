@@ -84,6 +84,8 @@ public static class AppStrings
     public static string ReminderDailyHint => T("Repeats every day at this time", "Her gün bu saatte hatırlatır");
     public static string ReminderDaysHint => T("Repeats on the selected days at this time", "Seçili günlerde bu saatte hatırlatır");
     public static string ReminderWeeklyHint => T("Repeats every week on this day and time", "Her hafta bu gün ve saatte hatırlatır");
+    public static string SubtasksLabel => T("Steps", "Adımlar");
+    public static string AddSubtaskPlaceholder => T("Add a step...", "Bir adım ekle...");
     public static string FoldersLabel => T("Folders", "Klasörler");
     public static string Important => T("⭐ Important", "⭐ Önemli");
     public static string DetailsLabel => T("Details", "Detaylar");

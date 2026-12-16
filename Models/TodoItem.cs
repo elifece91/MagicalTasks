@@ -107,6 +107,16 @@ public class TodoItem : ObservableModel
             : value.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
     }
 
+    // Alt görevler (veritabanında SubtasksRaw metni olarak saklanır)
+    [Ignore, JsonIgnore]
+    public List<SubtaskItem> Subtasks { get; set; } = new();
+
+    public string SubtasksRaw
+    {
+        get => SubtaskItem.Encode(Subtasks);
+        set => Subtasks = SubtaskItem.Decode(value);
+    }
+
     // Görevin dönemi: None = tek seferlik, diğerleri o dönemde bir kez yapılıp yeni dönemde yenilenir
     public TaskPeriod Period { get; set; }
 
@@ -187,7 +197,14 @@ public class TodoItem : ObservableModel
 
     // Başlığın altındaki küçük bilgi satırı (tekrar günleri · hatırlatıcı · klasörler) gösterilecek mi
     [Ignore, JsonIgnore]
-    public bool HasSubtitle => HasRepeatText || HasReminder || HasFolders;
+    public bool HasSubtasks => Subtasks.Count > 0;
+
+    // "2/5" gibi alt görev ilerlemesi
+    [Ignore, JsonIgnore]
+    public string SubtaskText => $"{Subtasks.Count(s => s.IsDone)}/{Subtasks.Count}";
+
+    [Ignore, JsonIgnore]
+    public bool HasSubtitle => HasRepeatText || HasReminder || HasFolders || HasSubtasks;
 
     [Ignore, JsonIgnore]
     public bool HasMeta => HasSubtitle || HasDueDate;

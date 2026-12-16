@@ -46,6 +46,16 @@ public static class Icons
     public const string CheckCircle = "\ue86c";
     public const string Store = "\ue8d1";
 
+    // Adım 4
+    public const string Checklist = "\ue6b1";
+    public const string CheckBox = "\ue834";
+    public const string CheckBoxBlank = "\ue835";
+    public const string BarChart = "\ue26b";
+    public const string Insights = "\uf092";
+    public const string TrendingUp = "\ue8e5";
+    public const string ColorLens = "\ue3b7";
+    public const string TaskAlt = "\ue2e6";
+
     // Ayarlar
     public const string Bell = "\ue7f4";        // notifications
     public const string Backup = "\ue864";

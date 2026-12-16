@@ -37,6 +37,11 @@
             </HorizontalStackLayout>
         </ContentView>
 
+        <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasSubtasks}">
+            <Label Text="{x:Static icons:Icons.Checklist}" Style="{StaticResource MetaIcon}" />
+            <Label Text="{Binding SubtaskText}" Style="{StaticResource MetaText}" />
+        </HorizontalStackLayout>
+
         <HorizontalStackLayout Style="{StaticResource MetaGroup}" IsVisible="{Binding HasRepeatText}">
             <Label Text="{x:Static icons:Icons.Repeat}" Style="{StaticResource MetaIcon}" />
             <Label Text="{Binding RepeatText}" Style="{StaticResource MetaText}" />

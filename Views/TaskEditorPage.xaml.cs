@@ -13,6 +13,12 @@ public partial class TaskEditorPage : ContentPage
         BindingContext = viewModel;
     }
 
+    // Enter ile adım eklenince yazmaya devam edilebilsin
+    private void OnSubtaskCompleted(object? sender, EventArgs e)
+    {
+        Dispatcher.Dispatch(() => SubtaskEntry.Focus());
+    }
+
     // Android geri tuşu / geri hareketi: önce kaydet, sonra dön
     protected override bool OnBackButtonPressed()
     {
