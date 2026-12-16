@@ -53,6 +53,7 @@ public static class AppStrings
     public static string TabToday => T("Today", "Bugün");
     public static string TabTasks => T("Tasks", "Görevler");
     public static string TabSpellbook => T("Spellbook", "Büyü Kitabı");
+    public static string TabGarden => T("Garden", "Bahçe");
     public static string TabSettings => T("Settings", "Ayarlar");
 
     // --- Bugün ekranı ---
@@ -197,6 +198,27 @@ public static class AppStrings
     public static string SaveButton => T("💾 Save", "💾 Kaydet");
     public static string NoteTitlePlaceholder => T("Title of your spell...", "Büyünün başlığı...");
     public static string NoteContentPlaceholder => T("Write your magical secrets here...", "Büyülü sırlarını buraya yaz...");
+
+    // --- Peri Bahçesi ---
+    public static string GardenTitle => T("Fairy Garden", "Peri Bahçesi");
+    public static string GardenSubtitle => T("Every finished task makes your tree grow", "Bitirdiğin her görev ağacını büyütür");
+    public static string StageFormat => T("Stage {0} of {1}", "Aşama {0}/{1}");
+    public static string GardenNextOne => T("1 more task to the next stage", "Sonraki aşamaya 1 görev kaldı");
+    public static string GardenNextFormat => T("{0} more tasks to the next stage", "Sonraki aşamaya {0} görev kaldı");
+    public static string GardenMax => T("Your tree has reached its highest form ✨", "Ağacın en yüce hâline ulaştı ✨");
+    public static string TotalTasksFormat => T("{0} tasks", "{0} görev");
+    public static string BestStreakFormat => T("Best {0}", "En iyi {0}");
+    public static string ShopTitle => T("Magic Shop", "Büyülü Dükkân");
+    public static string ShopDesc => T("Spend Fairy Dust on new colour spells", "Peri Tozunu yeni renk büyülerine harca");
+    public static string ShopOwned => T("Owned · tap to use", "Sahipsin · kullanmak için dokun");
+    public static string ShopInUse => T("In use", "Kullanılıyor");
+    public static string ShopBuy => T("Unlock", "Aç");
+    public static string ShopConfirmFormat => T("Unlock this theme for {0} Fairy Dust?", "Bu tema {0} Peri Tozu karşılığında açılsın mı?");
+    public static string ShopNotEnoughFormat => T("This theme costs {0} Fairy Dust. You need {1} more — keep completing tasks!", "Bu tema {0} Peri Tozu. {1} tane daha gerekiyor, görevleri tamamlamaya devam!");
+    public static string AchievementsTitle => T("Achievements", "Başarımlar");
+    public static string AchievementsCountFormat => T("{0} of {1} earned", "{0}/{1} kazanıldı");
+    public static string AchievementUnlocked => T("Achievement unlocked!", "Başarım kazanıldı!");
+    public static string RewardFormat => T("+{0} Fairy Dust", "+{0} Peri Tozu");
 
     // --- Ayarlar ---
     public static string Settings => T("Settings", "Ayarlar");

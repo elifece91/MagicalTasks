@@ -23,6 +23,12 @@ public class ProgressData
     public int Streak { get; set; }
     public string LastCompletionDay { get; set; } = string.Empty;
     public int TotalCompleted { get; set; }
+    public int BestStreak { get; set; }
+    public int PerfectDays { get; set; }
+    public int NotesCreated { get; set; }
+    public List<string> UnlockedThemes { get; set; } = new();
+    public List<string> Achievements { get; set; } = new();
+    public string ThemeKey { get; set; } = string.Empty;
 }
 
 // JSON dönüşümünü derleme anında hazırlar (Release modunda da güvenle çalışır)

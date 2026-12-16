@@ -25,6 +25,7 @@ public partial class TaskListPage : ContentPage
         _taskService.TaskCompleted += OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         AppEvents.Resumed += OnAppResumed;
+        Toast.Attach();
 
         _viewModel.LoadTasksCommand.Execute(null);
 
@@ -39,6 +40,7 @@ public partial class TaskListPage : ContentPage
         _taskService.TaskCompleted -= OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         UndoBar.Hide();
+        Toast.Detach();
     }
 
     private void OnAppResumed(object? sender, EventArgs e) => _viewModel.LoadTasksCommand.Execute(null);

@@ -113,11 +113,14 @@ public partial class NoteEditorViewModel : ObservableObject
             }
             else
             {
+                bool isNew = _currentNote is null;
                 _currentNote ??= new NoteItem { CreatedAt = DateTime.Now };
                 _currentNote.Title = title.Trim();
                 _currentNote.Content = content;
                 _currentNote.UpdatedAt = DateTime.Now;
                 await _databaseService.SaveNoteAsync(_currentNote);
+                if (isNew)
+                    MainThread.BeginInvokeOnMainThread(GardenService.RegisterNoteCreated);
             }
 
             _savedTitle = title;

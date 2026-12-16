@@ -29,11 +29,11 @@ public partial class SettingsViewModel : ObservableObject
 
     // Tema seçici: her tema için yuvarlak renk örneği
     public IReadOnlyList<ThemeOption> Themes { get; } = ThemeService.Themes
-        .Select(t => new ThemeOption(t, t.Key == ThemeService.Current.Key))
+        .Select(t => new ThemeOption(t))
         .ToList();
 
     [RelayCommand]
-    private void SelectTheme(ThemeOption option) => ThemeService.Select(option.Theme);
+    private Task SelectThemeAsync(ThemeOption option) => GardenService.PickThemeAsync(option.Theme);
 
     public string VersionText => string.Format(AppStrings.VersionFormat, AppInfo.Current.VersionString);
 

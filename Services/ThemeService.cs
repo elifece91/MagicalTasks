@@ -3,7 +3,7 @@ using ToDoListApp.Resources.Strings;
 namespace ToDoListApp.Services;
 
 // Bir büyülü tema: vurgu rengi, parıltı rengi, yumuşak yazı rengi ve gece zemini.
-// Cost ileride "Peri Tozu" ile açılan temalar için kullanılacak (şimdilik hepsi açık).
+// Cost: Peri Bahçesi dükkânında temayı açmak için gereken Peri Tozu (0 = ücretsiz).
 public sealed record MagicTheme(string Key, string NameEn, string NameTr, string Accent, string Highlight, string Soft, string Deep, int Cost)
 {
     public string Name => AppStrings.IsTurkish ? NameTr : NameEn;
@@ -17,10 +17,11 @@ public static class ThemeService
     public static IReadOnlyList<MagicTheme> Themes { get; } =
     [
         new("fairy",    "Fairy Dust",      "Peri Tozu",       "#FF1493", "#FFD700", "#FFD1DC", "#0B0A2A", 0),
-        new("moon",     "Moonlight",       "Ay Işığı",        "#5A8DFF", "#8FE3FF", "#D6E8FF", "#060F26", 0),
-        new("emerald",  "Emerald Forest",  "Zümrüt Orman",    "#22D98E", "#F5D76E", "#D4FBE8", "#03170E", 0),
-        new("dragon",   "Dragon Fire",     "Ejderha Ateşi",   "#FF5A2E", "#FFC857", "#FFE0CC", "#1C0805", 0),
-        new("lavender", "Lavender Dream",  "Lavanta Rüyası",  "#B57BFF", "#FFB3E6", "#EBDDFF", "#120A28", 0),
+        new("moon",     "Moonlight",       "Ay Işığı",        "#5A8DFF", "#8FE3FF", "#D6E8FF", "#060F26", 100),
+        new("emerald",  "Emerald Forest",  "Zümrüt Orman",    "#22D98E", "#F5D76E", "#D4FBE8", "#03170E", 200),
+        new("lavender", "Lavender Dream",  "Lavanta Rüyası",  "#B57BFF", "#FFB3E6", "#EBDDFF", "#120A28", 300),
+        new("dragon",   "Dragon Fire",     "Ejderha Ateşi",   "#FF5A2E", "#FFC857", "#FFE0CC", "#1C0805", 450),
+        new("stardust", "Stardust",        "Yıldız Tozu",     "#9D8CFF", "#FFE08A", "#ECE6FF", "#07061A", 700),
     ];
 
     public static event Action? ThemeChanged;

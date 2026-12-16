@@ -46,6 +46,8 @@ public static class MauiProgram
         builder.Services.AddTransient<Views.NoteEditorPage>();
 
         // Ayarlar
+        builder.Services.AddTransient<ViewModels.GardenViewModel>();
+        builder.Services.AddTransient<Views.GardenPage>();
         builder.Services.AddTransient<ViewModels.SettingsViewModel>();
         builder.Services.AddTransient<Views.SettingsPage>();
 

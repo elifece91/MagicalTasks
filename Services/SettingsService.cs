@@ -78,6 +78,48 @@ public static class SettingsService
     }
 
     // --- Mana & Seri ---
+    // --- Peri Bahçesi ---
+    public static int BestStreak
+    {
+        get => Preferences.Default.Get(nameof(BestStreak), 0);
+        set => Preferences.Default.Set(nameof(BestStreak), value);
+    }
+
+    public static int PerfectDays
+    {
+        get => Preferences.Default.Get(nameof(PerfectDays), 0);
+        set => Preferences.Default.Set(nameof(PerfectDays), value);
+    }
+
+    public static string LastPerfectDay
+    {
+        get => Preferences.Default.Get(nameof(LastPerfectDay), string.Empty);
+        set => Preferences.Default.Set(nameof(LastPerfectDay), value);
+    }
+
+    public static int NotesCreated
+    {
+        get => Preferences.Default.Get(nameof(NotesCreated), 0);
+        set => Preferences.Default.Set(nameof(NotesCreated), value);
+    }
+
+    // Peri Tozu ile açılan temalar (virgülle ayrılmış anahtarlar)
+    public static List<string> UnlockedThemes
+    {
+        get => Split(Preferences.Default.Get(nameof(UnlockedThemes), string.Empty));
+        set => Preferences.Default.Set(nameof(UnlockedThemes), string.Join(",", value));
+    }
+
+    // Kazanılmış başarımlar
+    public static List<string> Achievements
+    {
+        get => Split(Preferences.Default.Get(nameof(Achievements), string.Empty));
+        set => Preferences.Default.Set(nameof(Achievements), string.Join(",", value));
+    }
+
+    private static List<string> Split(string raw) =>
+        raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
+
     public static int Mana
     {
         get => Preferences.Default.Get(nameof(Mana), 0);

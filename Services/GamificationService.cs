@@ -22,6 +22,7 @@ public static class GamificationService
 
         SettingsService.Streak = last == yesterday ? SettingsService.Streak + 1 : 1;
         SettingsService.LastCompletionDay = today;
+        SettingsService.BestStreak = Math.Max(SettingsService.BestStreak, SettingsService.Streak);
     }
 
     // Tik geri alınınca verilen Mana da geri alınır (tik at-kaldır ile puan kasılmasın)
@@ -32,6 +33,17 @@ public static class GamificationService
     }
 
     public static int Mana => SettingsService.Mana;
+
+    // Bahçede tema açmak için harcanır
+    public static bool TrySpend(int amount)
+    {
+        if (amount <= 0) return true;
+        if (SettingsService.Mana < amount) return false;
+        SettingsService.Mana -= amount;
+        return true;
+    }
+
+    public static void Grant(int amount) => SettingsService.Mana += Math.Max(0, amount);
 
     // Dün ya da bugün görev tamamlanmadıysa seri bozulmuştur
     public static int CurrentStreak

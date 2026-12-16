@@ -101,12 +101,21 @@ public partial class TodayViewModel : ObservableObject
         Progress = total == 0 ? 0 : (double)done / total;
         ProgressText = total == 0 ? AppStrings.TodayFresh : string.Format(AppStrings.TodayProgressFormat, done, total);
         IsAllDone = total > 0 && done == total;
+        if (IsAllDone)
+            GardenService.RegisterPerfectDay();
 
         int streak = GamificationService.CurrentStreak;
         HasStreak = streak > 0;
         StreakText = string.Format(AppStrings.StreakFormat, streak);
         ManaText = string.Format(AppStrings.ManaFormat, GamificationService.Mana);
+        GardenText = GardenService.CurrentStage.Name;
     }
+
+    [ObservableProperty]
+    private string _gardenText = string.Empty;
+
+    [RelayCommand]
+    private Task OpenGardenAsync() => Shell.Current?.GoToAsync("//GardenPage") ?? Task.CompletedTask;
 
     [RelayCommand]
     private async Task ToggleCompleteAsync(TodoItem task)

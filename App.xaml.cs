@@ -13,16 +13,18 @@ public partial class App : Application
 		ThemeService.ThemeChanged += OnThemeChanged;
 	}
 
-	// Gölgeler ve bazı fırçalar sayfa oluşurken okunur: kabuğu yeniden kurup Ayarlar'a dönüyoruz
+	// Gölgeler ve bazı fırçalar sayfa oluşurken okunur: kabuğu yeniden kurup aynı sekmeye dönüyoruz
 	private void OnThemeChanged()
 	{
 		MainThread.BeginInvokeOnMainThread(async () =>
 		{
 			if (Windows.FirstOrDefault() is not { } window)
 				return;
+			// Tema değiştirilen sekmeye (Ayarlar ya da Bahçe) geri dön
+			var route = Shell.Current?.CurrentItem?.CurrentItem?.CurrentItem?.Route ?? "SettingsPage";
 			var shell = new AppShell();
 			window.Page = shell;
-			await shell.GoToAsync("//SettingsPage", false);
+			await shell.GoToAsync("//" + route, false);
 		});
 	}
 

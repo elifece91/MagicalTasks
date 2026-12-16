@@ -39,16 +39,23 @@
                     <Label Text="{Binding ProgressText}" TextColor="White" FontSize="16" FontAttributes="Bold" />
                     <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Highlight}"
                                  BackgroundColor="#33FFFFFF" HeightRequest="6" IsVisible="{Binding HasTodayItems}" />
-                    <HorizontalStackLayout Spacing="16">
-                        <HorizontalStackLayout Spacing="4" IsVisible="{Binding HasStreak}">
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <HorizontalStackLayout Spacing="4" Margin="0,2,16,2" IsVisible="{Binding HasStreak}">
                             <Label Text="{x:Static icons:Icons.Fire}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="#FF8A3D" />
                             <Label Text="{Binding StreakText}" TextColor="{DynamicResource Highlight}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
                         </HorizontalStackLayout>
-                        <HorizontalStackLayout Spacing="4">
+                        <HorizontalStackLayout Spacing="4" Margin="0,2,16,2">
+                            <HorizontalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenGardenCommand}" />
+                            </HorizontalStackLayout.GestureRecognizers>
+                            <Label Text="{x:Static icons:Icons.Spa}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="{DynamicResource Highlight}" />
+                            <Label Text="{Binding GardenText}" TextColor="{DynamicResource Highlight}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="4" Margin="0,2,0,2">
                             <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="{DynamicResource Highlight}" />
                             <Label Text="{Binding ManaText}" TextColor="{DynamicResource Highlight}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
                         </HorizontalStackLayout>
-                    </HorizontalStackLayout>
+                    </FlexLayout>
                     <Label Text="{x:Static res:AppStrings.TodayAllDone}" IsVisible="{Binding IsAllDone}"
                            TextColor="{DynamicResource SoftText}" FontSize="15" FontAttributes="Bold" HorizontalOptions="Center" />
                 </VerticalStackLayout>
@@ -159,5 +166,6 @@
 
         <controls:SparkleOverlay x:Name="Sparkles" />
         <controls:UndoBar x:Name="UndoBar" />
+        <controls:AchievementToast x:Name="Toast" />
     </Grid>
 </ContentPage>

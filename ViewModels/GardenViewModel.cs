@@ -1,0 +1,69 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ToDoListApp.Models;
+using ToDoListApp.Resources.Strings;
+using ToDoListApp.Services;
+
+namespace ToDoListApp.ViewModels;
+
+// Başarım satırı
+public sealed class AchievementItem(Achievement a)
+{
+    public string Icon => a.Icon;
+    public string Title => a.Title;
+    public string Description => a.Description;
+    public string RewardText => string.Format(AppStrings.RewardFormat, a.Reward);
+    public bool IsEarned { get; } = GardenService.IsEarned(a);
+    public double RowOpacity => IsEarned ? 1.0 : 0.5;
+}
+
+public partial class GardenViewModel : ObservableObject
+{
+    [ObservableProperty] private double _growth;
+    [ObservableProperty] private string _stageName = string.Empty;
+    [ObservableProperty] private string _stageDescription = string.Empty;
+    [ObservableProperty] private string _stageText = string.Empty;
+    [ObservableProperty] private double _stageProgress;
+    [ObservableProperty] private string _nextText = string.Empty;
+    [ObservableProperty] private string _manaText = string.Empty;
+    [ObservableProperty] private string _streakText = string.Empty;
+    [ObservableProperty] private string _totalText = string.Empty;
+    [ObservableProperty] private IReadOnlyList<ThemeOption> _shopItems = [];
+    [ObservableProperty] private IReadOnlyList<AchievementItem> _achievements = [];
+    [ObservableProperty] private string _achievementsCountText = string.Empty;
+
+    public void Load()
+    {
+        // Uygulama güncellendiğinde eski ilerlemeye göre hak edilen başarımlar da verilsin
+        GardenService.CheckAchievements();
+
+        var stage = GardenService.CurrentStage;
+        var next = GardenService.NextStage;
+        Growth = GardenService.GrowthValue;
+        StageName = stage.Name;
+        StageDescription = stage.Description;
+        StageText = string.Format(AppStrings.StageFormat, stage.Level + 1, GardenService.Stages.Count);
+        StageProgress = GardenService.StageProgress;
+        int left = next is null ? 0 : next.MinTasks - GardenService.Growth;
+        NextText = next is null ? AppStrings.GardenMax
+            : left == 1 ? AppStrings.GardenNextOne
+            : string.Format(AppStrings.GardenNextFormat, left);
+
+        ManaText = GamificationService.Mana.ToString();
+        StreakText = string.Format(AppStrings.BestStreakFormat, SettingsService.BestStreak);
+        TotalText = string.Format(AppStrings.TotalTasksFormat, SettingsService.TotalCompleted);
+
+        ShopItems = ThemeService.Themes.Select(t => new ThemeOption(t)).ToList();
+        var items = GardenService.Achievements.Select(a => new AchievementItem(a))
+            .OrderByDescending(a => a.IsEarned).ToList();
+        Achievements = items;
+        AchievementsCountText = string.Format(AppStrings.AchievementsCountFormat, items.Count(i => i.IsEarned), items.Count);
+    }
+
+    [RelayCommand]
+    private async Task PickThemeAsync(ThemeOption option)
+    {
+        await GardenService.PickThemeAsync(option.Theme);
+        Load(); // Satın alma başarısız ya da iptal olduysa da bakiye güncel kalsın
+    }
+}

@@ -38,6 +38,14 @@ public static class Icons
     public const string Castle = "\ueab1";
     public const string Palette = "\ue40a";
 
+    // Bahçe
+    public const string Lock = "\ue897";
+    public const string Spa = "\ueb4c";
+    public const string Park = "\uea63";
+    public const string Trophy = "\uea23";      // emoji_events
+    public const string CheckCircle = "\ue86c";
+    public const string Store = "\ue8d1";
+
     // Ayarlar
     public const string Bell = "\ue7f4";        // notifications
     public const string Backup = "\ue864";

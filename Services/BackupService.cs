@@ -28,7 +28,13 @@ public class BackupService
                 Mana = SettingsService.Mana,
                 Streak = SettingsService.Streak,
                 LastCompletionDay = SettingsService.LastCompletionDay,
-                TotalCompleted = SettingsService.TotalCompleted
+                TotalCompleted = SettingsService.TotalCompleted,
+                BestStreak = SettingsService.BestStreak,
+                PerfectDays = SettingsService.PerfectDays,
+                NotesCreated = SettingsService.NotesCreated,
+                UnlockedThemes = SettingsService.UnlockedThemes,
+                Achievements = SettingsService.Achievements,
+                ThemeKey = SettingsService.ThemeKey
             }
         };
 
@@ -90,6 +96,13 @@ public class BackupService
             SettingsService.Streak = p.Streak;
             SettingsService.LastCompletionDay = p.LastCompletionDay;
             SettingsService.TotalCompleted = p.TotalCompleted;
+            SettingsService.BestStreak = Math.Max(p.BestStreak, p.Streak);
+            SettingsService.PerfectDays = p.PerfectDays;
+            SettingsService.NotesCreated = Math.Max(p.NotesCreated, data.Notes.Count);
+            SettingsService.UnlockedThemes = p.UnlockedThemes ?? new();
+            SettingsService.Achievements = p.Achievements ?? new();
+            if (ThemeService.Themes.FirstOrDefault(t => t.Key == p.ThemeKey) is { } theme && GardenService.IsOwned(theme))
+                ThemeService.Select(theme);
         }
 
         await ReminderService.RescheduleAllAsync(data.Tasks);

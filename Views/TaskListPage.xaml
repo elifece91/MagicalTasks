@@ -178,5 +178,6 @@
 
         <controls:SparkleOverlay x:Name="Sparkles" />
         <controls:UndoBar x:Name="UndoBar" />
+        <controls:AchievementToast x:Name="Toast" />
     </Grid>
 </ContentPage>

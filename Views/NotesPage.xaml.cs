@@ -17,6 +17,13 @@ public partial class NotesPage : ContentPage
     {
         base.OnAppearing();
         _viewModel.LoadNotesCommand.Execute(null);
+        Toast.Attach();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        Toast.Detach();
     }
 
     private void OnReorderCompleted(object? sender, EventArgs e)

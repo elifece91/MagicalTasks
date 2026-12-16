@@ -33,6 +33,7 @@ public partial class TodayPage : ContentPage
         _taskService.TaskCompleted += OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         AppEvents.Resumed += OnAppResumed;
+        Toast.Attach();
 
         await _viewModel.LoadAsync();
         await AudioService.StartAmbientAsync();
@@ -45,6 +46,7 @@ public partial class TodayPage : ContentPage
         _taskService.TaskCompleted -= OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         UndoBar.Hide();
+        Toast.Detach();
     }
 
     // Düzenleyicide görev silindiyse buraya dönünce "Geri al" çubuğunu göster

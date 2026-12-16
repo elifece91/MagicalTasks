@@ -8,13 +8,16 @@
     Shell.NavBarIsVisible="False"
     Title="Magical Tasks">
 
-    <!-- Alt sekme çubuğu: Bugün / Görevler / Büyü Kitabı / Ayarlar -->
+    <!-- Alt sekme çubuğu: Bugün / Görevler / Bahçe / Büyü Kitabı / Ayarlar -->
     <TabBar>
         <Tab Title="{x:Static res:AppStrings.TabToday}" Icon="tab_today.png">
             <ShellContent ContentTemplate="{DataTemplate views:TodayPage}" Route="TodayPage" />
         </Tab>
         <Tab Title="{x:Static res:AppStrings.TabTasks}" Icon="tab_tasks.png">
             <ShellContent ContentTemplate="{DataTemplate views:PeriodsPage}" Route="PeriodsPage" />
+        </Tab>
+        <Tab Title="{x:Static res:AppStrings.TabGarden}" Icon="tab_garden.png">
+            <ShellContent ContentTemplate="{DataTemplate views:GardenPage}" Route="GardenPage" />
         </Tab>
         <Tab Title="{x:Static res:AppStrings.TabSpellbook}" Icon="tab_book.png">
             <ShellContent ContentTemplate="{DataTemplate views:NotesPage}" Route="NotesPage" />

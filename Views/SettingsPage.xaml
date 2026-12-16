@@ -85,12 +85,19 @@
                                                 </VerticalStackLayout.GestureRecognizers>
                                                 <Border WidthRequest="58" HeightRequest="58" StrokeShape="RoundRectangle 29" StrokeThickness="3"
                                                         Stroke="{Binding RingColor}" Padding="4" HorizontalOptions="Center" BackgroundColor="Transparent">
-                                                    <Border StrokeShape="RoundRectangle 23" StrokeThickness="0" Background="{Binding Swatch}">
+                                                    <Grid>
+                                                        <Border StrokeShape="RoundRectangle 23" StrokeThickness="0" Background="{Binding Swatch}" Opacity="{Binding SwatchOpacity}" />
                                                         <Label Text="{x:Static icons:Icons.Check}" Style="{StaticResource IconLabel}" FontSize="24" TextColor="White"
-                                                               HorizontalOptions="Center" IsVisible="{Binding IsSelected}" />
-                                                    </Border>
+                                                               HorizontalOptions="Center" IsVisible="{Binding ShowCheck}" />
+                                                        <Label Text="{x:Static icons:Icons.Lock}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="White"
+                                                               HorizontalOptions="Center" IsVisible="{Binding IsLocked}" />
+                                                    </Grid>
                                                 </Border>
                                                 <Label Text="{Binding Name}" TextColor="White" FontSize="12" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                                                <HorizontalStackLayout HorizontalOptions="Center" Spacing="2" IsVisible="{Binding IsLocked}">
+                                                    <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="12" TextColor="{DynamicResource Highlight}" />
+                                                    <Label Text="{Binding CostText}" TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold" />
+                                                </HorizontalStackLayout>
                                             </VerticalStackLayout>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>

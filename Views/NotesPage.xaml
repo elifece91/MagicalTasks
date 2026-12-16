@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
              xmlns:icons="clr-namespace:ToDoListApp.Resources"
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
              x:Class="ToDoListApp.Views.NotesPage"
@@ -146,5 +147,6 @@
                 </VerticalStackLayout>
             </Border>
         </Grid>
+        <controls:AchievementToast x:Name="Toast" />
     </Grid>
 </ContentPage>

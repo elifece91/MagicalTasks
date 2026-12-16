@@ -107,6 +107,7 @@ public class TaskService
         if (task.IsCompleted)
         {
             GamificationService.RegisterCompletion();
+            GardenService.CheckAchievements();
             AudioService.PlayComplete();
             Vibrate();
             TaskCompleted?.Invoke(this, task);

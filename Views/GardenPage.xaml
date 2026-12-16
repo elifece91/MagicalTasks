@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             xmlns:models="clr-namespace:ToDoListApp.Models"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
+             x:Class="ToDoListApp.Views.GardenPage"
+             x:DataType="viewmodels:GardenViewModel"
+             BackgroundColor="{DynamicResource NightDeep}"
+             Title="{x:Static res:AppStrings.TabGarden}">
+
+    <ContentPage.Resources>
+        <Style x:Key="StatValue" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="StatIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="TextColor" Value="{DynamicResource Highlight}" />
+        </Style>
+        <Style x:Key="BlockTitle" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
+        <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16,20,16,28" Spacing="14">
+
+                <!-- Başlık -->
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="{x:Static res:AppStrings.GardenTitle}" TextColor="{DynamicResource Highlight}" FontFamily="FantasyFont"
+                           FontSize="42" HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    <Label Text="{x:Static res:AppStrings.GardenSubtitle}" TextColor="{DynamicResource SoftText}" FontSize="13"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <!-- Büyülü ağaç -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlass}" Padding="0,0,0,16">
+                    <VerticalStackLayout Spacing="6">
+                        <controls:MagicTreeView x:Name="Tree" Growth="{Binding Growth}" HeightRequest="330" />
+                        <Label Text="{Binding StageText}" TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold"
+                               HorizontalOptions="Center" />
+                        <Label Text="{Binding StageName}" TextColor="{DynamicResource SoftText}" FontFamily="FantasyFont" FontSize="34"
+                               HorizontalOptions="Center" Margin="0,-6,0,0" />
+                        <Label Text="{Binding StageDescription}" TextColor="White" FontSize="14" HorizontalTextAlignment="Center"
+                               Margin="20,0" />
+                        <ProgressBar Progress="{Binding StageProgress}" ProgressColor="{DynamicResource Highlight}" BackgroundColor="#33FFFFFF"
+                                     HeightRequest="6" Margin="24,6,24,0" />
+                        <Label Text="{Binding NextText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Peri tozu · en iyi seri · toplam görev -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="12,12">
+                    <Grid ColumnDefinitions="*, *, *">
+                        <HorizontalStackLayout Spacing="5" HorizontalOptions="Center">
+                            <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource StatIcon}" />
+                            <Label Text="{Binding ManaText}" Style="{StaticResource StatValue}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center">
+                            <Label Text="{x:Static icons:Icons.Fire}" Style="{StaticResource StatIcon}" TextColor="#FF8A3D" />
+                            <Label Text="{Binding StreakText}" Style="{StaticResource StatValue}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="Center">
+                            <Label Text="{x:Static icons:Icons.CheckCircle}" Style="{StaticResource StatIcon}" />
+                            <Label Text="{Binding TotalText}" Style="{StaticResource StatValue}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Büyülü dükkân -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static icons:Icons.Store}" Style="{StaticResource StatIcon}" FontSize="22" />
+                            <Label Text="{x:Static res:AppStrings.ShopTitle}" Style="{StaticResource BlockTitle}" />
+                        </HorizontalStackLayout>
+                        <Label Text="{x:Static res:AppStrings.ShopDesc}" TextColor="{DynamicResource SoftText}" FontSize="13" />
+
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ShopItems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:ThemeOption">
+                                    <Border Style="{StaticResource GlassCard}" StrokeThickness="1" Padding="10,8">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:GardenViewModel}}, Path=PickThemeCommand}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                            <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22" StrokeThickness="2.5"
+                                                    Stroke="{Binding RingColor}" Padding="3" BackgroundColor="Transparent">
+                                                <Grid>
+                                                    <Border StrokeShape="RoundRectangle 19" StrokeThickness="0" Background="{Binding Swatch}" Opacity="{Binding SwatchOpacity}" />
+                                                    <Label Text="{x:Static icons:Icons.Lock}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="White"
+                                                           HorizontalOptions="Center" IsVisible="{Binding IsLocked}" />
+                                                    <Label Text="{x:Static icons:Icons.Check}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="White"
+                                                           HorizontalOptions="Center" IsVisible="{Binding ShowCheck}" />
+                                                </Grid>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Text="{Binding Name}" TextColor="White" FontSize="16" FontAttributes="Bold" />
+                                                <Label Text="{Binding StatusText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" IsVisible="{Binding IsOwned}" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="2" IsVisible="{Binding IsLocked}" BackgroundColor="{DynamicResource Accent}"
+                                                    StrokeShape="RoundRectangle 14" StrokeThickness="0" Padding="10,5" VerticalOptions="Center">
+                                                <HorizontalStackLayout Spacing="3">
+                                                    <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="White" />
+                                                    <Label Text="{Binding CostText}" TextColor="White" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Başarımlar -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{x:Static icons:Icons.Trophy}" Style="{StaticResource StatIcon}" FontSize="22" />
+                                <Label Text="{x:Static res:AppStrings.AchievementsTitle}" Style="{StaticResource BlockTitle}" />
+                            </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding AchievementsCountText}" TextColor="{DynamicResource Highlight}" FontSize="13"
+                                   FontAttributes="Bold" VerticalOptions="Center" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Achievements}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:AchievementItem">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" Opacity="{Binding RowOpacity}">
+                                        <Border WidthRequest="42" HeightRequest="42" StrokeShape="RoundRectangle 21" StrokeThickness="1.5"
+                                                Stroke="{DynamicResource Highlight}" BackgroundColor="{DynamicResource AccentFaint}">
+                                            <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="22" TextColor="{DynamicResource Highlight}"
+                                                   HorizontalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                            <Label Text="{Binding Title}" TextColor="White" FontSize="15" FontAttributes="Bold" />
+                                            <Label Text="{Binding Description}" TextColor="{DynamicResource SoftText}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <Grid Grid.Column="2" VerticalOptions="Center">
+                                            <Label Text="{x:Static icons:Icons.CheckCircle}" Style="{StaticResource IconLabel}" FontSize="24"
+                                                   TextColor="{DynamicResource Highlight}" IsVisible="{Binding IsEarned}" />
+                                            <Label Text="{Binding RewardText}" TextColor="{DynamicResource Highlight}" FontSize="11" FontAttributes="Bold">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsEarned}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:AchievementToast x:Name="Toast" />
+    </Grid>
+</ContentPage>
