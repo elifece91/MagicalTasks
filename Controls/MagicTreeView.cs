@@ -61,6 +61,22 @@ public class MagicTreeView : GraphicsView
         set => SetValue(IsStaticProperty, value);
     }
 
+    // Bahçe süsleri (virgüllü anahtarlar, bkz. Decoration.All)
+    public static readonly BindableProperty DecorationsProperty = BindableProperty.Create(
+        nameof(Decorations), typeof(string), typeof(MagicTreeView), string.Empty,
+        propertyChanged: (b, _, n) =>
+        {
+            var v = (MagicTreeView)b;
+            v._drawable.Decor = ((string?)n ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+            v.Invalidate();
+        });
+
+    public string Decorations
+    {
+        get => (string)GetValue(DecorationsProperty);
+        set => SetValue(DecorationsProperty, value);
+    }
+
     // Sulama animasyonu: tacın üstünden sihirli su damlaları yağar
     public void PlayWater() => _drawable.WaterStart = _drawable.Time;
 
@@ -112,6 +128,7 @@ internal sealed class MagicTreeDrawable : IDrawable
     public float WaterStart { get; set; } = -100;
     public TreeSpecies Species { get; set; } = TreeSpecies.All[0];
     public bool Static { get; set; }
+    public HashSet<string> Decor { get; set; } = new();
     private double _shownVitality = 1;
 
     // Ekranda gösterilen büyüme hedefe doğru yumuşakça ilerler (açılışta ağaç "büyür")
@@ -200,8 +217,13 @@ internal sealed class MagicTreeDrawable : IDrawable
         canvas.FillCircle(cx, groundY - h * 0.35f, haloR * haloPulse);
         canvas.RestoreState();
 
-        // Toprak tümseği
         float moundW = w * 0.62f, moundH = h * 0.11f;
+
+        // Rün taşları tümseğin arkasında durur
+        if (Decor.Contains("runes"))
+            DrawRunes(canvas, cx, groundY, moundW, moundH, h, t, highlight, lush);
+
+        // Toprak tümseği
         canvas.FillColor = Color.FromArgb("#D93A2560");
         canvas.FillEllipse(cx - moundW / 2, groundY - moundH / 2, moundW, moundH);
         canvas.StrokeColor = accent.WithAlpha(0.55f);
@@ -217,6 +239,12 @@ internal sealed class MagicTreeDrawable : IDrawable
             canvas.FillColor = (i % 2 == 0 ? highlight : accent).WithAlpha(a);
             canvas.FillCircle(px, py, 2.2f);
         }
+
+        // Yerdeki süsler
+        if (Decor.Contains("lantern")) DrawLanternPost(canvas, cx - moundW * 0.56f, groundY + moundH * 0.05f, h, t, highlight, lush);
+        if (Decor.Contains("crystals")) DrawCrystals(canvas, cx + moundW * 0.40f, groundY - moundH * 0.05f, h, t, lush);
+        if (Decor.Contains("pond")) DrawPond(canvas, cx + moundW * 0.30f, groundY + moundH * 0.55f, moundW * 0.34f, moundH * 0.5f, t);
+        if (Decor.Contains("mushrooms")) DrawMushrooms(canvas, cx - moundW * 0.30f, groundY + moundH * 0.32f, h, t, lush);
 
         if (g < 1f)
         {
@@ -246,6 +274,10 @@ internal sealed class MagicTreeDrawable : IDrawable
             new Point(0, 0), new Point(1, 0)), new RectF(cx - baseW / 2, topY, baseW, trunkH));
         canvas.FillPath(trunk);
         canvas.RestoreState();
+
+        // Peri kapısı (gövde yeterince kalınlaşınca)
+        if (Decor.Contains("door") && g >= 2f)
+            DrawFairyDoor(canvas, cx, baseY - 1, baseW, t, highlight, lush);
 
         // Gövdedeki ışık damarı
         canvas.StrokeColor = highlight.WithAlpha(0.25f + 0.15f * MathF.Sin(t * 1.7f));
@@ -362,6 +394,10 @@ internal sealed class MagicTreeDrawable : IDrawable
             }
         }
 
+        // Bilge baykuş tacın kenarındaki dalda
+        if (Decor.Contains("owl"))
+            DrawOwl(canvas, topX + canopyR * 0.95f, canopyY + canopyR * 0.38f, h * 0.06f, t, sleep);
+
         // Ateşböcekleri
         int flies = (int)(Math.Clamp((int)(4 + g * 4), 4, Flies.Length) * (0.1f + 0.9f * lush) * (1 - sleep));
         DrawFireflies(canvas, topX, canopyY, canopyR * 1.6f, canopyR * 1.3f, flies, t, highlight);
@@ -390,6 +426,179 @@ internal sealed class MagicTreeDrawable : IDrawable
             float fy = canopyY + MathF.Sin(t * 1.2f) * canopyR * 0.45f;
             DrawFairy(canvas, fx, fy, t, accent, highlight);
         }
+    }
+
+    // --- Bahçe süsleri ---
+    private static void DrawRunes(ICanvas canvas, float cx, float groundY, float moundW, float moundH, float h, float t, Color highlight, float lush)
+    {
+        float[] xs = [-0.44f, -0.22f, 0.24f, 0.46f];
+        float[] hs = [0.075f, 0.06f, 0.065f, 0.08f];
+        for (int i = 0; i < xs.Length; i++)
+        {
+            float x = cx + xs[i] * moundW, sh = h * hs[i], sw = h * 0.034f;
+            float bottom = groundY - moundH * 0.05f;
+            var stone = new PathF();
+            stone.MoveTo(x - sw / 2, bottom);
+            stone.LineTo(x - sw * 0.42f, bottom - sh * 0.85f);
+            stone.QuadTo(x, bottom - sh * 1.08f, x + sw * 0.42f, bottom - sh * 0.85f);
+            stone.LineTo(x + sw / 2, bottom);
+            stone.Close();
+            canvas.FillColor = Color.FromArgb("#4A4560");
+            canvas.FillPath(stone);
+            float glow = (0.35f + 0.65f * (0.5f + 0.5f * MathF.Sin(t * 1.6f + i * 1.3f))) * (0.3f + 0.7f * lush);
+            canvas.StrokeColor = highlight.WithAlpha(glow);
+            canvas.StrokeSize = 1.6f;
+            float ry = bottom - sh * 0.55f;
+            canvas.DrawLine(x, ry - sh * 0.18f, x, ry + sh * 0.18f);
+            canvas.DrawLine(x, ry - sh * 0.05f, x + sw * 0.22f, ry - sh * 0.18f);
+            canvas.DrawLine(x, ry + sh * 0.05f, x - sw * 0.22f, ry - sh * 0.08f);
+        }
+    }
+
+    private static void DrawLanternPost(ICanvas canvas, float x, float groundY, float h, float t, Color highlight, float lush)
+    {
+        float top = groundY - h * 0.22f;
+        canvas.StrokeLineCap = LineCap.Round;
+        canvas.StrokeColor = Color.FromArgb("#3A2A48");
+        canvas.StrokeSize = 3f;
+        canvas.DrawLine(x, groundY, x, top);
+        canvas.DrawLine(x, top, x + h * 0.04f, top);
+        float swing = MathF.Sin(t * 1.4f) * 2f;
+        float lx = x + h * 0.04f + swing, ly = top + h * 0.035f;
+        canvas.StrokeSize = 1;
+        canvas.DrawLine(x + h * 0.04f, top, lx, ly - h * 0.02f);
+        float glow = 0.55f + 0.25f * MathF.Sin(t * 3.1f) + 0.2f * lush;
+        canvas.FillColor = Color.FromArgb("#FFD27A").WithAlpha(0.22f * glow);
+        canvas.FillCircle(lx, ly, h * 0.06f);
+        canvas.FillColor = Color.FromArgb("#2E2238");
+        canvas.FillRoundedRectangle(lx - h * 0.016f, ly - h * 0.024f, h * 0.032f, h * 0.048f, 3);
+        canvas.FillColor = Color.FromArgb("#FFE9A8").WithAlpha(0.6f + 0.4f * glow);
+        canvas.FillRoundedRectangle(lx - h * 0.011f, ly - h * 0.017f, h * 0.022f, h * 0.034f, 2);
+    }
+
+    private static void DrawCrystals(ICanvas canvas, float x, float groundY, float h, float t, float lush)
+    {
+        (float dx, float hh, float tilt)[] parts = [(-0.022f, 0.06f, -14f), (0f, 0.085f, 0f), (0.024f, 0.05f, 16f)];
+        var glowC = Color.FromArgb("#7FE8FF");
+        float pulse = 0.5f + 0.5f * MathF.Sin(t * 1.9f);
+        canvas.FillColor = glowC.WithAlpha(0.18f * (0.4f + 0.6f * pulse) * (0.3f + 0.7f * lush));
+        canvas.FillCircle(x, groundY - h * 0.04f, h * 0.07f);
+        foreach (var (dx, hh, tilt) in parts)
+        {
+            float cxp = x + dx * h, len = hh * h, wdt = h * 0.013f;
+            canvas.SaveState();
+            canvas.Rotate(tilt, cxp, groundY);
+            var p = new PathF();
+            p.MoveTo(cxp - wdt, groundY);
+            p.LineTo(cxp - wdt, groundY - len * 0.75f);
+            p.LineTo(cxp, groundY - len);
+            p.LineTo(cxp + wdt, groundY - len * 0.75f);
+            p.LineTo(cxp + wdt, groundY);
+            p.Close();
+            canvas.FillColor = Color.FromArgb("#3FB8C9").WithAlpha(0.85f);
+            canvas.FillPath(p);
+            canvas.FillColor = Color.FromArgb("#C6F6FF").WithAlpha(0.55f + 0.35f * pulse);
+            canvas.FillRectangle(cxp - wdt * 0.35f, groundY - len * 0.7f, wdt * 0.5f, len * 0.6f);
+            canvas.RestoreState();
+        }
+    }
+
+    private static void DrawPond(ICanvas canvas, float x, float y, float pw, float ph, float t)
+    {
+        canvas.FillColor = Color.FromArgb("#4A3A5C");
+        canvas.FillEllipse(x - pw / 2 - 3, y - ph / 2 - 2, pw + 6, ph + 4);
+        canvas.FillColor = Color.FromArgb("#17325E");
+        canvas.FillEllipse(x - pw / 2, y - ph / 2, pw, ph);
+        canvas.FillColor = Color.FromArgb("#FFF6D6").WithAlpha(0.75f);
+        canvas.FillCircle(x + pw * 0.16f, y - ph * 0.05f, ph * 0.16f);
+        float r = (t * 0.6f) % 1f;
+        canvas.StrokeColor = Colors.White.WithAlpha(0.35f * (1 - r));
+        canvas.StrokeSize = 1;
+        canvas.DrawEllipse(x - pw * 0.2f * (0.4f + r), y - ph * 0.18f * (0.4f + r), pw * 0.4f * (0.4f + r), ph * 0.36f * (0.4f + r));
+    }
+
+    private static void DrawMushrooms(ICanvas canvas, float x, float y, float h, float t, float lush)
+    {
+        (float dx, float s)[] ms = [(-0.03f, 1f), (0.012f, 0.7f), (0.04f, 0.5f)];
+        var cap = Color.FromArgb("#E85BFF");
+        for (int i = 0; i < ms.Length; i++)
+        {
+            var (dx, sc) = ms[i];
+            float mx = x + dx * h, stemH = h * 0.035f * sc, capW = h * 0.045f * sc;
+            float glow = (0.4f + 0.6f * (0.5f + 0.5f * MathF.Sin(t * 2.3f + i * 2f))) * (0.35f + 0.65f * lush);
+            canvas.FillColor = cap.WithAlpha(0.2f * glow);
+            canvas.FillCircle(mx, y - stemH, capW * 1.1f);
+            canvas.FillColor = Color.FromArgb("#EDE3F5");
+            canvas.FillRoundedRectangle(mx - capW * 0.14f, y - stemH, capW * 0.28f, stemH, 2);
+            var c = new PathF();
+            c.MoveTo(mx - capW / 2, y - stemH + 1);
+            c.QuadTo(mx, y - stemH - capW * 0.75f, mx + capW / 2, y - stemH + 1);
+            c.Close();
+            canvas.FillColor = Blend(Color.FromArgb("#8A5A99"), cap, 0.3f + 0.7f * lush);
+            canvas.FillPath(c);
+            canvas.FillColor = Colors.White.WithAlpha(0.8f);
+            canvas.FillCircle(mx - capW * 0.15f, y - stemH - capW * 0.18f, Math.Max(1f, capW * 0.07f));
+            canvas.FillCircle(mx + capW * 0.17f, y - stemH - capW * 0.1f, Math.Max(1f, capW * 0.05f));
+        }
+    }
+
+    private static void DrawFairyDoor(ICanvas canvas, float cx, float baseY, float baseW, float t, Color highlight, float lush)
+    {
+        float dw = baseW * 0.42f, dh = baseW * 0.62f;
+        var door = new PathF();
+        door.MoveTo(cx - dw / 2, baseY);
+        door.LineTo(cx - dw / 2, baseY - dh * 0.6f);
+        door.QuadTo(cx - dw / 2, baseY - dh, cx, baseY - dh);
+        door.QuadTo(cx + dw / 2, baseY - dh, cx + dw / 2, baseY - dh * 0.6f);
+        door.LineTo(cx + dw / 2, baseY);
+        door.Close();
+        canvas.FillColor = Color.FromArgb("#24122C");
+        canvas.FillPath(door);
+        canvas.StrokeColor = highlight.WithAlpha(0.8f);
+        canvas.StrokeSize = 1.5f;
+        canvas.DrawPath(door);
+        float glow = 0.5f + 0.5f * MathF.Sin(t * 1.2f);
+        canvas.FillColor = Color.FromArgb("#FFD27A").WithAlpha((0.4f + 0.5f * glow) * (0.4f + 0.6f * lush));
+        canvas.FillCircle(cx, baseY - dh * 0.62f, dw * 0.13f);
+        canvas.FillColor = highlight;
+        canvas.FillCircle(cx + dw * 0.28f, baseY - dh * 0.35f, Math.Max(1f, dw * 0.06f));
+    }
+
+    private static void DrawOwl(ICanvas canvas, float x, float y, float s, float t, float sleep)
+    {
+        canvas.StrokeColor = Color.FromArgb("#3A2A48");
+        canvas.StrokeSize = 3;
+        canvas.DrawLine(x - s * 1.6f, y + s * 0.8f, x + s * 1.1f, y + s * 0.95f);
+        canvas.FillColor = Color.FromArgb("#8C6A52");
+        canvas.FillEllipse(x - s * 0.62f, y - s * 0.75f, s * 1.24f, s * 1.7f);
+        var ears = new PathF();
+        ears.MoveTo(x - s * 0.55f, y - s * 0.5f); ears.LineTo(x - s * 0.45f, y - s * 0.95f); ears.LineTo(x - s * 0.2f, y - s * 0.62f); ears.Close();
+        ears.MoveTo(x + s * 0.55f, y - s * 0.5f); ears.LineTo(x + s * 0.45f, y - s * 0.95f); ears.LineTo(x + s * 0.2f, y - s * 0.62f); ears.Close();
+        canvas.FillPath(ears);
+        canvas.FillColor = Color.FromArgb("#C9AA88");
+        canvas.FillEllipse(x - s * 0.38f, y - s * 0.05f, s * 0.76f, s * 0.85f);
+        bool blink = sleep > 0.5f || (t % 4.2f) < 0.15f;
+        foreach (float ex in new[] { x - s * 0.24f, x + s * 0.24f })
+        {
+            float ey = y - s * 0.32f;
+            if (blink)
+            {
+                canvas.StrokeColor = Color.FromArgb("#2A1A20");
+                canvas.StrokeSize = 1.5f;
+                canvas.DrawLine(ex - s * 0.15f, ey, ex + s * 0.15f, ey);
+            }
+            else
+            {
+                canvas.FillColor = Color.FromArgb("#FFE08A");
+                canvas.FillCircle(ex, ey, s * 0.2f);
+                canvas.FillColor = Color.FromArgb("#1A1018");
+                canvas.FillCircle(ex, ey, s * 0.09f);
+            }
+        }
+        canvas.FillColor = Color.FromArgb("#E8A84A");
+        var beak = new PathF();
+        beak.MoveTo(x - s * 0.07f, y - s * 0.18f); beak.LineTo(x + s * 0.07f, y - s * 0.18f); beak.LineTo(x, y - s * 0.04f); beak.Close();
+        canvas.FillPath(beak);
     }
 
     // Sağlıklı renkten kuru (kahverengi) renge, uykuda griye geçiş

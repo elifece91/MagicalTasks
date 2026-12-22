@@ -42,6 +42,8 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private bool _isResting;
     [ObservableProperty] private bool _freeWaterVisible;
     [ObservableProperty] private string _speciesKey = "light";
+    [ObservableProperty] private string _decorKeys = string.Empty;
+    [ObservableProperty] private IReadOnlyList<DecorationOption> _decorItems = [];
     [ObservableProperty] private string _forestText = string.Empty;
     [ObservableProperty] private bool _starSeedReady;
     public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
@@ -108,6 +110,14 @@ public partial class GardenViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task PickDecorAsync(DecorationOption option)
+    {
+        if (option == null) return;
+        await DecorationService.PickAsync(option.Decoration);
+        Load();
+    }
+
+    [RelayCommand]
     private Task OpenForestAsync()
     {
         AudioService.PlayWaterDrop();
@@ -149,6 +159,8 @@ public partial class GardenViewModel : ObservableObject
         LoadVitality();
 
         SpeciesKey = ForestService.CurrentSpecies.Key;
+        DecorKeys = DecorationService.ActiveKeys;
+        DecorItems = DecorationService.Options();
         int forest = ForestService.Trees.Count;
         ForestText = forest > 0 ? string.Format(AppStrings.ForestCardFormat, forest) : AppStrings.ForestCardEmpty;
         StarSeedReady = ForestService.StarSeedReady;

@@ -37,6 +37,8 @@ public class ProgressData
     public int TreeGrowthBase { get; set; }
     public List<ForestTree> Forest { get; set; } = new();
     public List<string> UnlockedSpecies { get; set; } = new();
+    public string OwnedDecor { get; set; } = string.Empty;
+    public string HiddenDecor { get; set; } = string.Empty;
 }
 
 // JSON dönüşümünü derleme anında hazırlar (Release modunda da güvenle çalışır)

@@ -42,6 +42,8 @@ public class BackupService
                 TreeGrowthBase = SettingsService.TreeGrowthBase,
                 Forest = SettingsService.Forest,
                 UnlockedSpecies = SettingsService.UnlockedSpecies.ToList(),
+                OwnedDecor = DecorationService.OwnedRaw,
+                HiddenDecor = DecorationService.HiddenRaw,
                 ThemeKey = SettingsService.ThemeKey
             }
         };
@@ -117,6 +119,8 @@ public class BackupService
             SettingsService.TreeGrowthBase = Math.Max(0, p.TreeGrowthBase);
             SettingsService.Forest = p.Forest ?? new();
             SettingsService.UnlockedSpecies = (p.UnlockedSpecies ?? new()).Append("light").ToHashSet();
+            DecorationService.OwnedRaw = p.OwnedDecor;
+            DecorationService.HiddenRaw = p.HiddenDecor;
             if (ThemeService.Themes.FirstOrDefault(t => t.Key == p.ThemeKey) is { } theme && GardenService.IsOwned(theme))
                 ThemeService.Select(theme);
         }

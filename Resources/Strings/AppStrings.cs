@@ -370,4 +370,10 @@ public static class AppStrings
     public static string PlantedTitle => T("A new seed is planted!", "Yeni tohum dikildi!");
     public static string PlantedTextFormat => T("Your {0} now glows in the Fairy Forest.", "{0} artık Peri Ormanı'nda parlıyor.");
     public static string PlantNotEnoughFormat => T("You need {0} Fairy Dust for this kind.", "Bu tür için {0} Peri Tozu gerekli.");
+
+    // --- Bahçe süsleri ---
+    public static string DecorTitle => T("Garden Decorations", "Bahçe Süsleri");
+    public static string DecorDesc => T("Decorate around your tree. Tap one you own to show or hide it.", "Ağacının çevresini süsle. Sahip olduğun bir süse dokunarak göster ya da kaldır.");
+    public static string DecorShown => T("In your garden · tap to hide", "Bahçende · kaldırmak için dokun");
+    public static string DecorHidden => T("Put away · tap to show", "Kaldırıldı · göstermek için dokun");
 }
