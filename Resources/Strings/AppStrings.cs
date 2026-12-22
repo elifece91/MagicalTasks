@@ -273,8 +273,9 @@ public static class AppStrings
     // --- Ayarlar ---
     public static string Settings => T("Settings", "Ayarlar");
     public static string SoundEffects => T("Sound effects", "Ses efektleri");
-    public static string Ambience => T("Waterfall ambience", "Şelale sesi");
-    public static string AmbienceDesc => T("Relaxing forest sounds while you work", "Çalışırken rahatlatıcı orman sesleri");
+    public static string Ambience => T("Ambient sound", "Ortam sesi");
+    public static string AmbienceDesc => T("Relaxing nature sounds while you work", "Çalışırken rahatlatıcı doğa sesleri");
+    public static string AmbienceVolume => T("Volume", "Ses seviyesi");
     public static string DailyReminder => T("Daily reminder", "Günlük hatırlatma");
     public static string DailyReminderDesc => T("Let the fairies remind you of your tasks", "Periler sana görevlerini hatırlatsın");
     public static string ThemeTitle => T("Magic theme", "Büyülü tema");
@@ -289,8 +290,8 @@ public static class AppStrings
     public static string ImportSuccess => T("Backup restored ✨", "Yedek geri yüklendi ✨");
     public static string ImportFailed => T("This file could not be read. Please choose a Magical Tasks backup file.", "Bu dosya okunamadı. Lütfen bir Magical Tasks yedek dosyası seç.");
     public static string ExportShareTitle => T("Magical Tasks backup", "Magical Tasks yedeği");
-    public static string RateApp => T("⭐ Rate Magical Tasks", "⭐ Magical Tasks'a puan ver");
-    public static string ShowIntro => T("🧚 Show intro again", "🧚 Tanıtımı tekrar göster");
+    public static string RateApp => T("Rate Magical Tasks", "Magical Tasks'a puan ver");
+    public static string ShowIntro => T("Show intro again", "Tanıtımı tekrar göster");
     public static string VersionFormat => "Magical Tasks v{0}";
 
     // --- Bildirimler ---

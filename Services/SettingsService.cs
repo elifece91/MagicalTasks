@@ -356,4 +356,17 @@ public static class SettingsService
         get => Preferences.Default.Get(nameof(RestCount), 0);
         set => Preferences.Default.Set(nameof(RestCount), value);
     }
+
+    // --- Ortam sesi ---
+    public static string AmbientSound
+    {
+        get => Preferences.Default.Get(nameof(AmbientSound), "stream");
+        set => Preferences.Default.Set(nameof(AmbientSound), value);
+    }
+
+    public static double AmbientVolume
+    {
+        get => Preferences.Default.Get(nameof(AmbientVolume), 0.45);
+        set => Preferences.Default.Set(nameof(AmbientVolume), value);
+    }
 }

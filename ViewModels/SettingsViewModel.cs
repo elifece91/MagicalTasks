@@ -19,6 +19,12 @@ public partial class SettingsViewModel : ObservableObject
     private bool _ambientEnabled;
 
     [ObservableProperty]
+    private IReadOnlyList<AmbientOption> _ambientOptions = [];
+
+    [ObservableProperty]
+    private double _ambientVolume;
+
+    [ObservableProperty]
     private bool _dailyReminderEnabled;
 
     [ObservableProperty]
@@ -48,6 +54,8 @@ public partial class SettingsViewModel : ObservableObject
         _isLoading = true;
         SoundEffectsEnabled = SettingsService.SoundEffectsEnabled;
         AmbientEnabled = SettingsService.AmbientEnabled;
+        AmbientVolume = SettingsService.AmbientVolume;
+        LoadAmbientOptions();
         DailyReminderEnabled = SettingsService.DailyReminderEnabled;
         DailyReminderTime = SettingsService.DailyReminderTime;
         _isLoading = false;
@@ -68,6 +76,28 @@ public partial class SettingsViewModel : ObservableObject
             _ = AudioService.StartAmbientAsync();
         else
             AudioService.StopAmbient();
+    }
+
+    private void LoadAmbientOptions()
+    {
+        var current = AmbientSound.Get(SettingsService.AmbientSound).Key;
+        AmbientOptions = AmbientSound.All.Select(s => new AmbientOption(s, s.Key == current)).ToList();
+    }
+
+    [RelayCommand]
+    private async Task PickAmbientAsync(AmbientOption option)
+    {
+        if (option == null) return;
+        if (!SettingsService.AmbientEnabled)
+            AmbientEnabled = true; // ses seçilince çalmaya başlasın
+        await AudioService.ChangeAmbientAsync(option.Sound.Key);
+        LoadAmbientOptions();
+    }
+
+    partial void OnAmbientVolumeChanged(double value)
+    {
+        if (_isLoading) return;
+        AudioService.SetAmbientVolume(value);
     }
 
     partial void OnDailyReminderEnabledChanged(bool value)

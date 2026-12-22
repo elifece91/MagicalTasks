@@ -43,7 +43,8 @@ public static class AudioService
         }
     }
 
-    // --- Şelale ambiyans sesi ---
+    // --- Ortam sesi (dere, yağmur, gece ormanı, rüzgâr, peri çanları) ---
+    private static string? _ambientFile;
 
     public static async Task StartAmbientAsync()
     {
@@ -52,17 +53,44 @@ public static class AudioService
 
         try
         {
+            var file = Models.AmbientSound.Get(SettingsService.AmbientSound).File;
+            if (_ambientPlayer != null && _ambientFile != file)
+            {
+                _ambientPlayer.Stop();
+                _ambientPlayer.Dispose();
+                _ambientPlayer = null;
+            }
             if (_ambientPlayer == null)
             {
-                _ambientPlayer = await CreatePlayerAsync("ambient_waterfall.wav");
+                _ambientPlayer = await CreatePlayerAsync(file);
                 if (_ambientPlayer == null)
                     return;
+                _ambientFile = file;
                 _ambientPlayer.Loop = true;
-                _ambientPlayer.Volume = 0.6;
             }
+            _ambientPlayer.Volume = SettingsService.AmbientVolume;
 
             if (!_ambientPlayer.IsPlaying)
                 _ambientPlayer.Play();
+        }
+        catch
+        {
+        }
+    }
+
+    public static async Task ChangeAmbientAsync(string key)
+    {
+        SettingsService.AmbientSound = key;
+        await StartAmbientAsync();
+    }
+
+    public static void SetAmbientVolume(double volume)
+    {
+        SettingsService.AmbientVolume = Math.Clamp(volume, 0, 1);
+        try
+        {
+            if (_ambientPlayer != null)
+                _ambientPlayer.Volume = SettingsService.AmbientVolume;
         }
         catch
         {

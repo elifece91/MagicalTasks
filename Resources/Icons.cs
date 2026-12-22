@@ -59,12 +59,13 @@ public static class Icons
     public const string Snow = "\ueb3b";        // ac_unit
     public const string Redeem = "\ue8b1";      // redeem (sandık/hediye)
     public const string PlayCircle = "\ue1c4";  // play_circle (reklam)
+    public const string Air = "\uefd8";        // air (rüzgâr)
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar
     public const string Bell = "\ue7f4";        // notifications
     public const string Backup = "\ue864";
-    public const string Waves = "\ue798";       // water_drop
+    public const string Waves = "\ue176";       // waves
     public const string Settings = "\ue8b8";
 
     // Ses

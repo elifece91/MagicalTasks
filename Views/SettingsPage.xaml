@@ -114,13 +114,42 @@
                         </Grid>
                     </Border>
 
-                    <!-- Şelale sesi -->
+                    <!-- Ortam sesi -->
                     <Border Style="{StaticResource SettingsCard}">
-                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
-                            <HorizontalStackLayout><Label Text="{x:Static icons:Icons.Waves}" Style="{StaticResource SettingIcon}" /><Label Text="{x:Static res:AppStrings.Ambience}" Style="{StaticResource SettingTitle}" /></HorizontalStackLayout>
-                            <Label Grid.Row="1" Text="{x:Static res:AppStrings.AmbienceDesc}" Style="{StaticResource SettingDesc}" />
-                            <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding AmbientEnabled}" Style="{StaticResource MagicSwitch}" />
-                        </Grid>
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                <HorizontalStackLayout><Label Text="{x:Static icons:Icons.Waves}" Style="{StaticResource SettingIcon}" /><Label Text="{x:Static res:AppStrings.Ambience}" Style="{StaticResource SettingTitle}" /></HorizontalStackLayout>
+                                <Label Grid.Row="1" Text="{x:Static res:AppStrings.AmbienceDesc}" Style="{StaticResource SettingDesc}" />
+                                <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding AmbientEnabled}" Style="{StaticResource MagicSwitch}" />
+                            </Grid>
+                            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding AmbientOptions}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:AmbientOption">
+                                        <Border Margin="0,0,8,8" Padding="12,7" StrokeShape="RoundRectangle 16" StrokeThickness="1.5"
+                                                Stroke="{DynamicResource AccentFaint}" BackgroundColor="{DynamicResource NightGlass}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Stroke" Value="{DynamicResource Highlight}" />
+                                                    <Setter Property="BackgroundColor" Value="{DynamicResource AccentDim}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=PickAmbientCommand}" CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="18" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                <Label Text="{Binding Name}" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12" IsVisible="{Binding AmbientEnabled}">
+                                <Label Text="{x:Static res:AppStrings.AmbienceVolume}" Style="{StaticResource SettingDesc}" VerticalOptions="Center" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding AmbientVolume}"
+                                        MinimumTrackColor="{DynamicResource Highlight}" MaximumTrackColor="#44FFFFFF" ThumbColor="{DynamicResource Highlight}" />
+                            </Grid>
+                        </VerticalStackLayout>
                     </Border>
 
                     <!-- Günlük hatırlatma -->
@@ -153,8 +182,16 @@
                     </Border>
 
                     <!-- Puan ver & Tanıtım -->
-                    <Button Text="{x:Static res:AppStrings.RateApp}" Command="{Binding RateCommand}" Style="{StaticResource OutlineButton}" BorderColor="{DynamicResource Highlight}" />
-                    <Button Text="{x:Static res:AppStrings.ShowIntro}" Command="{Binding ShowIntroCommand}" Style="{StaticResource OutlineButton}" />
+                    <Button Text="{x:Static res:AppStrings.RateApp}" Command="{Binding RateCommand}" Style="{StaticResource OutlineButton}" BorderColor="{DynamicResource Highlight}"  ContentLayout="Left, 8">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static icons:Icons.Star}" Color="{DynamicResource Highlight}" Size="20" />
+                        </Button.ImageSource>
+                    </Button>
+                    <Button Text="{x:Static res:AppStrings.ShowIntro}" Command="{Binding ShowIntroCommand}" Style="{StaticResource OutlineButton}"  ContentLayout="Left, 8">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static icons:Icons.Sparkle}" Color="{DynamicResource Highlight}" Size="20" />
+                        </Button.ImageSource>
+                    </Button>
 
                     <Label Text="{Binding VersionText}" TextColor="#AAFFFFFF" FontSize="12" HorizontalOptions="Center" Margin="0,10,0,0" />
                 </VerticalStackLayout>
