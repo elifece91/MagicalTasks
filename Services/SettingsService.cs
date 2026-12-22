@@ -183,4 +183,50 @@ public static class SettingsService
         get => Preferences.Default.Get(nameof(ReviewDone), false);
         set => Preferences.Default.Set(nameof(ReviewDone), value);
     }
+
+    // --- Seri kurtarma (StreakRescueService yönetir) ---
+    // Bugün görev yapılıp seri 1'e düştüyse eski seri burada saklanır, kurtarılabilsin diye
+    public static int RescuableStreak
+    {
+        get => Preferences.Default.Get(nameof(RescuableStreak), 0);
+        set => Preferences.Default.Set(nameof(RescuableStreak), value);
+    }
+
+    public static string RescuableDay
+    {
+        get => Preferences.Default.Get(nameof(RescuableDay), string.Empty);
+        set => Preferences.Default.Set(nameof(RescuableDay), value);
+    }
+
+    // Kullanıcı "vazgeç" dediyse o gün bir daha sorulmaz
+    public static string RescueDeclinedDay
+    {
+        get => Preferences.Default.Get(nameof(RescueDeclinedDay), string.Empty);
+        set => Preferences.Default.Set(nameof(RescueDeclinedDay), value);
+    }
+
+    public static string RescueMonth
+    {
+        get => Preferences.Default.Get(nameof(RescueMonth), string.Empty);
+        set => Preferences.Default.Set(nameof(RescueMonth), value);
+    }
+
+    public static int RescueCount
+    {
+        get => Preferences.Default.Get(nameof(RescueCount), 0);
+        set => Preferences.Default.Set(nameof(RescueCount), value);
+    }
+
+    // --- Ödüllü reklam günlük sınırı (AdService yönetir) ---
+    public static string AdRewardDay
+    {
+        get => Preferences.Default.Get(nameof(AdRewardDay), string.Empty);
+        set => Preferences.Default.Set(nameof(AdRewardDay), value);
+    }
+
+    public static int AdRewardCount
+    {
+        get => Preferences.Default.Get(nameof(AdRewardCount), 0);
+        set => Preferences.Default.Set(nameof(AdRewardCount), value);
+    }
 }

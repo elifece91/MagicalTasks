@@ -311,4 +311,25 @@ public static class AppStrings
     public static string Next => T("Next", "İleri");
     public static string Skip => T("Skip", "Geç");
     public static string Begin => T("Start the magic ✨", "Büyü başlasın ✨");
+
+    // --- Seri kurtarma ---
+    public static string RescueTitle => T("Your flame is flickering!", "Alevin sönmek üzere!");
+    public static string RescueStreakFormat => T("{0}-day streak", "{0} günlük seri");
+    public static string RescueText => T("You missed a day and your streak is about to go out. The fairies can rekindle it, but only today.",
+        "Dün bir gün kaçırdın ve serin sönmek üzere. Periler onu yeniden yakabilir, ama yalnızca bugün.");
+    public static string RescueDustFormat => T("Rekindle with {0} Fairy Dust", "{0} Peri Tozu ile yeniden yak");
+    public static string RescueNotEnoughFormat => T("You need {0} Fairy Dust (you have {1})", "{0} Peri Tozu gerekli (sende {1} var)");
+    public static string RescueAd => T("Watch a short ad and rekindle", "Kısa bir reklam izle ve yeniden yak");
+    public static string RescueAdLimit => T("No more ads today", "Bugünlük reklam hakkın bitti");
+    public static string RescueLeftFormat => T("Rescues left this month: {0}", "Bu ay kalan kurtarma hakkı: {0}");
+    public static string RescueDecline => T("Let it go, start fresh", "Bırak sönsün, yeniden başlarım");
+    public static string RescueDoneTitle => T("The flame burns again!", "Alev yeniden yanıyor!");
+    public static string RescueDoneFormat => T("Your {0}-day streak is saved. Do a task today to keep it going.",
+        "{0} günlük serin kurtarıldı. Devam etmesi için bugün bir görev yap.");
+    public static string RescueDoneTodayFormat => T("Your streak is saved: {0} days and counting!", "Serin kurtarıldı: {0} gün ve devam ediyor!");
+
+    // --- Test reklamı (AdMob bağlanana kadar) ---
+    public static string AdTestTitle => T("Test ad", "Test reklamı");
+    public static string AdTestText => T("A real rewarded ad will play here once ads are set up.", "Reklamlar bağlandığında burada gerçek bir ödüllü reklam oynayacak.");
+    public static string AdTestWatched => T("Watched", "İzledim");
 }

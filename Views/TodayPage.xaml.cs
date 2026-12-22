@@ -40,6 +40,10 @@ public partial class TodayPage : ContentPage
         await _viewModel.LoadAsync();
         await AudioService.StartAmbientAsync();
         ShowUndoIfNeeded();
+
+        // Dün bir gün kaçtıysa seriyi kurtarma şansı (kapanınca OnAppearing tekrar çalışır)
+        if (StreakRescueService.ShouldPrompt)
+            await Navigation.PushModalAsync(new StreakRescuePage());
     }
 
     protected override void OnDisappearing()
@@ -71,7 +75,13 @@ public partial class TodayPage : ContentPage
 
     private async void OnAppResumed(object? sender, EventArgs e) => await _viewModel.LoadAsync();
 
-    private async void OnTaskCompleted(object? sender, TodoItem e) => await Sparkles.PlayAsync();
+    private async void OnTaskCompleted(object? sender, TodoItem e)
+    {
+        await Sparkles.PlayAsync();
+        // Seri bugünkü görevle 1'e düştüyse kurtarma ekranı
+        if (StreakRescueService.ShouldPrompt)
+            await Navigation.PushModalAsync(new StreakRescuePage());
+    }
 
     // Karta dokununca düzenleyici açılır (dokunma tanıyıcısı kaydırmayı engellediği için seçim kullanılıyor)
     private void OnTaskSelected(object? sender, SelectionChangedEventArgs e)

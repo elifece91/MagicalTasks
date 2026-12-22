@@ -20,6 +20,9 @@ public static class GamificationService
         if (last == today)
             return; // Bugün zaten sayıldı
 
+        if (last != yesterday)
+            StreakRescueService.RememberBrokenStreak(last, SettingsService.Streak);
+
         SettingsService.Streak = last == yesterday ? SettingsService.Streak + 1 : 1;
         SettingsService.LastCompletionDay = today;
         SettingsService.BestStreak = Math.Max(SettingsService.BestStreak, SettingsService.Streak);

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
+             x:Class="ToDoListApp.Views.StreakRescuePage"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid>
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
+        <BoxView BackgroundColor="#B3000010" />
+
+        <VerticalStackLayout VerticalOptions="Center" Padding="24" Spacing="18">
+
+            <!-- Titreyen alev -->
+            <Grid HorizontalOptions="Center" HeightRequest="150" WidthRequest="150">
+                <Ellipse x:Name="Glow" WidthRequest="150" HeightRequest="150">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                            <GradientStop Color="#88FF9A40" Offset="0" />
+                            <GradientStop Color="#33FF8A3D" Offset="0.55" />
+                            <GradientStop Color="#00FF8A3D" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Label x:Name="Flame" Text="{x:Static icons:Icons.Fire}" FontFamily="Icons" FontSize="96"
+                       TextColor="#FF8A3D" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#FFB040" Offset="0,0" Radius="30" Opacity="1" />
+                    </Label.Shadow>
+                </Label>
+            </Grid>
+
+            <Label x:Name="TitleLabel" Text="{x:Static res:AppStrings.RescueTitle}" FontFamily="FantasyFont" FontSize="42"
+                   TextColor="{DynamicResource SoftText}" HorizontalTextAlignment="Center" />
+            <Label x:Name="StreakLabel" FontSize="22" FontAttributes="Bold" TextColor="#FFB040" HorizontalTextAlignment="Center" />
+
+            <Border BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="2" Padding="20,18"
+                    StrokeShape="RoundRectangle 22" Stroke="{DynamicResource MagicStrokeBrush}">
+                <VerticalStackLayout Spacing="14">
+                    <Label x:Name="BodyLabel" Text="{x:Static res:AppStrings.RescueText}" TextColor="White" FontSize="16"
+                           HorizontalTextAlignment="Center" LineHeight="1.15" />
+
+                    <VerticalStackLayout x:Name="ChoiceStack" Spacing="12">
+                        <Button x:Name="DustButton" Clicked="OnDustClicked" Style="{StaticResource PrimaryButton}"
+                                HeightRequest="52" CornerRadius="26" FontSize="16" />
+                        <Button x:Name="AdButton" Text="{x:Static res:AppStrings.RescueAd}" Clicked="OnAdClicked"
+                                BackgroundColor="#FF8A3D" TextColor="White" FontAttributes="Bold"
+                                HeightRequest="52" CornerRadius="26" FontSize="16" />
+                        <Label x:Name="LeftLabel" TextColor="{DynamicResource SoftTextDim}" FontSize="12" HorizontalTextAlignment="Center" />
+                        <Button x:Name="DeclineButton" Text="{x:Static res:AppStrings.RescueDecline}" Clicked="OnDeclineClicked"
+                                Style="{StaticResource GhostButton}" FontSize="14" />
+                    </VerticalStackLayout>
+
+                    <Button x:Name="DoneButton" Text="{x:Static res:AppStrings.Ok}" Clicked="OnDoneClicked" IsVisible="False"
+                            Style="{StaticResource PrimaryButton}" HeightRequest="52" CornerRadius="26" FontSize="16" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
