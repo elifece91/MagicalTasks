@@ -43,6 +43,8 @@ public partial class TodayPage : ContentPage
         await AudioService.StartAmbientAsync();
         ShowUndoIfNeeded();
 
+        await ShowRankChangeAsync();
+
         // Dün bir gün kaçtıysa seriyi kurtarma şansı (kapanınca OnAppearing tekrar çalışır)
         if (StreakRescueService.ShouldPrompt)
             await Navigation.PushModalAsync(new StreakRescuePage());
@@ -79,6 +81,21 @@ public partial class TodayPage : ContentPage
     private async void OnAppResumed(object? sender, EventArgs e) => await _viewModel.LoadAsync();
 
     // Sandık açılınca: sandık zıplar, ışıltılar saçılır
+    // Peri rütbesi yükseldiyse kutla, düştüyse nazikçe haber ver
+    private async Task ShowRankChangeAsync()
+    {
+        int change = RankService.TakeRankChange();
+        if (change == 0) return;
+        var name = RankService.Current.Name;
+        if (change > 0)
+        {
+            AudioService.PlayComplete();
+            await DisplayAlertAsync(AppStrings.RankUpTitle, string.Format(AppStrings.RankUpFormat, name), AppStrings.Ok);
+        }
+        else
+            await DisplayAlertAsync(AppStrings.RankDownTitle, string.Format(AppStrings.RankDownFormat, name), AppStrings.Ok);
+    }
+
     private async void OnChestOpened(int amount)
     {
         _ = Sparkles.PlayAsync();
@@ -92,6 +109,7 @@ public partial class TodayPage : ContentPage
     private async void OnTaskCompleted(object? sender, TodoItem e)
     {
         await Sparkles.PlayAsync();
+        await ShowRankChangeAsync();
         // Seri bugünkü görevle 1'e düştüyse kurtarma ekranı
         if (StreakRescueService.ShouldPrompt)
             await Navigation.PushModalAsync(new StreakRescuePage());

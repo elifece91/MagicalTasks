@@ -12,6 +12,8 @@ public sealed record TreeSpecies(
 {
     // Mevsimlik türler yalnızca kendi ayında dikilebilir
     public bool IsSeasonal => Month > 0;
+    // Taç biçimi: yuvarlak (varsayılan) ya da sivri çam
+    public bool IsPine => Key == "pine";
     public bool IsAvailable => Month == 0 || Month == DateTime.Today.Month;
     public string Name => AppStrings.IsTurkish ? NameTr : NameEn;
     // Son aşamadaki efsanevi adı

@@ -140,6 +140,8 @@ public static class VitalityService
 
     private static string Month => DateTime.Today.ToString("yyyy-MM");
 
+    public static bool WasResting(string day) => RestDays.Contains(day);
+
     private static HashSet<string> RestDays
     {
         get => SettingsService.RestDays.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();

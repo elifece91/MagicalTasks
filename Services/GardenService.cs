@@ -169,6 +169,7 @@ public static class GardenService
             return;
         SettingsService.LastPerfectDay = today;
         SettingsService.PerfectDays += 1;
+        RankService.OnPerfectDay();
         CheckAchievements();
     }
 

@@ -98,7 +98,32 @@ public partial class TodayViewModel : ObservableObject
             ? $"{GardenService.StageNameFor(GardenService.CurrentStage)} · {VitalityService.MoodName}"
             : GardenService.StageNameFor(GardenService.CurrentStage);
         UpdateRewards();
+        UpdateRank();
         UpdateFairy(done, total, streak);
+    }
+
+    // --- Peri rütbesi ---
+    [ObservableProperty] private string _rankName = string.Empty;
+    [ObservableProperty] private string _rankProgressText = string.Empty;
+    [ObservableProperty] private double _rankProgress;
+
+    private void UpdateRank()
+    {
+        var r = RankService.Current;
+        RankName = r.Name;
+        RankProgressText = RankService.ProgressText;
+        RankProgress = RankService.Progress;
+    }
+
+    [RelayCommand]
+    private async Task ShowRankInfoAsync()
+    {
+        var page = Shell.Current?.CurrentPage;
+        if (page == null) return;
+        int light = RankService.Light;
+        var list = string.Join("\n", RankService.Ranks.Select(r =>
+            (r.Index == RankService.Current.Index ? "▸ " : light >= r.MinLight ? "✓ " : "· ") + $"{r.Name} ({r.MinLight})"));
+        await page.DisplayAlertAsync(AppStrings.RankInfoTitle, string.Format(AppStrings.RankInfoText, list), AppStrings.Ok);
     }
 
     // --- Peri ---

@@ -167,6 +167,14 @@ public static class FairyService
         var lines = new List<string>();
         int hour = DateTime.Now.Hour;
 
+        // Görev ihmal edilince sönen ışık
+        if (RankService.LastLoss is var loss and > 0)
+        {
+            lines.Add(tr ? $"Seni bekledik... Görev yapılmayan günlerde {loss} peri ışığın söndü. Haydi yeniden parlayalım!"
+                         : $"We missed you... {loss} of your fairy light faded while tasks waited. Let's shine again!");
+            RankService.LastLoss = 0;
+        }
+
         if (VitalityService.IsResting)
             lines.Add(tr ? "Ağacın kış uykusunda. Yarın birlikte uyandıracağız." : "Your tree is resting. We'll wake it together tomorrow.");
         else if (VitalityService.Mood == TreeMood.Dormant)
@@ -192,6 +200,11 @@ public static class FairyService
             lines.Add(tr ? $"Harika gidiyorsun! {left} görev kaldı." : $"You're doing great! {left} to go.");
             lines.Add(tr ? "Her biten görevde ağacın biraz daha parlıyor." : "With every task, your tree glows a little brighter.");
         }
+
+        var rank = RankService.Current;
+        if (RankService.Next is { } next)
+            lines.Add(tr ? $"Sevgili {rank.Name}, {next.Name} olmana {RankService.LightToNext} ışık kaldı!"
+                         : $"Dear {rank.Name}, only {RankService.LightToNext} light until you become a {next.Name}!");
 
         if (streak >= 3)
             lines.Add(tr ? $"{streak} gündür birlikteyiz. Bu alevi söndürmeyelim!" : $"{streak} days together. Let's keep this flame alive!");

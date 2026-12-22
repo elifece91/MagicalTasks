@@ -329,50 +329,58 @@ internal sealed class MagicTreeDrawable : IDrawable
         float canopyR = h * (0.08f + 0.14f * f);
         float canopyY = topY - canopyR * 0.2f;
 
-        // Dallar
-        int branchCount = Math.Clamp((int)(2 + (g - 2) * 2.2f), 2, Branches.Length);
         var tips = new List<PointF>();
-        canvas.StrokeLineCap = LineCap.Round;
-        for (int i = 0; i < branchCount; i++)
-        {
-            var b = Branches[i];
-            float bx = cx + (topX - cx) * b.At;
-            float by = baseY - (baseY - topY) * b.At;
-            float ang = (-90f + b.Side * (35f + 30f * b.Angle + 28f * (1 - lush))) * MathF.PI / 180f + sway * 2f;
-            float len = canopyR * (0.6f + 0.5f * b.Length);
-            float ex = bx + MathF.Cos(ang) * len;
-            float ey = by + MathF.Sin(ang) * len;
-            canvas.StrokeColor = Color.FromArgb(sp.Branch);
-            canvas.StrokeSize = Math.Max(2f, baseW * 0.38f * (1.1f - b.At));
-            canvas.DrawLine(bx, by, ex, ey);
-            tips.Add(new PointF(ex, ey));
-        }
-
-        // Taç: arkada yumuşak bir hale, sonra gölge / ana renk / ışık katmanlarıyla hacimli yaprak kümeleri
-        int fullBlobs = Math.Clamp((int)(4 + (g - 2) * 3f), 4, Blobs.Length);
-        // Soldukça yaprak kümeleri seyrekleşir; uykuda yalnızca birkaç kuru yaprak kalır
-        int blobCount = Math.Max(2, (int)Math.Round(fullBlobs * (0.15f + 0.85f * lush) * (1 - 0.6f * sleep)));
+        var blobs = new List<(float X, float Y, float R)>();
         var leafDeep = LeafColor(Blend(Color.FromArgb(sp.LeafDeep), accent, 0.30f * tb), Color.FromArgb("#2E2214"), Color.FromArgb("#24242C"), lush, sleep);
         var leafMid = LeafColor(Blend(Color.FromArgb(sp.LeafMid), accent, 0.12f * tb), Color.FromArgb("#7A5A2E"), Color.FromArgb("#4B4B58"), lush, sleep);
         var leafLight = LeafColor(Blend(Color.FromArgb(sp.LeafLight), highlight, 0.15f * tb), Color.FromArgb("#C9A25A"), Color.FromArgb("#7A7A88"), lush, sleep);
 
-        canvas.FillColor = accent.WithAlpha(0.16f * lush);
-        canvas.FillEllipse(topX - canopyR * 1.3f, canopyY - canopyR * 1.0f, canopyR * 2.6f, canopyR * 2.0f);
-
-        var blobs = new List<(float X, float Y, float R)>();
-        for (int i = 0; i < blobCount; i++)
+        if (sp.IsPine)
         {
-            var bl = Blobs[i];
-            float bxp = topX + MathF.Cos(bl.Angle) * bl.Dist * canopyR + sway * canopyR * 1.5f * bl.Dist;
-            float byp = canopyY + MathF.Sin(bl.Angle) * bl.Dist * canopyR * 0.72f;
-            blobs.Add((bxp, byp, canopyR * bl.Size));
+            DrawPineCanopy(canvas, topX, canopyY, canopyR, g, t, sway, lush, sleep, accent, highlight, leafDeep, leafMid, leafLight, tips, blobs);
         }
-        canvas.FillColor = leafDeep;
-        foreach (var b in blobs) canvas.FillCircle(b.X + 2, b.Y + 4, b.R);
-        canvas.FillColor = leafMid;
-        foreach (var b in blobs) canvas.FillCircle(b.X, b.Y, b.R * 0.94f);
-        canvas.FillColor = leafLight.WithAlpha(0.40f);
-        foreach (var b in blobs) canvas.FillCircle(b.X - b.R * 0.25f, b.Y - b.R * 0.3f, b.R * 0.55f);
+        else
+        {
+            // Dallar
+            int branchCount = Math.Clamp((int)(2 + (g - 2) * 2.2f), 2, Branches.Length);
+            canvas.StrokeLineCap = LineCap.Round;
+            for (int i = 0; i < branchCount; i++)
+            {
+                var b = Branches[i];
+                float bx = cx + (topX - cx) * b.At;
+                float by = baseY - (baseY - topY) * b.At;
+                float ang = (-90f + b.Side * (35f + 30f * b.Angle + 28f * (1 - lush))) * MathF.PI / 180f + sway * 2f;
+                float len = canopyR * (0.6f + 0.5f * b.Length);
+                float ex = bx + MathF.Cos(ang) * len;
+                float ey = by + MathF.Sin(ang) * len;
+                canvas.StrokeColor = Color.FromArgb(sp.Branch);
+                canvas.StrokeSize = Math.Max(2f, baseW * 0.38f * (1.1f - b.At));
+                canvas.DrawLine(bx, by, ex, ey);
+                tips.Add(new PointF(ex, ey));
+            }
+
+            // Taç: arkada yumuşak bir hale, sonra gölge / ana renk / ışık katmanlarıyla hacimli yaprak kümeleri
+            int fullBlobs = Math.Clamp((int)(4 + (g - 2) * 3f), 4, Blobs.Length);
+            // Soldukça yaprak kümeleri seyrekleşir; uykuda yalnızca birkaç kuru yaprak kalır
+            int blobCount = Math.Max(2, (int)Math.Round(fullBlobs * (0.15f + 0.85f * lush) * (1 - 0.6f * sleep)));
+
+            canvas.FillColor = accent.WithAlpha(0.16f * lush);
+            canvas.FillEllipse(topX - canopyR * 1.3f, canopyY - canopyR * 1.0f, canopyR * 2.6f, canopyR * 2.0f);
+
+            for (int i = 0; i < blobCount; i++)
+            {
+                var bl = Blobs[i];
+                float bxp = topX + MathF.Cos(bl.Angle) * bl.Dist * canopyR + sway * canopyR * 1.5f * bl.Dist;
+                float byp = canopyY + MathF.Sin(bl.Angle) * bl.Dist * canopyR * 0.72f;
+                blobs.Add((bxp, byp, canopyR * bl.Size));
+            }
+            canvas.FillColor = leafDeep;
+            foreach (var b in blobs) canvas.FillCircle(b.X + 2, b.Y + 4, b.R);
+            canvas.FillColor = leafMid;
+            foreach (var b in blobs) canvas.FillCircle(b.X, b.Y, b.R * 0.94f);
+            canvas.FillColor = leafLight.WithAlpha(0.40f);
+            foreach (var b in blobs) canvas.FillCircle(b.X - b.R * 0.25f, b.Y - b.R * 0.3f, b.R * 0.55f);
+        }
 
         // Tomurcuklar (3. aşamadan) ve çiçekler (4. aşamadan): kümelerin kenarlarına serpiştirilir
         if (g >= 3f && lush > 0.5f)
@@ -393,7 +401,7 @@ internal sealed class MagicTreeDrawable : IDrawable
         if (g >= 4f && lush > 0.6f)
         {
             int flowers = (int)(Math.Clamp((int)(4 + (g - 4) * 5), 4, 14) * lush);
-            float fr = Math.Max(4f, canopyR * 0.085f);
+            float fr = Math.Max(4f, canopyR * 0.085f) * (sp.IsPine ? 0.6f : 1f);
             for (int i = 0; i < flowers; i++)
             {
                 var b = blobs[(i * 5) % blobs.Count];
@@ -756,6 +764,93 @@ internal sealed class MagicTreeDrawable : IDrawable
             canvas.FillCircle(x, y, fl.Size * 2f);
             canvas.FillColor = Colors.White.WithAlpha(a);
             canvas.FillCircle(x, y, fl.Size);
+        }
+    }
+
+    // Kış Çamı: kat kat sivri taç, katların altında kar, tepede yıldız
+    private static void DrawPineCanopy(ICanvas canvas, float topX, float canopyY, float canopyR, float g, float t, float sway,
+        float lush, float sleep, Color accent, Color highlight, Color leafDeep, Color leafMid, Color leafLight,
+        List<PointF> tips, List<(float X, float Y, float R)> blobs)
+    {
+        int tiers = Math.Clamp((int)(2 + (g - 2) * 0.9f), 2, 5);
+        float apexY = canopyY - canopyR * 1.25f;
+        float bottomY = canopyY + canopyR * 1.45f;
+        float total = bottomY - apexY;
+        float tierH = total / (tiers * 0.72f + 0.28f);
+        float maxHalf = canopyR * 1.2f;
+
+        canvas.FillColor = accent.WithAlpha(0.14f * lush);
+        canvas.FillEllipse(topX - canopyR * 1.3f, apexY, canopyR * 2.6f, total * 1.1f);
+
+        var snow = Colors.White.WithAlpha((0.55f + 0.4f * lush) * (1 - 0.5f * sleep));
+        for (int i = 0; i < tiers; i++)
+        {
+            float top = apexY + i * tierH * 0.72f;
+            float bot = top + tierH;
+            float half = maxHalf * (0.42f + 0.58f * (i + 1) / tiers);
+            float lean = sway * canopyR * 1.6f * (1f - i / (float)tiers);
+            float ax = topX + lean, bx = topX + lean * 0.4f;
+
+            PathF Tier(float dx, float dy, float scale)
+            {
+                var p = new PathF();
+                p.MoveTo(ax + dx, top + dy);
+                p.LineTo(bx + dx + half * scale, bot + dy);
+                p.QuadTo(bx + dx, bot + dy + tierH * 0.12f, bx + dx - half * scale, bot + dy);
+                p.Close();
+                return p;
+            }
+            canvas.FillColor = leafDeep;
+            canvas.FillPath(Tier(2, 4, 1f));
+            canvas.FillColor = leafMid;
+            canvas.FillPath(Tier(0, 0, 0.96f));
+            // Işık alan sol yarı
+            var lit = new PathF();
+            lit.MoveTo(ax, top + 2);
+            lit.LineTo(bx - half * 0.9f, bot - 2);
+            lit.LineTo(bx - half * 0.15f, bot + tierH * 0.06f);
+            lit.Close();
+            canvas.FillColor = leafLight.WithAlpha(0.35f);
+            canvas.FillPath(lit);
+
+            // Katın altında kar
+            canvas.FillColor = snow;
+            int caps = 3 + i;
+            for (int c = 0; c < caps; c++)
+            {
+                float u = (c + 0.5f) / caps * 2f - 1f;
+                float sx = bx + u * half * 0.88f;
+                float sy = bot - 2 + tierH * 0.1f * (1 - u * u);
+                canvas.FillEllipse(sx - half * 0.17f, sy - 3.5f, half * 0.34f, 6f);
+            }
+
+            tips.Add(new PointF(bx - half * 0.9f, bot));
+            tips.Add(new PointF(bx + half * 0.9f, bot));
+            // Süsler katların üzerine yayılsın diye her kata üç küçük nokta
+            float my = top + tierH * 0.62f;
+            blobs.Add((bx, my, half * 0.28f));
+            blobs.Add((bx - half * 0.45f, my + tierH * 0.12f, half * 0.22f));
+            blobs.Add((bx + half * 0.45f, my + tierH * 0.12f, half * 0.22f));
+        }
+
+        // Tepede parlayan yıldız (son aşama)
+        if (g >= 6f && sleep < 1f)
+        {
+            float sx = topX + sway * canopyR * 1.6f, sy = apexY - 2;
+            float pulse = 0.75f + 0.25f * MathF.Sin(t * 2.4f);
+            canvas.FillColor = Color.FromArgb("#FFE27A").WithAlpha(0.3f * pulse * lush);
+            canvas.FillCircle(sx, sy, 14);
+            var star = new PathF();
+            for (int k = 0; k < 10; k++)
+            {
+                float r = k % 2 == 0 ? 9f : 3.8f;
+                float ang = -MathF.PI / 2 + k * MathF.PI / 5;
+                if (k == 0) star.MoveTo(sx + MathF.Cos(ang) * r, sy + MathF.Sin(ang) * r);
+                else star.LineTo(sx + MathF.Cos(ang) * r, sy + MathF.Sin(ang) * r);
+            }
+            star.Close();
+            canvas.FillColor = Color.FromArgb("#FFE27A").WithAlpha(0.5f + 0.5f * lush);
+            canvas.FillPath(star);
         }
     }
 

@@ -427,4 +427,15 @@ public static class AppStrings
     public static string ShinyPrefix => T("Shimmering ", "Işıltılı ");
     public static string ShinySeedTitle => T("A shimmering seed! ✨", "Işıltılı bir tohum! ✨");
     public static string ShinySeedText => T("Rare luck: your new tree is a golden shimmering one. Only 1 in 10 seeds glow like this.", "Nadir bir şans: yeni ağacın altın gibi ışıldıyor. Her 10 tohumdan yalnızca biri böyle parlar.");
+
+    // --- Peri rütbesi ---
+    public static string RankNextFormat => T("{0} light to {1}", "{1} olmana {0} ışık");
+    public static string RankMax => T("Highest rank reached", "En yüce rütbedesin");
+    public static string RankUpTitle => T("Your rank rose! ✨", "Rütben yükseldi! ✨");
+    public static string RankUpFormat => T("You are now a {0}. Your fairy friends are proud of you.", "Artık bir {0} oldun. Peri dostların seninle gurur duyuyor.");
+    public static string RankDownTitle => T("Your light dimmed", "Işığın söndü");
+    public static string RankDownFormat => T("Tasks were left waiting and your rank fell to {0}. Complete tasks to rise again.", "Görevler bekletilince rütben {0} oldu. Görev yaptıkça yeniden yükselirsin.");
+    public static string RankInfoTitle => T("Your fairy rank", "Peri rütben");
+    public static string RankInfoText => T("You are a fairy too! Every task gives you 2 fairy light (up to 6 tasks a day), a perfect day gives 5 more. Each day without tasks, your light fades: 10, then 20, then 30 for every day in a row. Winter rest protects you.\n\nRanks:\n{0}",
+        "Sen de bir perisin! Her görev 2 peri ışığı verir (günde en fazla 6 görev), kusursuz gün 5 ışık daha. Görev yapılmayan her gün ışığın söner: art arda günlerde 10, 20, sonra 30. Kış uykusu seni korur.\n\nRütbeler:\n{0}");
 }

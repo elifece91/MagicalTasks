@@ -48,6 +48,18 @@
                             <Label Text="{Binding FairyLine}" TextColor="White" FontSize="13.5" FontAttributes="Italic" LineBreakMode="WordWrap" />
                         </Border>
                     </Grid>
+                    <!-- Peri rütben -->
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowRankInfoCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="{x:Static icons:Icons.AutoAwesome}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="#FFD86B" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="{Binding RankName}" TextColor="#FFD86B" FontSize="15" FontAttributes="Bold" />
+                            <ProgressBar Progress="{Binding RankProgress}" ProgressColor="#FFD86B" BackgroundColor="#33FFFFFF" HeightRequest="4" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding RankProgressText}" TextColor="{DynamicResource SoftText}" FontSize="12" VerticalOptions="Center" />
+                    </Grid>
                     <Label Text="{Binding ProgressText}" TextColor="White" FontSize="16" FontAttributes="Bold" />
                     <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Highlight}"
                                  BackgroundColor="#33FFFFFF" HeightRequest="6" IsVisible="{Binding HasTodayItems}" />

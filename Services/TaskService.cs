@@ -116,6 +116,7 @@ public class TaskService
             GardenService.OnTaskCompleted(wasDormant);
             VitalityService.OnTaskCompleted();
             FairyService.OnTaskCompleted();
+            RankService.OnTaskCompleted();
             GardenService.CheckAchievements();
             AudioService.PlayComplete();
             Vibrate();
@@ -125,6 +126,7 @@ public class TaskService
         {
             GamificationService.RegisterUncompletion();
             GardenService.OnTaskUncompleted();
+            RankService.OnTaskUncompleted();
             StatsService.RecordUncompletion((completedBefore ?? DateTime.Now).Date);
             VitalityService.OnTaskUncompleted();
             AudioService.PlayWaterDrop();
