@@ -10,19 +10,19 @@ public sealed record Decoration(string Key, int Cost, string Icon, string NameEn
 
     public static IReadOnlyList<Decoration> All { get; } =
     [
-        new("mushrooms", 120, Resources.Icons.Spa, "Glow Mushrooms", "Işıltılı Mantarlar",
+        new("mushrooms", 200, Resources.Icons.Spa, "Glow Mushrooms", "Işıltılı Mantarlar",
             "Tiny mushrooms that glow at night.", "Geceleri parlayan minik mantarlar."),
-        new("lantern", 200, Resources.Icons.Sun, "Fairy Lantern", "Peri Feneri",
+        new("lantern", 300, Resources.Icons.Sun, "Fairy Lantern", "Peri Feneri",
             "A warm lantern lights the garden path.", "Sıcak bir fener bahçe yolunu aydınlatır."),
-        new("pond", 280, Resources.Icons.WaterDrop, "Moon Pond", "Ay Göleti",
+        new("pond", 450, Resources.Icons.WaterDrop, "Moon Pond", "Ay Göleti",
             "A little pond that holds the moon.", "İçinde ayı saklayan küçük bir gölet."),
-        new("crystals", 350, Resources.Icons.Diamond, "Crystal Cluster", "Kristal Kümesi",
+        new("crystals", 600, Resources.Icons.Diamond, "Crystal Cluster", "Kristal Kümesi",
             "Crystals that hum softly with magic.", "Büyüyle usulca vızıldayan kristaller."),
-        new("runes", 420, Resources.Icons.Stars, "Rune Stones", "Rün Taşları",
+        new("runes", 750, Resources.Icons.Stars, "Rune Stones", "Rün Taşları",
             "Ancient stones with glowing runes.", "Üzerinde rünler parlayan kadim taşlar."),
-        new("door", 500, Resources.Icons.Castle, "Fairy Door", "Peri Kapısı",
+        new("door", 900, Resources.Icons.Castle, "Fairy Door", "Peri Kapısı",
             "A tiny door in the trunk. Who lives inside?", "Gövdede minik bir kapı. İçeride kim yaşıyor?"),
-        new("owl", 650, Resources.Icons.Book, "Wise Owl", "Bilge Baykuş",
+        new("owl", 1200, Resources.Icons.Book, "Wise Owl", "Bilge Baykuş",
             "An owl keeps watch from a branch.", "Bir baykuş daldan bahçeni gözetler."),
     ];
 }

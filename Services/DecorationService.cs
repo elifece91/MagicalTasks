@@ -11,7 +11,8 @@ public static class DecorationService
 
     public static HashSet<string> Owned
     {
-        get => Split(Preferences.Default.Get("OwnedDecor", string.Empty));
+        get => AppConfig.UnlockAll ? Decoration.All.Select(d => d.Key).ToHashSet()
+            : Split(Preferences.Default.Get("OwnedDecor", string.Empty));
         private set => Preferences.Default.Set("OwnedDecor", string.Join(",", value));
     }
 

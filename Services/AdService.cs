@@ -16,6 +16,7 @@ public static class AdService
     public const string PlacementFreeWater = "free_water";
     public const string PlacementExtraChest = "extra_chest";
     public const string PlacementThemeTrial = "theme_trial";
+    public const string PlacementExtraRest = "extra_rest";
 
     private static string Today => DateTime.Today.ToString("yyyy-MM-dd");
 

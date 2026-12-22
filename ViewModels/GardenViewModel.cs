@@ -80,17 +80,34 @@ public partial class GardenViewModel : ObservableObject
         MoodIcon = VitalityService.MoodIcon;
         NeedsCare = VitalityService.NeedsCare;
         FreeWaterVisible = VitalityService.FreeWaterReady && AdService.CanShowRewarded;
+        int left = VitalityService.FreeRestsLeft;
+        RestInfoText = VitalityService.IsResting ? AppStrings.RestOnToday
+            : left > 0 ? string.Format(AppStrings.RestLeftFormat, left, VitalityService.FreeRestsPerMonth)
+            : AppStrings.RestNeedAd;
         _loading = true;
         IsResting = VitalityService.IsResting;
         _loading = false;
     }
 
+    [ObservableProperty] private string _restInfoText = string.Empty;
+
     partial void OnIsRestingChanged(bool value)
     {
         if (_loading || value == VitalityService.IsResting) return;
-        VitalityService.SetResting(value);
-        AudioService.PlayWaterDrop();
-        LoadVitality();
+        if (value)
+            _ = StartRestAsync();
+        else
+        {
+            VitalityService.StopRest();
+            LoadVitality();
+        }
+    }
+
+    private async Task StartRestAsync()
+    {
+        if (await VitalityService.StartRestAsync() == VitalityService.RestResult.Started)
+            AudioService.PlayWaterDrop();
+        LoadVitality(); // reklam izlenmediyse anahtar geri kapanır
     }
 
     [RelayCommand]
@@ -172,10 +189,11 @@ public partial class GardenViewModel : ObservableObject
         if (ForestService.Trees.Count > 0 || ForestService.CurrentSpecies.Key != "light")
             StageText += " · " + ForestService.CurrentSpecies.Name;
         StageProgress = GardenService.StageProgress;
-        int left = next is null ? 0 : next.MinTasks - GardenService.Growth;
+        int left = GardenService.PointsToNext;
+        int today = GardenService.PointsLeftToday;
         NextText = next is null ? AppStrings.GardenMax
-            : left == 1 ? AppStrings.GardenNextOne
-            : string.Format(AppStrings.GardenNextFormat, left);
+            : (left == 1 ? AppStrings.GardenNextOne : string.Format(AppStrings.GardenNextFormat, left))
+              + "\n" + (today > 0 ? string.Format(AppStrings.GardenTodayLeftFormat, today) : AppStrings.GardenTodayFull);
 
         ManaText = GamificationService.Mana.ToString();
         StreakText = string.Format(AppStrings.BestStreakFormat, SettingsService.BestStreak);

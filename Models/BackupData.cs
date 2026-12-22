@@ -34,7 +34,7 @@ public class ProgressData
     public string VitalityCheckedThrough { get; set; } = string.Empty;
     public bool VacationMode { get; set; }
     public string TreeSpecies { get; set; } = "light";
-    public int TreeGrowthBase { get; set; }
+    public int TreePoints { get; set; }
     public List<ForestTree> Forest { get; set; } = new();
     public List<string> UnlockedSpecies { get; set; } = new();
     public string OwnedDecor { get; set; } = string.Empty;

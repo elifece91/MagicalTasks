@@ -95,6 +95,7 @@
                             <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
                                 <Label Text="{x:Static res:AppStrings.VacationLabel}" TextColor="White" FontSize="14" FontAttributes="Bold" />
                                 <Label Text="{x:Static res:AppStrings.VacationDesc}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" />
+                                <Label Text="{Binding RestInfoText}" TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold" />
                             </VerticalStackLayout>
                             <Switch Grid.Column="2" IsToggled="{Binding IsResting}" OnColor="{DynamicResource Accent}"
                                     ThumbColor="{DynamicResource Highlight}" VerticalOptions="Center" />

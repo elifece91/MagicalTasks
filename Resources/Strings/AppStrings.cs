@@ -146,12 +146,15 @@ public static class AppStrings
     public static string MoodThirstyDesc => T("No spells were cast for a day. Its leaves are losing their glow.", "Bir gündür büyü yapılmadı, yaprakların ışığı soluyor.");
     public static string MoodWiltingDesc => T("Leaves are falling! Complete a task or water it with magic water.", "Yapraklar dökülüyor! Bir görev yap ya da sihirli suyla sula.");
     public static string MoodDormantDesc => T("Your tree fell asleep. Its growth is safe; complete tasks or water it to wake it up.", "Ağacın uykuya daldı. Büyümesi kaybolmadı; görev yaparak ya da sulayarak onu uyandır.");
-    public static string MoodRestingDesc => T("Winter rest is on. Your tree won't fade while you're away.", "Kış uykusu açık. Sen yokken ağacın solmayacak.");
+    public static string MoodRestingDesc => T("Winter rest is on for today. Your tree won't fade today and wakes up tomorrow.", "Kış uykusu bugün açık. Ağacın bugün solmayacak, yarın uyanacak.");
     public static string WaterButtonFormat => T("Magic water · {0}", "Sihirli su · {0}");
     public static string WaterFull => T("Your tree is already full of life ✨", "Ağacın zaten canlılıkla dolu ✨");
     public static string WaterNotEnoughFormat => T("You need {0} Fairy Dust. Complete tasks to earn more!", "{0} Peri Tozu gerekiyor. Görev tamamlayarak kazanabilirsin!");
     public static string VacationLabel => T("Winter rest (holiday mode)", "Kış uykusu (tatil modu)");
-    public static string VacationDesc => T("Going away or feeling unwell? Your tree waits without fading.", "Tatile mi gidiyorsun, hasta mısın? Ağacın solmadan seni bekler.");
+    public static string VacationDesc => T("Can't cast spells today? Your tree won't fade today. It turns off by itself tomorrow.", "Bugün görev yapamayacak mısın? Ağacın bugün solmaz. Yarın kendiliğinden kapanır.");
+    public static string RestLeftFormat => T("Free this month: {0}/{1}", "Bu ay kalan ücretsiz hak: {0}/{1}");
+    public static string RestNeedAd => T("No free days left this month. Watch an ad to rest today.", "Bu ayki ücretsiz hakların bitti. Bugün için reklam izleyerek açabilirsin.");
+    public static string RestOnToday => T("On for today · turns off tomorrow", "Bugün açık · yarın kendiliğinden kapanır");
     public static string SwipeComplete => T("Done", "Tamam");
     public static string Add => T("Add", "Ekle");
     public static string Info => T("Info", "Bilgi");
@@ -248,8 +251,10 @@ public static class AppStrings
     public static string GardenTitle => T("Fairy Garden", "Peri Bahçesi");
     public static string GardenSubtitle => T("Every finished task makes your tree grow", "Bitirdiğin her görev ağacını büyütür");
     public static string StageFormat => T("Stage {0} of {1}", "Aşama {0}/{1}");
-    public static string GardenNextOne => T("1 more task to the next stage", "Sonraki aşamaya 1 görev kaldı");
-    public static string GardenNextFormat => T("{0} more tasks to the next stage", "Sonraki aşamaya {0} görev kaldı");
+    public static string GardenNextOne => T("1 more spell to the next stage", "Sonraki aşamaya 1 büyü kaldı");
+    public static string GardenNextFormat => T("{0} more spells to the next stage", "Sonraki aşamaya {0} büyü kaldı");
+    public static string GardenTodayLeftFormat => T("Today up to {0} more spells can grow your tree", "Bugün en fazla {0} büyü daha ağacını büyütebilir");
+    public static string GardenTodayFull => T("Your tree has grown enough for today. Come back tomorrow!", "Ağacın bugünlük yeterince büyüdü, yarın devam!");
     public static string GardenMax => T("Your tree has reached its highest form ✨", "Ağacın en yüce hâline ulaştı ✨");
     public static string TotalTasksFormat => T("{0} tasks", "{0} görev");
     public static string BestStreakFormat => T("Best {0}", "En iyi {0}");
@@ -355,8 +360,8 @@ public static class AppStrings
     public static string StarSeedTitle => T("Star Seed", "Yıldız Tohumu");
     public static string StarSeedText => T("Your tree reached its highest form! Move it to the Fairy Forest, where it will glow forever, and plant a new seed. Pick a kind below.",
         "Ağacın en yüce hâline ulaştı! Onu sonsuza dek parlayacağı Peri Ormanı'na taşı ve yeni bir tohum dik. Aşağıdan bir tür seç.");
-    public static string StarSeedLockedFormat => T("When your tree reaches its highest form you get a Star Seed and can plant a new kind. {0} tasks to go.",
-        "Ağacın en yüce hâline ulaşınca bir Yıldız Tohumu kazanırsın ve yeni bir tür dikebilirsin. {0} görev kaldı.");
+    public static string StarSeedLockedFormat => T("When your tree reaches its highest form you get a Star Seed and can plant a new kind. At least {0} more days of care.",
+        "Ağacın en yüce hâline ulaşınca bir Yıldız Tohumu kazanırsın ve yeni bir tür dikebilirsin. En az {0} gün daha emek vermelisin.");
     public static string SpeciesTitle => T("Kinds of trees", "Ağaç türleri");
     public static string SpeciesCurrent => T("Growing now", "Şu an büyüyor");
     public static string SpeciesOwned => T("Unlocked", "Açık");

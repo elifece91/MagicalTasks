@@ -3,7 +3,7 @@ namespace ToDoListApp.Services;
 // Günlük küçük ödüller: peri sandığı ve günün ilk büyüsü bonusu (ikisi de reklamla artırılabilir)
 public static class RewardService
 {
-    public const int FirstTaskBonus = 25;
+    public const int FirstTaskBonus = 10;
 
     private static string Today => DateTime.Today.ToString("yyyy-MM-dd");
 
@@ -18,14 +18,14 @@ public static class RewardService
         int roll = Random.Shared.Next(100);
         return roll switch
         {
-            < 55 => Random.Shared.Next(15, 26),
-            < 85 => Random.Shared.Next(30, 51),
-            < 98 => Random.Shared.Next(60, 91),
-            _ => 150,
+            < 55 => Random.Shared.Next(5, 13),
+            < 85 => Random.Shared.Next(13, 21),
+            < 98 => Random.Shared.Next(25, 41),
+            _ => 50,
         };
     }
 
-    public static bool IsJackpot(int amount) => amount >= 150;
+    public static bool IsJackpot(int amount) => amount >= 50;
 
     public static int OpenChest()
     {

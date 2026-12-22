@@ -12,7 +12,7 @@ public static class VitalityService
     public const int Max = 100;
     public const int DecayPerDay = 20;   // 1 gün: susar, 3 gün: kurur, 5 gün: uykuya dalar
     public const int TaskBoost = 8;
-    public const int WaterCost = 20;
+    public const int WaterCost = 30;
     public const int WaterBoost = 25;
 
     public static event Action? Changed;
@@ -34,10 +34,10 @@ public static class VitalityService
             return;
 
         int vitality = SettingsService.Vitality;
-        bool resting = SettingsService.VacationMode;
+        var rest = RestDays;
         for (var d = checkedThrough.AddDays(1); d <= yesterday; d = d.AddDays(1))
         {
-            if (!resting && StatsService.CountOn(d) == 0)
+            if (!rest.Contains(Key(d)) && StatsService.CountOn(d) == 0)
                 vitality -= DecayPerDay;
         }
         SettingsService.Vitality = Math.Clamp(vitality, 0, Max);
@@ -55,7 +55,8 @@ public static class VitalityService
 
     public static double Fraction => Vitality / (double)Max;
 
-    public static bool IsResting => SettingsService.VacationMode;
+    // Kış uykusu yalnızca açıldığı gün geçerlidir; ertesi gün kendiliğinden kapanır
+    public static bool IsResting => RestDays.Contains(Key(DateTime.Today));
 
     public static TreeMood Mood
     {
@@ -133,11 +134,58 @@ public static class VitalityService
         return true;
     }
 
-    // Kış uykusu (tatil modu): açıkken geçen günler solmaya sayılmaz
-    public static void SetResting(bool resting)
+    // --- Kış uykusu: ayda 2 ücretsiz gün, fazlası reklamla; her açılış yalnızca o günü korur ---
+    public const int FreeRestsPerMonth = 2;
+
+    private static string Month => DateTime.Today.ToString("yyyy-MM");
+
+    private static HashSet<string> RestDays
+    {
+        get => SettingsService.RestDays.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        set
+        {
+            // Son 60 günü tut
+            var cutoff = Key(DateTime.Today.AddDays(-60));
+            SettingsService.RestDays = string.Join(",", value.Where(d => string.CompareOrdinal(d, cutoff) >= 0).OrderBy(d => d));
+        }
+    }
+
+    public static int FreeRestsLeft =>
+        Math.Max(0, FreeRestsPerMonth - (SettingsService.RestMonth == Month ? SettingsService.RestCount : 0));
+
+    public enum RestResult { Started, Cancelled }
+
+    // Ücretsiz hak varsa onu kullanır, yoksa reklam ister
+    public static async Task<RestResult> StartRestAsync()
     {
         Update();
-        SettingsService.VacationMode = resting;
+        if (IsResting) return RestResult.Started;
+
+        if (FreeRestsLeft > 0)
+        {
+            if (SettingsService.RestMonth != Month)
+            {
+                SettingsService.RestMonth = Month;
+                SettingsService.RestCount = 0;
+            }
+            SettingsService.RestCount += 1;
+        }
+        else if (!await AdService.ShowRewardedAsync(AdService.PlacementExtraRest))
+            return RestResult.Cancelled;
+
+        var days = RestDays;
+        days.Add(Key(DateTime.Today));
+        RestDays = days;
+        Changed?.Invoke();
+        return RestResult.Started;
+    }
+
+    // Aynı gün kapatılırsa hak geri verilmez (aç-kapa ile hak kasılmasın)
+    public static void StopRest()
+    {
+        var days = RestDays;
+        if (!days.Remove(Key(DateTime.Today))) return;
+        RestDays = days;
         Changed?.Invoke();
     }
 }

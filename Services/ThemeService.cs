@@ -17,11 +17,11 @@ public static class ThemeService
     public static IReadOnlyList<MagicTheme> Themes { get; } =
     [
         new("fairy",    "Fairy Dust",      "Peri Tozu",       "#FF1493", "#FFD700", "#FFD1DC", "#0B0A2A", 0),
-        new("moon",     "Moonlight",       "Ay Işığı",        "#5A8DFF", "#8FE3FF", "#D6E8FF", "#060F26", 100),
-        new("emerald",  "Emerald Forest",  "Zümrüt Orman",    "#22D98E", "#F5D76E", "#D4FBE8", "#03170E", 200),
-        new("lavender", "Lavender Dream",  "Lavanta Rüyası",  "#B57BFF", "#FFB3E6", "#EBDDFF", "#120A28", 300),
-        new("dragon",   "Dragon Fire",     "Ejderha Ateşi",   "#FF5A2E", "#FFC857", "#FFE0CC", "#1C0805", 450),
-        new("stardust", "Stardust",        "Yıldız Tozu",     "#9D8CFF", "#FFE08A", "#ECE6FF", "#07061A", 700),
+        new("moon",     "Moonlight",       "Ay Işığı",        "#5A8DFF", "#8FE3FF", "#D6E8FF", "#060F26", 300),
+        new("emerald",  "Emerald Forest",  "Zümrüt Orman",    "#22D98E", "#F5D76E", "#D4FBE8", "#03170E", 500),
+        new("lavender", "Lavender Dream",  "Lavanta Rüyası",  "#B57BFF", "#FFB3E6", "#EBDDFF", "#120A28", 800),
+        new("dragon",   "Dragon Fire",     "Ejderha Ateşi",   "#FF5A2E", "#FFC857", "#FFE0CC", "#1C0805", 1100),
+        new("stardust", "Stardust",        "Yıldız Tozu",     "#9D8CFF", "#FFE08A", "#ECE6FF", "#07061A", 1500),
     ];
 
     public static event Action? ThemeChanged;

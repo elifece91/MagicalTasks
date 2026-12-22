@@ -110,8 +110,10 @@ public class TaskService
         if (task.IsCompleted)
         {
             VitalityService.Update();
+            bool wasDormant = VitalityService.Mood == TreeMood.Dormant;
             GamificationService.RegisterCompletion();
             StatsService.RecordCompletion(DateTime.Today);
+            GardenService.OnTaskCompleted(wasDormant);
             VitalityService.OnTaskCompleted();
             GardenService.CheckAchievements();
             AudioService.PlayComplete();
@@ -121,6 +123,7 @@ public class TaskService
         else
         {
             GamificationService.RegisterUncompletion();
+            GardenService.OnTaskUncompleted();
             StatsService.RecordUncompletion((completedBefore ?? DateTime.Now).Date);
             VitalityService.OnTaskUncompleted();
             AudioService.PlayWaterDrop();

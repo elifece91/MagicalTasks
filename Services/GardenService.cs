@@ -36,21 +36,21 @@ public static class GardenService
 
     public static IReadOnlyList<Achievement> Achievements { get; } =
     [
-        new("first_task", Icons.Check,  "First Spell",        "İlk Büyü",           "Complete your first task", "İlk görevini tamamla", 20, s => s.TotalCompleted >= 1),
-        new("tasks_10",   Icons.Sparkle,"Apprentice",         "Çırak Büyücü",       "Complete 10 tasks", "10 görev tamamla", 30, s => s.TotalCompleted >= 10),
-        new("tasks_50",   Icons.Book,   "Spellcaster",        "Büyü Ustası",        "Complete 50 tasks", "50 görev tamamla", 60, s => s.TotalCompleted >= 50),
-        new("tasks_100",  Icons.Castle, "Archmage",           "Baş Büyücü",         "Complete 100 tasks", "100 görev tamamla", 100, s => s.TotalCompleted >= 100),
-        new("tasks_250",  Icons.Diamond,"Legend of the Realm","Diyarın Efsanesi",   "Complete 250 tasks", "250 görev tamamla", 200, s => s.TotalCompleted >= 250),
-        new("streak_3",   Icons.Fire,   "Warm Embers",        "Sıcak Közler",       "Reach a 3-day streak", "3 günlük seriye ulaş", 30, s => s.BestStreak >= 3),
-        new("streak_7",   Icons.Fire,   "Week of Wonders",    "Mucizeler Haftası",  "Reach a 7-day streak", "7 günlük seriye ulaş", 70, s => s.BestStreak >= 7),
-        new("streak_30",  Icons.Fire,   "Eternal Flame",      "Sönmeyen Alev",      "Reach a 30-day streak", "30 günlük seriye ulaş", 200, s => s.BestStreak >= 30),
-        new("perfect_1",  Icons.Sun,    "Perfect Day",        "Kusursuz Gün",       "Finish all of a day's tasks", "Bir günün tüm görevlerini bitir", 25, s => s.PerfectDays >= 1),
-        new("perfect_7",  Icons.Stars,  "Seven Perfect Days", "Yedi Kusursuz Gün",  "Have 7 perfect days", "7 kusursuz gün yaşa", 80, s => s.PerfectDays >= 7),
-        new("note_1",     Icons.Scroll, "First Scroll",       "İlk Parşömen",       "Write your first note", "İlk notunu yaz", 15, s => s.NotesCreated >= 1),
-        new("note_10",    Icons.Book,   "Keeper of Secrets",  "Sırların Bekçisi",   "Write 10 notes", "10 not yaz", 50, s => s.NotesCreated >= 10),
-        new("theme_1",    Icons.Palette,"New Colours",        "Yeni Renkler",       "Unlock a theme in the shop", "Dükkândan bir tema aç", 20, s => s.ThemesBought >= 1),
-        new("forest_1",   Icons.Spa,    "Forest Keeper",      "Orman Bekçisi",      "Move your first tree to the Fairy Forest", "İlk ağacını Peri Ormanı'na taşı", 150, s => s.ForestTrees >= 1),
-        new("forest_3",   Icons.Spa,    "Grove of Wonders",   "Mucize Korusu",      "Grow 3 trees in the Fairy Forest", "Peri Ormanı'nda 3 ağaç yetiştir", 300, s => s.ForestTrees >= 3),
+        new("first_task", Icons.Check,  "First Spell",        "İlk Büyü",           "Complete your first task", "İlk görevini tamamla", 10, s => s.TotalCompleted >= 1),
+        new("tasks_10",   Icons.Sparkle,"Apprentice",         "Çırak Büyücü",       "Complete 10 tasks", "10 görev tamamla", 15, s => s.TotalCompleted >= 10),
+        new("tasks_50",   Icons.Book,   "Spellcaster",        "Büyü Ustası",        "Complete 50 tasks", "50 görev tamamla", 30, s => s.TotalCompleted >= 50),
+        new("tasks_100",  Icons.Castle, "Archmage",           "Baş Büyücü",         "Complete 100 tasks", "100 görev tamamla", 50, s => s.TotalCompleted >= 100),
+        new("tasks_250",  Icons.Diamond,"Legend of the Realm","Diyarın Efsanesi",   "Complete 250 tasks", "250 görev tamamla", 100, s => s.TotalCompleted >= 250),
+        new("streak_3",   Icons.Fire,   "Warm Embers",        "Sıcak Közler",       "Reach a 3-day streak", "3 günlük seriye ulaş", 15, s => s.BestStreak >= 3),
+        new("streak_7",   Icons.Fire,   "Week of Wonders",    "Mucizeler Haftası",  "Reach a 7-day streak", "7 günlük seriye ulaş", 35, s => s.BestStreak >= 7),
+        new("streak_30",  Icons.Fire,   "Eternal Flame",      "Sönmeyen Alev",      "Reach a 30-day streak", "30 günlük seriye ulaş", 100, s => s.BestStreak >= 30),
+        new("perfect_1",  Icons.Sun,    "Perfect Day",        "Kusursuz Gün",       "Finish all of a day's tasks", "Bir günün tüm görevlerini bitir", 10, s => s.PerfectDays >= 1),
+        new("perfect_7",  Icons.Stars,  "Seven Perfect Days", "Yedi Kusursuz Gün",  "Have 7 perfect days", "7 kusursuz gün yaşa", 40, s => s.PerfectDays >= 7),
+        new("note_1",     Icons.Scroll, "First Scroll",       "İlk Parşömen",       "Write your first note", "İlk notunu yaz", 10, s => s.NotesCreated >= 1),
+        new("note_10",    Icons.Book,   "Keeper of Secrets",  "Sırların Bekçisi",   "Write 10 notes", "10 not yaz", 25, s => s.NotesCreated >= 10),
+        new("theme_1",    Icons.Palette,"New Colours",        "Yeni Renkler",       "Unlock a theme in the shop", "Dükkândan bir tema aç", 10, s => s.ThemesBought >= 1),
+        new("forest_1",   Icons.Spa,    "Forest Keeper",      "Orman Bekçisi",      "Move your first tree to the Fairy Forest", "İlk ağacını Peri Ormanı'na taşı", 75, s => s.ForestTrees >= 1),
+        new("forest_3",   Icons.Spa,    "Grove of Wonders",   "Mucize Korusu",      "Grow 3 trees in the Fairy Forest", "Peri Ormanı'nda 3 ağaç yetiştir", 150, s => s.ForestTrees >= 3),
     ];
 
     // Ekranda gösterilmeyi bekleyen yeni başarımlar (bildirimi o an açık olan sayfa gösterir)
@@ -60,16 +60,63 @@ public static class GardenService
     public static Achievement? TakePending() => _pending.Count > 0 ? _pending.Dequeue() : null;
 
     // --- Büyüme ---
-    // Şu anki ağacın büyümesi: dikildiğinden beri tamamlanan görevler
-    public static int Growth => Math.Max(0, SettingsService.TotalCompleted - SettingsService.TreeGrowthBase);
+    // Ağaç görev sayısıyla değil emek verilen günlerle büyür: her görev 1 puan, ama günde en fazla 3 puan.
+    public const int PointsPerDay = 3;
+
+    // Aşamaların ağacın toplam hedefine oranı (tohum, filiz, fidan, tomurcuk, çiçek, peri, kadim)
+    private static readonly double[] StageFractions = [0, 0.05, 0.15, 0.30, 0.50, 0.75, 1.0];
+
+    // Her ağacın tam büyümesi için gereken gün: ilki 1 hafta, sonrakiler giderek uzar
+    private static readonly int[] DaysPerTree = [7, 10, 14, 21, 30];
+
+    public static int TreeIndex => SettingsService.Forest.Count;
+    public static int TreeDays => DaysPerTree[Math.Min(TreeIndex, DaysPerTree.Length - 1)];
+    public static int TreeGoal => TreeDays * PointsPerDay;
+
+    public static int Growth => Math.Min(SettingsService.TreePoints, TreeGoal);
+
+    public static int StageMin(GardenStage s) => (int)Math.Round(StageFractions[s.Level] * TreeGoal);
+
+    // Görev tamamlanınca: derin uykudaki ağaç büyümez (önce uyandırılmalı), günde en fazla 3 puan
+    public static void OnTaskCompleted(bool wasDormant)
+    {
+        var today = DateTime.Today.ToString("yyyy-MM-dd");
+        if (SettingsService.TreePointsDay != today)
+        {
+            SettingsService.TreePointsDay = today;
+            SettingsService.TreePointsToday = 0;
+        }
+        if (wasDormant || SettingsService.TreePointsToday >= PointsPerDay) return;
+        SettingsService.TreePointsToday += 1;
+        SettingsService.TreePoints += 1;
+    }
+
+    public static void OnTaskUncompleted()
+    {
+        if (SettingsService.TreePointsDay != DateTime.Today.ToString("yyyy-MM-dd") || SettingsService.TreePointsToday <= 0) return;
+        SettingsService.TreePointsToday -= 1;
+        SettingsService.TreePoints = Math.Max(0, SettingsService.TreePoints - 1);
+    }
+
+    // Bugün ağaç için kaç puan daha kazanılabilir
+    public static int PointsLeftToday =>
+        SettingsService.TreePointsDay == DateTime.Today.ToString("yyyy-MM-dd")
+            ? Math.Max(0, PointsPerDay - SettingsService.TreePointsToday)
+            : PointsPerDay;
 
     // Aşama adı: son aşamada ağacın türüne özgü efsanevi ad
     public static string StageNameFor(GardenStage stage) =>
         stage.Level == Stages.Count - 1 ? ForestService.CurrentSpecies.AncientName : stage.Name;
 
-    public static GardenStage CurrentStage => Stages.Last(s => Growth >= s.MinTasks);
+    public static GardenStage CurrentStage => Stages.Last(s => Growth >= StageMin(s));
 
-    public static GardenStage? NextStage => Stages.FirstOrDefault(s => s.MinTasks > Growth);
+    public static GardenStage? NextStage => Stages.FirstOrDefault(s => StageMin(s) > Growth);
+
+    public static int PointsToNext => NextStage is { } n ? StageMin(n) - Growth : 0;
+    public static int PointsToMax => Math.Max(0, TreeGoal - Growth);
+
+    // Tam büyümeye kalan en az gün (günde 3 puanla)
+    public static int DaysToMax => (int)Math.Ceiling(PointsToMax / (double)PointsPerDay);
 
     // Mevcut aşamadan bir sonrakine ne kadar ilerlendi (0..1)
     public static double StageProgress
@@ -79,7 +126,7 @@ public static class GardenService
             var next = NextStage;
             if (next is null) return 1;
             var cur = CurrentStage;
-            return (double)(Growth - cur.MinTasks) / (next.MinTasks - cur.MinTasks);
+            return (double)(Growth - StageMin(cur)) / Math.Max(1, StageMin(next) - StageMin(cur));
         }
     }
 
@@ -131,7 +178,7 @@ public static class GardenService
 
     // --- Dükkân ---
     public static bool IsOwned(MagicTheme theme) =>
-        theme.Cost == 0 || theme.Key == SettingsService.ThemeKey || SettingsService.UnlockedThemes.Contains(theme.Key);
+        AppConfig.UnlockAll || theme.Cost == 0 || theme.Key == SettingsService.ThemeKey || SettingsService.UnlockedThemes.Contains(theme.Key);
 
     public static bool TryBuy(MagicTheme theme)
     {

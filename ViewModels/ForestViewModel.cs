@@ -49,9 +49,8 @@ public partial class ForestViewModel : ObservableObject
     public void Load()
     {
         StarSeedReady = ForestService.StarSeedReady;
-        var last = GardenService.Stages[^1];
         SeedText = StarSeedReady ? AppStrings.StarSeedText
-            : string.Format(AppStrings.StarSeedLockedFormat, Math.Max(0, last.MinTasks - GardenService.Growth));
+            : string.Format(AppStrings.StarSeedLockedFormat, Math.Max(1, GardenService.DaysToMax));
         SpeciesItems = TreeSpecies.All.Select(s => new SpeciesItem(s, StarSeedReady)).ToList();
         var trees = ForestService.Trees.Select(t => new ForestTreeItem(t)).Reverse().ToList();
         ForestItems = trees;

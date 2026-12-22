@@ -10,9 +10,10 @@ public static class ForestService
     public static IReadOnlyList<ForestTree> Trees => SettingsService.Forest;
 
     // Ağaç son aşamaya ulaştıysa Yıldız Tohumu hazırdır
-    public static bool StarSeedReady => GardenService.NextStage is null;
+    // TEST modunda her an yeni ağaç dikilebilir (türleri incelemek için)
+    public static bool StarSeedReady => AppConfig.UnlockAll || GardenService.NextStage is null;
 
-    public static bool IsUnlocked(TreeSpecies s) => s.Cost == 0 || SettingsService.UnlockedSpecies.Contains(s.Key);
+    public static bool IsUnlocked(TreeSpecies s) => AppConfig.UnlockAll || s.Cost == 0 || SettingsService.UnlockedSpecies.Contains(s.Key);
 
     public enum PlantResult { Planted, NotReady, NotEnoughDust }
 
@@ -28,13 +29,18 @@ public static class ForestService
             SettingsService.UnlockedSpecies = unlocked;
         }
 
-        var forest = SettingsService.Forest;
-        forest.Add(new ForestTree { Species = SettingsService.TreeSpecies, Completed = DateTime.Today.ToString("yyyy-MM-dd") });
-        SettingsService.Forest = forest;
+        // Yalnızca tam büyümüş ağaç ormana taşınır (test modunda yarım ağaç sadece değiştirilir)
+        if (GardenService.NextStage is null)
+        {
+            var forest = SettingsService.Forest;
+            forest.Add(new ForestTree { Species = SettingsService.TreeSpecies, Completed = DateTime.Today.ToString("yyyy-MM-dd") });
+            SettingsService.Forest = forest;
+        }
 
         // Yeni ağaç sıfırdan büyür, canlılığı tam başlar
         SettingsService.TreeSpecies = species.Key;
-        SettingsService.TreeGrowthBase = SettingsService.TotalCompleted;
+        SettingsService.TreePoints = 0;
+        SettingsService.TreePointsToday = 0;
         SettingsService.Vitality = VitalityService.Max;
 
         GardenService.CheckAchievements();

@@ -274,13 +274,6 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(TreeSpecies), value);
     }
 
-    // Şu anki ağaç dikildiğinde toplam görev sayısı (büyüme bundan sonra sayılır)
-    public static int TreeGrowthBase
-    {
-        get => Preferences.Default.Get(nameof(TreeGrowthBase), 0);
-        set => Preferences.Default.Set(nameof(TreeGrowthBase), value);
-    }
-
     public static List<Models.ForestTree> Forest
     {
         get
@@ -311,5 +304,56 @@ public static class SettingsService
     {
         get => Preferences.Default.Get(nameof(TrialThemeUntil), 0L);
         set => Preferences.Default.Set(nameof(TrialThemeUntil), value);
+    }
+
+    // --- Ekonomi ve büyüme (3. tur) ---
+    public static string PaidTasksDay
+    {
+        get => Preferences.Default.Get(nameof(PaidTasksDay), string.Empty);
+        set => Preferences.Default.Set(nameof(PaidTasksDay), value);
+    }
+
+    public static int PaidTasksToday
+    {
+        get => Preferences.Default.Get(nameof(PaidTasksToday), 0);
+        set => Preferences.Default.Set(nameof(PaidTasksToday), value);
+    }
+
+    // Şu anki ağacın büyüme puanı (günde en fazla 3)
+    public static int TreePoints
+    {
+        get => Preferences.Default.Get(nameof(TreePoints), 0);
+        set => Preferences.Default.Set(nameof(TreePoints), value);
+    }
+
+    public static string TreePointsDay
+    {
+        get => Preferences.Default.Get(nameof(TreePointsDay), string.Empty);
+        set => Preferences.Default.Set(nameof(TreePointsDay), value);
+    }
+
+    public static int TreePointsToday
+    {
+        get => Preferences.Default.Get(nameof(TreePointsToday), 0);
+        set => Preferences.Default.Set(nameof(TreePointsToday), value);
+    }
+
+    // Kış uykusundaki günler (virgüllü yyyy-MM-dd)
+    public static string RestDays
+    {
+        get => Preferences.Default.Get(nameof(RestDays), string.Empty);
+        set => Preferences.Default.Set(nameof(RestDays), value);
+    }
+
+    public static string RestMonth
+    {
+        get => Preferences.Default.Get(nameof(RestMonth), string.Empty);
+        set => Preferences.Default.Set(nameof(RestMonth), value);
+    }
+
+    public static int RestCount
+    {
+        get => Preferences.Default.Get(nameof(RestCount), 0);
+        set => Preferences.Default.Set(nameof(RestCount), value);
     }
 }

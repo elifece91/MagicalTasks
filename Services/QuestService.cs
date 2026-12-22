@@ -49,13 +49,13 @@ public static class QuestService
 
     private static readonly Quest[] Pool =
     [
-        new("tasks15", Icons.TaskAlt, 15, 60, "Complete {0} tasks this week", "Bu hafta {0} görev tamamla", TasksThisWeek),
-        new("tasks25", Icons.Stars, 25, 110, "Complete {0} tasks this week", "Bu hafta {0} görev tamamla", TasksThisWeek),
-        new("days4", Icons.Calendar, 4, 70, "Cast spells on {0} different days", "{0} farklı günde görev yap", ActiveDaysThisWeek),
-        new("days6", Icons.Fire, 6, 120, "Cast spells on {0} different days", "{0} farklı günde görev yap", ActiveDaysThisWeek),
-        new("perfect2", Icons.Sun, 2, 80, "Have {0} perfect days", "{0} kusursuz gün yaşa", () => SettingsService.PerfectDays - Pref("QuestPerfectStart")),
-        new("notes3", Icons.Scroll, 3, 45, "Write {0} notes", "{0} not yaz", () => SettingsService.NotesCreated - Pref("QuestNotesStart")),
-        new("bigday5", Icons.Sparkle, 5, 60, "Finish {0} tasks in a single day", "Bir günde {0} görev bitir", BestDayThisWeek),
+        new("tasks15", Icons.TaskAlt, 15, 40, "Complete {0} tasks this week", "Bu hafta {0} görev tamamla", TasksThisWeek),
+        new("tasks25", Icons.Stars, 25, 60, "Complete {0} tasks this week", "Bu hafta {0} görev tamamla", TasksThisWeek),
+        new("days4", Icons.Calendar, 4, 40, "Cast spells on {0} different days", "{0} farklı günde görev yap", ActiveDaysThisWeek),
+        new("days6", Icons.Fire, 6, 60, "Cast spells on {0} different days", "{0} farklı günde görev yap", ActiveDaysThisWeek),
+        new("perfect2", Icons.Sun, 2, 45, "Have {0} perfect days", "{0} kusursuz gün yaşa", () => SettingsService.PerfectDays - Pref("QuestPerfectStart")),
+        new("notes3", Icons.Scroll, 3, 30, "Write {0} notes", "{0} not yaz", () => SettingsService.NotesCreated - Pref("QuestNotesStart")),
+        new("bigday5", Icons.Sparkle, 5, 35, "Finish {0} tasks in a single day", "Bir günde {0} görev bitir", BestDayThisWeek),
     ];
 
     // Bu haftanın görevleri: aynı türden iki görev (ör. 15 ve 25 görev) aynı haftaya düşmez

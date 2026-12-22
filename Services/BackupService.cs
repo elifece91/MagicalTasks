@@ -39,7 +39,7 @@ public class BackupService
                 VitalityCheckedThrough = SettingsService.VitalityCheckedThrough,
                 VacationMode = SettingsService.VacationMode,
                 TreeSpecies = SettingsService.TreeSpecies,
-                TreeGrowthBase = SettingsService.TreeGrowthBase,
+                TreePoints = SettingsService.TreePoints,
                 Forest = SettingsService.Forest,
                 UnlockedSpecies = SettingsService.UnlockedSpecies.ToList(),
                 OwnedDecor = DecorationService.OwnedRaw,
@@ -116,7 +116,7 @@ public class BackupService
             SettingsService.VitalityCheckedThrough = p.VitalityCheckedThrough ?? string.Empty;
             SettingsService.VacationMode = p.VacationMode;
             SettingsService.TreeSpecies = TreeSpecies.Get(p.TreeSpecies).Key;
-            SettingsService.TreeGrowthBase = Math.Max(0, p.TreeGrowthBase);
+            SettingsService.TreePoints = Math.Max(0, p.TreePoints);
             SettingsService.Forest = p.Forest ?? new();
             SettingsService.UnlockedSpecies = (p.UnlockedSpecies ?? new()).Append("light").ToHashSet();
             DecorationService.OwnedRaw = p.OwnedDecor;
