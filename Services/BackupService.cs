@@ -38,6 +38,10 @@ public class BackupService
                 Vitality = SettingsService.Vitality,
                 VitalityCheckedThrough = SettingsService.VitalityCheckedThrough,
                 VacationMode = SettingsService.VacationMode,
+                TreeSpecies = SettingsService.TreeSpecies,
+                TreeGrowthBase = SettingsService.TreeGrowthBase,
+                Forest = SettingsService.Forest,
+                UnlockedSpecies = SettingsService.UnlockedSpecies.ToList(),
                 ThemeKey = SettingsService.ThemeKey
             }
         };
@@ -109,6 +113,10 @@ public class BackupService
             SettingsService.Vitality = Math.Clamp(p.Vitality, 0, VitalityService.Max);
             SettingsService.VitalityCheckedThrough = p.VitalityCheckedThrough ?? string.Empty;
             SettingsService.VacationMode = p.VacationMode;
+            SettingsService.TreeSpecies = TreeSpecies.Get(p.TreeSpecies).Key;
+            SettingsService.TreeGrowthBase = Math.Max(0, p.TreeGrowthBase);
+            SettingsService.Forest = p.Forest ?? new();
+            SettingsService.UnlockedSpecies = (p.UnlockedSpecies ?? new()).Append("light").ToHashSet();
             if (ThemeService.Themes.FirstOrDefault(t => t.Key == p.ThemeKey) is { } theme && GardenService.IsOwned(theme))
                 ThemeService.Select(theme);
         }

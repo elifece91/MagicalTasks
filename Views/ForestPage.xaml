@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:icons="clr-namespace:ToDoListApp.Resources"
+             xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
+             x:Class="ToDoListApp.Views.ForestPage"
+             x:DataType="viewmodels:ForestViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource NightDeep}">
+
+    <Grid>
+        <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
+        <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16,12,16,28" Spacing="14">
+
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Text="{x:Static icons:Icons.Back}" Style="{StaticResource IconButton}" Clicked="OnBackClicked" />
+                    <Label Grid.Column="1" Text="{x:Static res:AppStrings.ForestTitle}" TextColor="{DynamicResource Highlight}"
+                           FontFamily="FantasyFont" FontSize="40" HorizontalOptions="Center">
+                        <Label.Shadow>
+                            <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
+                        </Label.Shadow>
+                    </Label>
+                    <HorizontalStackLayout Grid.Column="2" Spacing="3" VerticalOptions="Center">
+                        <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="16" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                        <Label Text="{Binding ManaText}" TextColor="{DynamicResource Highlight}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <!-- Yıldız Tohumu -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
+                        <Label x:Name="SeedIcon" Text="{x:Static icons:Icons.Stars}" Style="{StaticResource IconLabel}" FontSize="34"
+                               TextColor="{DynamicResource Highlight}" VerticalOptions="Center" Opacity="0.5">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding StarSeedReady}" Value="True">
+                                    <Setter Property="Opacity" Value="1" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="{x:Static res:AppStrings.StarSeedTitle}" TextColor="White" FontSize="18" FontAttributes="Bold" />
+                            <Label Text="{Binding SeedText}" TextColor="{DynamicResource SoftText}" FontSize="14" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Ormanın: tamamlanan ağaçlar -->
+                <Label Text="{x:Static res:AppStrings.MyForestTitle}" Style="{StaticResource SectionLabel}" />
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="8,10">
+                    <Grid>
+                        <Label Text="{x:Static res:AppStrings.MyForestEmpty}" IsVisible="{Binding ForestEmpty}"
+                               TextColor="{DynamicResource SoftTextDim}" FontSize="14" HorizontalTextAlignment="Center" Margin="12,18" />
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding HasForest}">
+                            <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding ForestItems}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="viewmodels:ForestTreeItem">
+                                        <VerticalStackLayout WidthRequest="124" Spacing="2">
+                                            <controls:MagicTreeView Growth="6" IsStatic="True" Species="{Binding Species}"
+                                                                    HeightRequest="140" WidthRequest="124" />
+                                            <Label Text="{Binding Name}" TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                   HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                                            <Label Text="{Binding DateText}" TextColor="{DynamicResource SoftTextDim}" FontSize="10" HorizontalTextAlignment="Center" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </Grid>
+                </Border>
+
+                <!-- Ağaç türleri -->
+                <Label Text="{x:Static res:AppStrings.SpeciesTitle}" Style="{StaticResource SectionLabel}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SpeciesItems}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:SpeciesItem">
+                            <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="8,8,14,8"
+                                    Opacity="{Binding CardOpacity}">
+                                <Grid ColumnDefinitions="110, *" ColumnSpacing="10">
+                                    <controls:MagicTreeView Growth="6" IsStatic="True" Species="{Binding Key}" HeightRequest="128" WidthRequest="110" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Label Text="{Binding Name}" TextColor="White" FontSize="17" FontAttributes="Bold" />
+                                        <Label Text="{Binding Description}" TextColor="{DynamicResource SoftText}" FontSize="13" />
+                                        <Label Text="{Binding StatusText}" TextColor="{DynamicResource Highlight}" FontSize="13" FontAttributes="Bold" />
+                                        <Button Text="{Binding PlantText}" IsVisible="{Binding CanPlant}" Style="{StaticResource PrimaryButton}"
+                                                HeightRequest="38" CornerRadius="19" Padding="16,0" HorizontalOptions="Start" FontSize="14"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ForestViewModel}}, Path=PlantCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

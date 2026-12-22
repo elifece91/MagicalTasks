@@ -41,6 +41,9 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private bool _needsCare;
     [ObservableProperty] private bool _isResting;
     [ObservableProperty] private bool _freeWaterVisible;
+    [ObservableProperty] private string _speciesKey = "light";
+    [ObservableProperty] private string _forestText = string.Empty;
+    [ObservableProperty] private bool _starSeedReady;
     public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
 
     // Sayfa ağaçta sulama animasyonunu oynatsın diye
@@ -105,6 +108,13 @@ public partial class GardenViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task OpenForestAsync()
+    {
+        AudioService.PlayWaterDrop();
+        return Shell.Current?.GoToAsync(nameof(Views.ForestPage)) ?? Task.CompletedTask;
+    }
+
+    [RelayCommand]
     private Task OpenStatsAsync()
     {
         AudioService.PlayWaterDrop();
@@ -119,9 +129,12 @@ public partial class GardenViewModel : ObservableObject
         var stage = GardenService.CurrentStage;
         var next = GardenService.NextStage;
         Growth = GardenService.GrowthValue;
-        StageName = stage.Name;
+        StageName = GardenService.StageNameFor(stage);
         StageDescription = stage.Description;
         StageText = string.Format(AppStrings.StageFormat, stage.Level + 1, GardenService.Stages.Count);
+        // Ormanda ağaç varsa (ya da ilk tür değilse) şu anki türün adı da görünsün
+        if (ForestService.Trees.Count > 0 || ForestService.CurrentSpecies.Key != "light")
+            StageText += " · " + ForestService.CurrentSpecies.Name;
         StageProgress = GardenService.StageProgress;
         int left = next is null ? 0 : next.MinTasks - GardenService.Growth;
         NextText = next is null ? AppStrings.GardenMax
@@ -134,6 +147,11 @@ public partial class GardenViewModel : ObservableObject
 
         VitalityService.Update();
         LoadVitality();
+
+        SpeciesKey = ForestService.CurrentSpecies.Key;
+        int forest = ForestService.Trees.Count;
+        ForestText = forest > 0 ? string.Format(AppStrings.ForestCardFormat, forest) : AppStrings.ForestCardEmpty;
+        StarSeedReady = ForestService.StarSeedReady;
 
         ShopItems = ThemeService.Themes.Select(t => new ThemeOption(t)).ToList();
         var items = GardenService.Achievements.Select(a => new AchievementItem(a))

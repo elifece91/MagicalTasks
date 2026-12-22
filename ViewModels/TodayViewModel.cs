@@ -95,8 +95,8 @@ public partial class TodayViewModel : ObservableObject
         ManaText = string.Format(AppStrings.ManaFormat, GamificationService.Mana);
         VitalityService.Update();
         GardenText = VitalityService.NeedsCare
-            ? $"{GardenService.CurrentStage.Name} · {VitalityService.MoodName}"
-            : GardenService.CurrentStage.Name;
+            ? $"{GardenService.StageNameFor(GardenService.CurrentStage)} · {VitalityService.MoodName}"
+            : GardenService.StageNameFor(GardenService.CurrentStage);
         UpdateRewards();
     }
 

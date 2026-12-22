@@ -343,4 +343,31 @@ public static class AppStrings
     public static string BonusFormat => T("First spell of the day: +{0} bonus Fairy Dust!", "Günün ilk büyüsü: +{0} bonus Peri Tozu!");
     public static string BonusDouble => T("Double it", "2 katına çıkar");
     public static string FreeWater => T("Watch an ad · water for free", "Reklam izle · ücretsiz sula");
+
+    // --- Peri Ormanı ---
+    public static string ForestTitle => T("Fairy Forest", "Peri Ormanı");
+    public static string ForestCardFormat => T("Fairy Forest · {0} trees", "Peri Ormanı · {0} ağaç");
+    public static string ForestCardEmpty => T("Fairy Forest", "Peri Ormanı");
+    public static string ForestSeedReady => T("Your Star Seed is ready! ✨", "Yıldız Tohumun hazır! ✨");
+    public static string StarSeedTitle => T("Star Seed", "Yıldız Tohumu");
+    public static string StarSeedText => T("Your tree reached its highest form! Move it to the Fairy Forest, where it will glow forever, and plant a new seed. Pick a kind below.",
+        "Ağacın en yüce hâline ulaştı! Onu sonsuza dek parlayacağı Peri Ormanı'na taşı ve yeni bir tohum dik. Aşağıdan bir tür seç.");
+    public static string StarSeedLockedFormat => T("When your tree reaches its highest form you get a Star Seed and can plant a new kind. {0} tasks to go.",
+        "Ağacın en yüce hâline ulaşınca bir Yıldız Tohumu kazanırsın ve yeni bir tür dikebilirsin. {0} görev kaldı.");
+    public static string SpeciesTitle => T("Kinds of trees", "Ağaç türleri");
+    public static string SpeciesCurrent => T("Growing now", "Şu an büyüyor");
+    public static string SpeciesOwned => T("Unlocked", "Açık");
+    public static string SpeciesCostFormat => T("{0} Fairy Dust", "{0} Peri Tozu");
+    public static string SpeciesPlant => T("Plant", "Dik");
+    public static string SpeciesPlantCostFormat => T("Plant · {0}", "Dik · {0}");
+    public static string MyForestTitle => T("Your forest", "Ormanın");
+    public static string MyForestEmpty => T("Trees that reach their highest form live here forever.", "En yüce hâline ulaşan ağaçların burada sonsuza dek yaşar.");
+    public static string ForestGrownFormat => T("Grown {0}", "{0} tarihinde yetişti");
+    public static string PlantConfirmTitleFormat => T("Plant a {0}?", "{0} dikilsin mi?");
+    public static string PlantConfirmText => T("Your current tree will move to the Fairy Forest and the new seed starts growing with your next task.",
+        "Şu anki ağacın Peri Ormanı'na taşınacak; yeni tohum bir sonraki görevinle büyümeye başlar.");
+    public static string PlantYes => T("Plant", "Dik");
+    public static string PlantedTitle => T("A new seed is planted!", "Yeni tohum dikildi!");
+    public static string PlantedTextFormat => T("Your {0} now glows in the Fairy Forest.", "{0} artık Peri Ormanı'nda parlıyor.");
+    public static string PlantNotEnoughFormat => T("You need {0} Fairy Dust for this kind.", "Bu tür için {0} Peri Tozu gerekli.");
 }

@@ -266,4 +266,37 @@ public static class SettingsService
         get => Preferences.Default.Get(nameof(FreeWaterDay), string.Empty);
         set => Preferences.Default.Set(nameof(FreeWaterDay), value);
     }
+
+    // --- Peri Ormanı (ForestService yönetir) ---
+    public static string TreeSpecies
+    {
+        get => Preferences.Default.Get(nameof(TreeSpecies), "light");
+        set => Preferences.Default.Set(nameof(TreeSpecies), value);
+    }
+
+    // Şu anki ağaç dikildiğinde toplam görev sayısı (büyüme bundan sonra sayılır)
+    public static int TreeGrowthBase
+    {
+        get => Preferences.Default.Get(nameof(TreeGrowthBase), 0);
+        set => Preferences.Default.Set(nameof(TreeGrowthBase), value);
+    }
+
+    public static List<Models.ForestTree> Forest
+    {
+        get
+        {
+            var raw = Preferences.Default.Get(nameof(Forest), string.Empty);
+            if (string.IsNullOrEmpty(raw)) return new();
+            try { return JsonSerializer.Deserialize<List<Models.ForestTree>>(raw) ?? new(); }
+            catch { return new(); }
+        }
+        set => Preferences.Default.Set(nameof(Forest), JsonSerializer.Serialize(value));
+    }
+
+    public static HashSet<string> UnlockedSpecies
+    {
+        get => Preferences.Default.Get(nameof(UnlockedSpecies), "light")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        set => Preferences.Default.Set(nameof(UnlockedSpecies), string.Join(",", value));
+    }
 }

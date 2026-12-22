@@ -52,7 +52,7 @@
                 <!-- Büyülü ağaç -->
                 <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlass}" Padding="0,0,0,16">
                     <VerticalStackLayout Spacing="6">
-                        <controls:MagicTreeView x:Name="Tree" Growth="{Binding Growth}" Vitality="{Binding VitalityValue}"
+                        <controls:MagicTreeView x:Name="Tree" Growth="{Binding Growth}" Vitality="{Binding VitalityValue}" Species="{Binding SpeciesKey}"
                                                 Resting="{Binding IsResting}" HeightRequest="330" />
                         <Label Text="{Binding StageText}" TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold"
                                HorizontalOptions="Center" />
@@ -117,6 +117,22 @@
                             <Label Text="{x:Static icons:Icons.CheckCircle}" Style="{StaticResource StatIcon}" />
                             <Label Text="{Binding TotalText}" Style="{StaticResource StatValue}" />
                         </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Peri Ormanı -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenForestCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                        <Label Text="{x:Static icons:Icons.Spa}" Style="{StaticResource StatIcon}" FontSize="24" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                            <Label Text="{Binding ForestText}" Style="{StaticResource BlockTitle}" FontSize="16" />
+                            <Label Text="{x:Static res:AppStrings.ForestSeedReady}" IsVisible="{Binding StarSeedReady}"
+                                   TextColor="{DynamicResource Highlight}" FontSize="13" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{x:Static icons:Icons.ChevronRight}" Style="{StaticResource StatIcon}" VerticalOptions="Center" />
                     </Grid>
                 </Border>
 

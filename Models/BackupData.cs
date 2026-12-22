@@ -33,6 +33,10 @@ public class ProgressData
     public int Vitality { get; set; } = 100;
     public string VitalityCheckedThrough { get; set; } = string.Empty;
     public bool VacationMode { get; set; }
+    public string TreeSpecies { get; set; } = "light";
+    public int TreeGrowthBase { get; set; }
+    public List<ForestTree> Forest { get; set; } = new();
+    public List<string> UnlockedSpecies { get; set; } = new();
 }
 
 // JSON dönüşümünü derleme anında hazırlar (Release modunda da güvenle çalışır)

@@ -50,6 +50,8 @@ public static class MauiProgram
         builder.Services.AddTransient<Views.GardenPage>();
         builder.Services.AddTransient<ViewModels.StatsViewModel>();
         builder.Services.AddTransient<Views.StatsPage>();
+        builder.Services.AddTransient<ViewModels.ForestViewModel>();
+        builder.Services.AddTransient<Views.ForestPage>();
         builder.Services.AddTransient<ViewModels.SettingsViewModel>();
         builder.Services.AddTransient<Views.SettingsPage>();
 

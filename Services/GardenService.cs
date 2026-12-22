@@ -11,7 +11,7 @@ public sealed record GardenStage(int Level, int MinTasks, string NameEn, string 
 }
 
 // Başarımın koşulunu kontrol etmek için gereken sayılar
-public sealed record GardenStats(int TotalCompleted, int BestStreak, int PerfectDays, int NotesCreated, int ThemesBought);
+public sealed record GardenStats(int TotalCompleted, int BestStreak, int PerfectDays, int NotesCreated, int ThemesBought, int ForestTrees);
 
 public sealed record Achievement(string Id, string Icon, string TitleEn, string TitleTr, string DescEn, string DescTr,
     int Reward, Func<GardenStats, bool> IsMet)
@@ -49,6 +49,8 @@ public static class GardenService
         new("note_1",     Icons.Scroll, "First Scroll",       "İlk Parşömen",       "Write your first note", "İlk notunu yaz", 15, s => s.NotesCreated >= 1),
         new("note_10",    Icons.Book,   "Keeper of Secrets",  "Sırların Bekçisi",   "Write 10 notes", "10 not yaz", 50, s => s.NotesCreated >= 10),
         new("theme_1",    Icons.Palette,"New Colours",        "Yeni Renkler",       "Unlock a theme in the shop", "Dükkândan bir tema aç", 20, s => s.ThemesBought >= 1),
+        new("forest_1",   Icons.Spa,    "Forest Keeper",      "Orman Bekçisi",      "Move your first tree to the Fairy Forest", "İlk ağacını Peri Ormanı'na taşı", 150, s => s.ForestTrees >= 1),
+        new("forest_3",   Icons.Spa,    "Grove of Wonders",   "Mucize Korusu",      "Grow 3 trees in the Fairy Forest", "Peri Ormanı'nda 3 ağaç yetiştir", 300, s => s.ForestTrees >= 3),
     ];
 
     // Ekranda gösterilmeyi bekleyen yeni başarımlar (bildirimi o an açık olan sayfa gösterir)
@@ -58,7 +60,12 @@ public static class GardenService
     public static Achievement? TakePending() => _pending.Count > 0 ? _pending.Dequeue() : null;
 
     // --- Büyüme ---
-    public static int Growth => SettingsService.TotalCompleted;
+    // Şu anki ağacın büyümesi: dikildiğinden beri tamamlanan görevler
+    public static int Growth => Math.Max(0, SettingsService.TotalCompleted - SettingsService.TreeGrowthBase);
+
+    // Aşama adı: son aşamada ağacın türüne özgü efsanevi ad
+    public static string StageNameFor(GardenStage stage) =>
+        stage.Level == Stages.Count - 1 ? ForestService.CurrentSpecies.AncientName : stage.Name;
 
     public static GardenStage CurrentStage => Stages.Last(s => Growth >= s.MinTasks);
 
@@ -82,7 +89,7 @@ public static class GardenService
     // --- Başarımlar ---
     public static GardenStats Stats => new(
         SettingsService.TotalCompleted, SettingsService.BestStreak, SettingsService.PerfectDays,
-        SettingsService.NotesCreated, SettingsService.UnlockedThemes.Count);
+        SettingsService.NotesCreated, SettingsService.UnlockedThemes.Count, SettingsService.Forest.Count);
 
     public static bool IsEarned(Achievement a) => SettingsService.Achievements.Contains(a.Id);
 
