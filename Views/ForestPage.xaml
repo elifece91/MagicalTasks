@@ -61,7 +61,7 @@
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="viewmodels:ForestTreeItem">
                                         <VerticalStackLayout WidthRequest="124" Spacing="2">
-                                            <controls:MagicTreeView Growth="6" IsStatic="True" Species="{Binding Species}"
+                                            <controls:MagicTreeView Growth="6" IsStatic="True" Species="{Binding Species}" Shiny="{Binding Shiny}"
                                                                     HeightRequest="140" WidthRequest="124" />
                                             <Label Text="{Binding Name}" TextColor="White" FontSize="12" FontAttributes="Bold"
                                                    HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
@@ -84,7 +84,12 @@
                                 <Grid ColumnDefinitions="110, *" ColumnSpacing="10">
                                     <controls:MagicTreeView Growth="6" IsStatic="True" Species="{Binding Key}" HeightRequest="128" WidthRequest="110" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Border IsVisible="{Binding IsSeasonal}" BackgroundColor="#33FFD86B" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 10" Padding="8,2" HorizontalOptions="Start">
+                                            <Label Text="{Binding SeasonText}" TextColor="#FFD86B" FontSize="12" FontAttributes="Bold" />
+                                        </Border>
                                         <Label Text="{Binding Name}" TextColor="White" FontSize="17" FontAttributes="Bold" />
+                                        <Label Text="{Binding StarsText}" TextColor="#FFD86B" FontSize="14" CharacterSpacing="1" />
                                         <Label Text="{Binding Description}" TextColor="{DynamicResource SoftText}" FontSize="13" />
                                         <Label Text="{Binding StatusText}" TextColor="{DynamicResource Highlight}" FontSize="13" FontAttributes="Bold" />
                                         <Button Text="{Binding PlantText}" IsVisible="{Binding CanPlant}" Style="{StaticResource PrimaryButton}"

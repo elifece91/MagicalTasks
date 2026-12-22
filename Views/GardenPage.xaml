@@ -54,7 +54,7 @@
                 <!-- Büyülü ağaç -->
                 <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlass}" Padding="0,0,0,16">
                     <VerticalStackLayout Spacing="6">
-                        <controls:MagicTreeView x:Name="Tree" Growth="{Binding Growth}" Vitality="{Binding VitalityValue}" Species="{Binding SpeciesKey}" Decorations="{Binding DecorKeys}" FairyKey="{Binding FairyKey}"
+                        <controls:MagicTreeView x:Name="Tree" Growth="{Binding Growth}" Vitality="{Binding VitalityValue}" Species="{Binding SpeciesKey}" Decorations="{Binding DecorKeys}" FairyKey="{Binding FairyKey}" Shiny="{Binding IsShiny}"
                                                 Resting="{Binding IsResting}" HeightRequest="330" />
                         <Label Text="{Binding StageText}" TextColor="{DynamicResource Highlight}" FontSize="12" FontAttributes="Bold"
                                HorizontalOptions="Center" />

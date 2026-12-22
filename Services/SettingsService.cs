@@ -268,6 +268,13 @@ public static class SettingsService
     }
 
     // --- Peri Ormanı (ForestService yönetir) ---
+    // Şu anki ağaç ışıltılı (nadir altın) mı
+    public static bool TreeShiny
+    {
+        get => Preferences.Default.Get(nameof(TreeShiny), false);
+        set => Preferences.Default.Set(nameof(TreeShiny), value);
+    }
+
     public static string TreeSpecies
     {
         get => Preferences.Default.Get(nameof(TreeSpecies), "light");

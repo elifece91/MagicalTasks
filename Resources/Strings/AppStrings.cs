@@ -420,4 +420,11 @@ public static class AppStrings
     public static string FairyPerkFlora => T("Tree grows +1 a day, thirst slows by {0}", "Ağaç günde +1 büyür, susuzluk {0} yavaşlar");
     public static string FairyPerkSelene => T("Chests give {0}% more dust", "Sandıklar %{0} fazla peri tozu verir");
     public static string RescueFreeShield => T("Use Ember's free shield", "Köz'ün ücretsiz kalkanını kullan");
+
+    // --- Işıltılı ve mevsimlik ağaçlar ---
+    public static string SeasonalLeftFormat => T("This month only · {0} days left", "Bu aya özel · {0} gün kaldı");
+    public static string ShinyTag => T("✨ Shimmering", "✨ Işıltılı");
+    public static string ShinyPrefix => T("Shimmering ", "Işıltılı ");
+    public static string ShinySeedTitle => T("A shimmering seed! ✨", "Işıltılı bir tohum! ✨");
+    public static string ShinySeedText => T("Rare luck: your new tree is a golden shimmering one. Only 1 in 10 seeds glow like this.", "Nadir bir şans: yeni ağacın altın gibi ışıldıyor. Her 10 tohumdan yalnızca biri böyle parlar.");
 }

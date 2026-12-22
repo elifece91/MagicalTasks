@@ -58,6 +58,7 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private bool _isResting;
     [ObservableProperty] private bool _freeWaterVisible;
     [ObservableProperty] private string _speciesKey = "light";
+    [ObservableProperty] private bool _isShiny;
     [ObservableProperty] private string _decorKeys = string.Empty;
     [ObservableProperty] private IReadOnlyList<QuestItem> _questItems = [];
     [ObservableProperty] private string _questDaysText = string.Empty;
@@ -228,6 +229,8 @@ public partial class GardenViewModel : ObservableObject
         LoadVitality();
 
         SpeciesKey = ForestService.CurrentSpecies.Key;
+        IsShiny = ForestService.CurrentShiny;
+        if (IsShiny) StageText += " · " + AppStrings.ShinyTag;
         DecorKeys = DecorationService.ActiveKeys;
         QuestItems = QuestService.ThisWeek.Select(q => new QuestItem(q)).ToList();
         QuestDaysText = string.Format(AppStrings.QuestsDaysLeftFormat, QuestService.DaysLeft);

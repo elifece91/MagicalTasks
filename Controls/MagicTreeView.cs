@@ -77,6 +77,17 @@ public class MagicTreeView : GraphicsView
         set => SetValue(DecorationsProperty, value);
     }
 
+    // Işıltılı (nadir) ağaç: altın pırıltılar saçar
+    public static readonly BindableProperty ShinyProperty = BindableProperty.Create(
+        nameof(Shiny), typeof(bool), typeof(MagicTreeView), false,
+        propertyChanged: (b, _, n) => { var v = (MagicTreeView)b; v._drawable.Shiny = (bool)n; v.Invalidate(); });
+
+    public bool Shiny
+    {
+        get => (bool)GetValue(ShinyProperty);
+        set => SetValue(ShinyProperty, value);
+    }
+
     // Ağacın etrafında süzülen peri (bkz. FairyService.All)
     public static readonly BindableProperty FairyKeyProperty = BindableProperty.Create(
         nameof(FairyKey), typeof(string), typeof(MagicTreeView), string.Empty,
@@ -141,6 +152,7 @@ internal sealed class MagicTreeDrawable : IDrawable
     public bool Static { get; set; }
     public HashSet<string> Decor { get; set; } = new();
     public string FairyKey { get; set; } = string.Empty;
+    public bool Shiny { get; set; }
     private double _shownVitality = 1;
 
     // Ekranda gösterilen büyüme hedefe doğru yumuşakça ilerler (açılışta ağaç "büyür")
@@ -263,6 +275,7 @@ internal sealed class MagicTreeDrawable : IDrawable
             DrawSeed(canvas, cx, groundY - moundH * 0.3f, g, t, accent, Blend(highlight, Color.FromArgb("#8A8A99"), 1 - lush), h);
             DrawFireflies(canvas, cx, groundY - h * 0.2f, w * 0.3f, h * 0.15f, (int)(3 * lush), t, highlight);
             DrawMoodEffects(canvas, cx, groundY - h * 0.25f, w, h, groundY, t, lush, sleep);
+            if (Shiny) DrawShine(canvas, cx, groundY - moundH * 0.6f, h * 0.09f, h * 0.07f, t, 6, 1f);
             if (!string.IsNullOrEmpty(FairyKey))
                 DrawCompanion(canvas, cx, groundY - h * 0.28f, h * 0.16f, cx + h * 0.12f, groundY, v, t);
             return;
@@ -432,6 +445,9 @@ internal sealed class MagicTreeDrawable : IDrawable
         }
 
         DrawMoodEffects(canvas, topX, canopyY - canopyR, w, h, groundY, t, lush, sleep);
+
+        // Işıltılı ağaç: tacın çevresinde altın pırıltılar
+        if (Shiny) DrawShine(canvas, topX, canopyY, canopyR * 1.25f, canopyR * 1.05f, t, 7 + (int)(g * 2), 0.4f + 0.6f * lush);
 
         // Yanındaki peri ağacın etrafında süzülür; ağaç kuruyunca dibine konup bekler
         if (!string.IsNullOrEmpty(FairyKey))
@@ -740,6 +756,29 @@ internal sealed class MagicTreeDrawable : IDrawable
             canvas.FillCircle(x, y, fl.Size * 2f);
             canvas.FillColor = Colors.White.WithAlpha(a);
             canvas.FillCircle(x, y, fl.Size);
+        }
+    }
+
+    private static void DrawShine(ICanvas canvas, float ox, float oy, float rx, float ry, float t, int count, float strength)
+    {
+        var gold = Color.FromArgb("#FFD86B");
+        canvas.FillColor = gold.WithAlpha(0.07f * strength * (0.8f + 0.2f * MathF.Sin(t * 1.5f)));
+        canvas.FillEllipse(ox - rx, oy - ry, rx * 2, ry * 2);
+        for (int i = 0; i < count; i++)
+        {
+            float phase = i * 2.399f;
+            float tw = MathF.Max(0f, MathF.Sin(t * (1.3f + (i % 4) * 0.35f) + phase));
+            if (tw < 0.05f) continue;
+            float a = phase + t * 0.15f;
+            float d = 0.45f + 0.55f * ((i * 37 % 100) / 100f);
+            float x = ox + MathF.Cos(a) * rx * d, y = oy + MathF.Sin(a) * ry * d;
+            float s = (3f + (i % 3) * 1.6f) * tw;
+            canvas.StrokeColor = gold.WithAlpha(0.95f * tw * strength);
+            canvas.StrokeSize = 1.4f;
+            canvas.DrawLine(x - s, y, x + s, y);
+            canvas.DrawLine(x, y - s, x, y + s);
+            canvas.FillColor = Colors.White.WithAlpha(0.9f * tw * strength);
+            canvas.FillCircle(x, y, 1.3f);
         }
     }
 
