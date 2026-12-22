@@ -382,4 +382,10 @@ public static class AppStrings
     public static string ShopNeedFormat => T("Unlock (you need {0} more)", "Aç ({0} Peri Tozu daha gerekli)");
     public static string ShopTrial => T("Watch an ad · try for 24 hours", "Reklam izle · 24 saat dene");
     public static string ShopTrialLeftFormat => T("Trying · {0} h left", "Deneniyor · {0} saat kaldı");
+
+    // --- Haftalık büyü görevleri ---
+    public static string QuestsTitle => T("Weekly Quests", "Haftalık Büyü Görevleri");
+    public static string QuestsDaysLeftFormat => T("{0} days left", "{0} gün kaldı");
+    public static string QuestClaim => T("Claim", "Topla");
+    public static string QuestClaimed => T("Claimed", "Toplandı");
 }

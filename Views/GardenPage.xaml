@@ -102,6 +102,51 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Haftalık büyü görevleri -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{x:Static icons:Icons.Scroll}" Style="{StaticResource StatIcon}" FontSize="22" />
+                                <Label Text="{x:Static res:AppStrings.QuestsTitle}" Style="{StaticResource BlockTitle}" />
+                            </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding QuestDaysText}" TextColor="{DynamicResource Highlight}" FontSize="13"
+                                   FontAttributes="Bold" VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding QuestItems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:QuestItem">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" Opacity="{Binding RowOpacity}">
+                                        <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="24" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <Label Text="{Binding Title}" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                                                <Label Grid.Column="1" Text="{Binding ProgressText}" TextColor="{DynamicResource SoftText}" FontSize="13" />
+                                            </Grid>
+                                            <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Highlight}" BackgroundColor="#33FFFFFF" HeightRequest="5" />
+                                        </VerticalStackLayout>
+                                        <Grid Grid.Column="2" VerticalOptions="Center" WidthRequest="76">
+                                            <HorizontalStackLayout Spacing="2" HorizontalOptions="End" IsVisible="{Binding ShowReward}">
+                                                <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                <Label Text="{Binding RewardText}" TextColor="{DynamicResource Highlight}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            <Border IsVisible="{Binding CanClaim}" BackgroundColor="{DynamicResource Accent}" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 14" Padding="10,6" HorizontalOptions="End">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:GardenViewModel}}, Path=ClaimQuestCommand}" CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="{x:Static res:AppStrings.QuestClaim}" TextColor="White" FontSize="13" FontAttributes="Bold" />
+                                            </Border>
+                                            <Label Text="{x:Static res:AppStrings.QuestClaimed}" IsVisible="{Binding IsClaimed}" TextColor="{DynamicResource SoftTextDim}"
+                                                   FontSize="12" HorizontalOptions="End" />
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
                 <!-- Peri tozu · en iyi seri · toplam görev -->
                 <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="12,12">
                     <Grid ColumnDefinitions="*, *, *">

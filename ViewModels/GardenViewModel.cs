@@ -6,6 +6,22 @@ using ToDoListApp.Services;
 
 namespace ToDoListApp.ViewModels;
 
+// Haftalık görev satırı
+public sealed class QuestItem(Quest q)
+{
+    public Quest Quest => q;
+    public string Icon => q.Icon;
+    public string Title => q.Title;
+    public int Done { get; } = QuestService.ProgressOf(q);
+    public double Progress => (double)Done / q.Goal;
+    public string ProgressText => $"{Done}/{q.Goal}";
+    public string RewardText => "+" + q.Reward;
+    public bool IsClaimed { get; } = QuestService.IsClaimed(q);
+    public bool CanClaim => !IsClaimed && Done >= q.Goal;
+    public bool ShowReward => !IsClaimed && !CanClaim;
+    public double RowOpacity => IsClaimed ? 0.55 : 1.0;
+}
+
 // Başarım satırı
 public sealed class AchievementItem(Achievement a)
 {
@@ -43,6 +59,8 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private bool _freeWaterVisible;
     [ObservableProperty] private string _speciesKey = "light";
     [ObservableProperty] private string _decorKeys = string.Empty;
+    [ObservableProperty] private IReadOnlyList<QuestItem> _questItems = [];
+    [ObservableProperty] private string _questDaysText = string.Empty;
     [ObservableProperty] private IReadOnlyList<DecorationOption> _decorItems = [];
     [ObservableProperty] private string _forestText = string.Empty;
     [ObservableProperty] private bool _starSeedReady;
@@ -110,6 +128,14 @@ public partial class GardenViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ClaimQuest(QuestItem item)
+    {
+        if (item == null || !QuestService.Claim(item.Quest)) return;
+        AudioService.PlayComplete();
+        Load();
+    }
+
+    [RelayCommand]
     private async Task PickDecorAsync(DecorationOption option)
     {
         if (option == null) return;
@@ -160,6 +186,8 @@ public partial class GardenViewModel : ObservableObject
 
         SpeciesKey = ForestService.CurrentSpecies.Key;
         DecorKeys = DecorationService.ActiveKeys;
+        QuestItems = QuestService.ThisWeek.Select(q => new QuestItem(q)).ToList();
+        QuestDaysText = string.Format(AppStrings.QuestsDaysLeftFormat, QuestService.DaysLeft);
         DecorItems = DecorationService.Options();
         int forest = ForestService.Trees.Count;
         ForestText = forest > 0 ? string.Format(AppStrings.ForestCardFormat, forest) : AppStrings.ForestCardEmpty;
