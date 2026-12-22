@@ -12,7 +12,8 @@ public static class VitalityService
     public const int Max = 100;
     public const int DecayPerDay = 20;   // 1 gün: susar, 3 gün: kurur, 5 gün: uykuya dalar
     public const int TaskBoost = 8;
-    public const int WaterCost = 30;
+    public const int BaseWaterCost = 30;
+    public static int WaterCost => BaseWaterCost - FairyService.WaterDiscount;
     public const int WaterBoost = 25;
 
     public static event Action? Changed;
@@ -38,7 +39,7 @@ public static class VitalityService
         for (var d = checkedThrough.AddDays(1); d <= yesterday; d = d.AddDays(1))
         {
             if (!rest.Contains(Key(d)) && StatsService.CountOn(d) == 0)
-                vitality -= DecayPerDay;
+                vitality -= DecayPerDay - FairyService.DecayReduction;
         }
         SettingsService.Vitality = Math.Clamp(vitality, 0, Max);
         SettingsService.VitalityCheckedThrough = Key(yesterday);

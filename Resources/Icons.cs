@@ -60,6 +60,7 @@ public static class Icons
     public const string Redeem = "\ue8b1";      // redeem (sandık/hediye)
     public const string PlayCircle = "\ue1c4";  // play_circle (reklam)
     public const string Air = "\uefd8";        // air (rüzgâr)
+    public const string AutoAwesome = "\ue65f";
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

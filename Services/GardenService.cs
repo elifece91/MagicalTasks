@@ -62,6 +62,8 @@ public static class GardenService
     // --- Büyüme ---
     // Ağaç görev sayısıyla değil emek verilen günlerle büyür: her görev 1 puan, ama günde en fazla 3 puan.
     public const int PointsPerDay = 3;
+    // Flora yanındaysa ağaç günde bir büyü fazla büyür
+    public static int DailyCap => PointsPerDay + FairyService.GrowthBonus;
 
     // Aşamaların ağacın toplam hedefine oranı (tohum, filiz, fidan, tomurcuk, çiçek, peri, kadim)
     private static readonly double[] StageFractions = [0, 0.05, 0.15, 0.30, 0.50, 0.75, 1.0];
@@ -86,7 +88,7 @@ public static class GardenService
             SettingsService.TreePointsDay = today;
             SettingsService.TreePointsToday = 0;
         }
-        if (wasDormant || SettingsService.TreePointsToday >= PointsPerDay) return;
+        if (wasDormant || SettingsService.TreePointsToday >= DailyCap) return;
         SettingsService.TreePointsToday += 1;
         SettingsService.TreePoints += 1;
     }
@@ -101,8 +103,8 @@ public static class GardenService
     // Bugün ağaç için kaç puan daha kazanılabilir
     public static int PointsLeftToday =>
         SettingsService.TreePointsDay == DateTime.Today.ToString("yyyy-MM-dd")
-            ? Math.Max(0, PointsPerDay - SettingsService.TreePointsToday)
-            : PointsPerDay;
+            ? Math.Max(0, DailyCap - SettingsService.TreePointsToday)
+            : DailyCap;
 
     // Aşama adı: son aşamada ağacın türüne özgü efsanevi ad
     public static string StageNameFor(GardenStage stage) =>
@@ -116,7 +118,7 @@ public static class GardenService
     public static int PointsToMax => Math.Max(0, TreeGoal - Growth);
 
     // Tam büyümeye kalan en az gün (günde 3 puanla)
-    public static int DaysToMax => (int)Math.Ceiling(PointsToMax / (double)PointsPerDay);
+    public static int DaysToMax => (int)Math.Ceiling(PointsToMax / (double)DailyCap);
 
     // Mevcut aşamadan bir sonrakine ne kadar ilerlendi (0..1)
     public static double StageProgress

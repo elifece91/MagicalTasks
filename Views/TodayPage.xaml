@@ -37,6 +37,17 @@
             <Border Grid.Row="1" Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}"
                     Margin="16,8,16,6" Padding="16,12">
                 <VerticalStackLayout Spacing="8">
+                    <!-- Yanındaki perinin sözü: dokununca başka bir şey söyler -->
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding NextFairyLineCommand}" />
+                        </Grid.GestureRecognizers>
+                        <controls:FairyView FairyKey="{Binding FairyKey}" WidthRequest="56" HeightRequest="56" VerticalOptions="Center" />
+                        <Border x:Name="FairyBubble" Grid.Column="1" BackgroundColor="#22FFFFFF" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 4,14,14,14" Padding="12,8" VerticalOptions="Center">
+                            <Label Text="{Binding FairyLine}" TextColor="White" FontSize="13.5" FontAttributes="Italic" LineBreakMode="WordWrap" />
+                        </Border>
+                    </Grid>
                     <Label Text="{Binding ProgressText}" TextColor="White" FontSize="16" FontAttributes="Bold" />
                     <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Highlight}"
                                  BackgroundColor="#33FFFFFF" HeightRequest="6" IsVisible="{Binding HasTodayItems}" />

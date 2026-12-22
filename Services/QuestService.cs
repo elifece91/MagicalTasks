@@ -96,6 +96,7 @@ public static class QuestService
         c.Add(q.Id);
         Preferences.Default.Set("QuestClaimed", string.Join(",", c));
         GamificationService.Grant(q.Reward);
+        FairyService.QuestsClaimedTotal += 1;
         return true;
     }
 

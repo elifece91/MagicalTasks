@@ -115,6 +115,7 @@ public class TaskService
             StatsService.RecordCompletion(DateTime.Today);
             GardenService.OnTaskCompleted(wasDormant);
             VitalityService.OnTaskCompleted();
+            FairyService.OnTaskCompleted();
             GardenService.CheckAchievements();
             AudioService.PlayComplete();
             Vibrate();

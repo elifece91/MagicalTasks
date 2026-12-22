@@ -50,11 +50,17 @@ public static class StreakRescueService
 
     public static void Decline() => SettingsService.RescueDeclinedDay = Today;
 
-    public static bool CanAffordDust => GamificationService.Mana >= DustCost;
+    // Köz yanındaysa indirim, ayda bir de ücretsiz kalkan
+    public static int CurrentCost => FairyService.FreeShieldReady ? 0 : Math.Max(0, DustCost - FairyService.RescueDiscount);
+
+    public static bool CanAffordDust => GamificationService.Mana >= CurrentCost;
 
     public static bool RescueWithDust()
     {
-        if (!HasOffer || !GamificationService.TrySpend(DustCost)) return false;
+        if (!HasOffer) return false;
+        int cost = CurrentCost;
+        if (cost == 0) FairyService.UseFreeShield();
+        else if (!GamificationService.TrySpend(cost)) return false;
         Apply();
         return true;
     }

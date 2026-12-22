@@ -63,9 +63,11 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private string _questDaysText = string.Empty;
     [ObservableProperty] private IReadOnlyList<DecorationOption> _decorItems = [];
     [ObservableProperty] private IReadOnlyList<EffectOption> _effectItems = [];
+    [ObservableProperty] private IReadOnlyList<FairyOption> _fairyItems = [];
+    [ObservableProperty] private string _fairyKey = "lumi";
     [ObservableProperty] private string _forestText = string.Empty;
     [ObservableProperty] private bool _starSeedReady;
-    public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
+    public string WaterText => string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
 
     // Sayfa ağaçta sulama animasyonunu oynatsın diye
     public event Action? Watered;
@@ -162,6 +164,20 @@ public partial class GardenViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task PickFairyAsync(FairyOption option)
+    {
+        if (option == null) return;
+        if (option.IsLocked)
+        {
+            await Shell.Current.DisplayAlertAsync(option.Name, option.UnlockText, AppStrings.Ok);
+            return;
+        }
+        if (FairyService.Select(option.Fairy))
+            AudioService.PlayComplete();
+        Load();
+    }
+
+    [RelayCommand]
     private async Task PickDecorAsync(DecorationOption option)
     {
         if (option == null) return;
@@ -217,6 +233,9 @@ public partial class GardenViewModel : ObservableObject
         QuestDaysText = string.Format(AppStrings.QuestsDaysLeftFormat, QuestService.DaysLeft);
         DecorItems = DecorationService.Options();
         EffectItems = EffectService.Options();
+        FairyItems = FairyService.All.Select(f => new FairyOption(f)).ToList();
+        FairyKey = FairyService.ActiveKey;
+        OnPropertyChanged(nameof(WaterText));
         int forest = ForestService.Trees.Count;
         ForestText = forest > 0 ? string.Format(AppStrings.ForestCardFormat, forest) : AppStrings.ForestCardEmpty;
         StarSeedReady = ForestService.StarSeedReady;

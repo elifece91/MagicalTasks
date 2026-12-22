@@ -3,7 +3,8 @@ namespace ToDoListApp.Services;
 // Günlük küçük ödüller: peri sandığı ve günün ilk büyüsü bonusu (ikisi de reklamla artırılabilir)
 public static class RewardService
 {
-    public const int FirstTaskBonus = 10;
+    public const int BaseFirstTaskBonus = 10;
+    public static int FirstTaskBonus => BaseFirstTaskBonus + FairyService.FirstBonusExtra;
 
     private static string Today => DateTime.Today.ToString("yyyy-MM-dd");
 
@@ -31,6 +32,7 @@ public static class RewardService
     {
         if (!ChestReady) return 0;
         int amount = RollChest();
+        amount += FairyService.ChestBonus(amount);
         SettingsService.ChestDay = Today;
         SettingsService.LastChestReward = amount;
         GamificationService.Grant(amount);
@@ -42,6 +44,7 @@ public static class RewardService
         if (!ExtraChestReady) return 0;
         if (!await AdService.ShowRewardedAsync(AdService.PlacementExtraChest)) return 0;
         int amount = RollChest();
+        amount += FairyService.ChestBonus(amount);
         SettingsService.ExtraChestDay = Today;
         SettingsService.LastChestReward = amount;
         GamificationService.Grant(amount);

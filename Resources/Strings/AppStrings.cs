@@ -404,4 +404,20 @@ public static class AppStrings
     public static string EffectInUse => T("In use", "Kullanılıyor");
     public static string EffectsSetting => T("Background effects", "Arka plan efektleri");
     public static string EffectsSettingDesc => T("Fireflies and other magic drifting behind the screens", "Ekranların arkasında süzülen ateşböcekleri ve diğer büyüler");
+
+    // --- Periler ---
+    public static string FairiesTitle => T("Fairy friends", "Peri dostları");
+    public static string FairiesDesc => T("Fairies can't be bought. They join you for your effort. The more days you spend together, the stronger their gift.", "Periler satın alınamaz, emeğine karşılık yanına gelir. Birlikte geçirdiğiniz günler arttıkça hediyesi güçlenir.");
+    public static string FairyWithYou => T("By your side", "Yanında");
+    public static string FairyLevelFormat => T("Friendship {0}/{1} · {2} more days", "Dostluk {0}/{1} · {2} gün daha");
+    public static string FairyLevelMaxFormat => T("Friendship {0} · Best friends", "Dostluk {0} · Can dostu");
+    public static string FairyUnlockStreakFormat => T("Joins you after a {0}-day streak", "{0} günlük seriye ulaşınca gelir");
+    public static string FairyUnlockTreesFormat => T("Joins you once {0} trees grow in your forest", "Ormanında {0} ağaç büyüyünce gelir");
+    public static string FairyUnlockQuestsFormat => T("Joins you after {0} weekly quests", "{0} haftalık görev tamamlayınca gelir");
+    public static string FairyPerkLumi => T("First task of the day: +{0} extra fairy dust", "Günün ilk görevine +{0} peri tozu");
+    public static string FairyPerkNilu => T("Watering costs {0} less dust", "Sulama {0} peri tozu daha ucuz");
+    public static string FairyPerkEmber => T("1 free streak shield a month, rescue {0} dust cheaper", "Ayda 1 ücretsiz seri kalkanı, kurtarma {0} toz ucuz");
+    public static string FairyPerkFlora => T("Tree grows +1 a day, thirst slows by {0}", "Ağaç günde +1 büyür, susuzluk {0} yavaşlar");
+    public static string FairyPerkSelene => T("Chests give {0}% more dust", "Sandıklar %{0} fazla peri tozu verir");
+    public static string RescueFreeShield => T("Use Ember's free shield", "Köz'ün ücretsiz kalkanını kullan");
 }

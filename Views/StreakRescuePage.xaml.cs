@@ -33,8 +33,8 @@ public partial class StreakRescuePage : ContentPage
     {
         bool afford = StreakRescueService.CanAffordDust;
         DustButton.Text = afford
-            ? string.Format(AppStrings.RescueDustFormat, StreakRescueService.DustCost)
-            : string.Format(AppStrings.RescueNotEnoughFormat, StreakRescueService.DustCost, GamificationService.Mana);
+            ? (StreakRescueService.CurrentCost == 0 ? AppStrings.RescueFreeShield : string.Format(AppStrings.RescueDustFormat, StreakRescueService.CurrentCost))
+            : string.Format(AppStrings.RescueNotEnoughFormat, StreakRescueService.CurrentCost, GamificationService.Mana);
         DustButton.IsEnabled = afford;
         DustButton.Opacity = afford ? 1 : 0.55;
 

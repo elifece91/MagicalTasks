@@ -77,6 +77,17 @@ public class MagicTreeView : GraphicsView
         set => SetValue(DecorationsProperty, value);
     }
 
+    // Ağacın etrafında süzülen peri (bkz. FairyService.All)
+    public static readonly BindableProperty FairyKeyProperty = BindableProperty.Create(
+        nameof(FairyKey), typeof(string), typeof(MagicTreeView), string.Empty,
+        propertyChanged: (b, _, n) => { var v = (MagicTreeView)b; v._drawable.FairyKey = (string?)n ?? string.Empty; v.Invalidate(); });
+
+    public string FairyKey
+    {
+        get => (string)GetValue(FairyKeyProperty);
+        set => SetValue(FairyKeyProperty, value);
+    }
+
     // Sulama animasyonu: tacın üstünden sihirli su damlaları yağar
     public void PlayWater() => _drawable.WaterStart = _drawable.Time;
 
@@ -129,6 +140,7 @@ internal sealed class MagicTreeDrawable : IDrawable
     public TreeSpecies Species { get; set; } = TreeSpecies.All[0];
     public bool Static { get; set; }
     public HashSet<string> Decor { get; set; } = new();
+    public string FairyKey { get; set; } = string.Empty;
     private double _shownVitality = 1;
 
     // Ekranda gösterilen büyüme hedefe doğru yumuşakça ilerler (açılışta ağaç "büyür")
@@ -251,6 +263,8 @@ internal sealed class MagicTreeDrawable : IDrawable
             DrawSeed(canvas, cx, groundY - moundH * 0.3f, g, t, accent, Blend(highlight, Color.FromArgb("#8A8A99"), 1 - lush), h);
             DrawFireflies(canvas, cx, groundY - h * 0.2f, w * 0.3f, h * 0.15f, (int)(3 * lush), t, highlight);
             DrawMoodEffects(canvas, cx, groundY - h * 0.25f, w, h, groundY, t, lush, sleep);
+            if (!string.IsNullOrEmpty(FairyKey))
+                DrawCompanion(canvas, cx, groundY - h * 0.28f, h * 0.16f, cx + h * 0.12f, groundY, v, t);
             return;
         }
 
@@ -419,8 +433,10 @@ internal sealed class MagicTreeDrawable : IDrawable
 
         DrawMoodEffects(canvas, topX, canopyY - canopyR, w, h, groundY, t, lush, sleep);
 
-        // Peri (5. aşamadan itibaren ağacın etrafında süzülür; ağaç kuruyunca gider)
-        if (g >= 5f && v >= 0.55f)
+        // Yanındaki peri ağacın etrafında süzülür; ağaç kuruyunca dibine konup bekler
+        if (!string.IsNullOrEmpty(FairyKey))
+            DrawCompanion(canvas, topX, canopyY, Math.Max(canopyR, h * 0.12f), cx + baseW * 0.8f + 22f, groundY, v, t);
+        else if (g >= 5f && v >= 0.55f)
         {
             float fx = topX + MathF.Cos(t * 0.6f) * canopyR * 1.15f;
             float fy = canopyY + MathF.Sin(t * 1.2f) * canopyR * 0.45f;
@@ -727,29 +743,52 @@ internal sealed class MagicTreeDrawable : IDrawable
         }
     }
 
-    private static void DrawFairy(ICanvas canvas, float x, float y, float t, Color accent, Color highlight)
+    private void DrawCompanion(ICanvas canvas, float ox, float oy, float orbit, float restX, float groundY, float v, float t)
+    {
+        var fairy = FairyService.Get(FairyKey);
+        float fx, fy;
+        if (v >= 0.15f && !Resting)
+        {
+            fx = ox + MathF.Cos(t * 0.6f) * orbit * 1.15f;
+            fy = oy + MathF.Sin(t * 1.2f) * orbit * 0.45f;
+        }
+        else
+        {
+            fx = restX;
+            fy = groundY - 14 + MathF.Sin(t * 0.8f) * 2f;
+        }
+        DrawFairy(canvas, fx, fy, t, fairy.BodyColor, fairy.GlowColor);
+    }
+
+    internal static void DrawFairy(ICanvas canvas, float x, float y, float t, Color accent, Color highlight)
     {
         float flap = 0.6f + 0.4f * MathF.Abs(MathF.Sin(t * 14f));
-        canvas.FillColor = highlight.WithAlpha(0.25f);
-        canvas.FillCircle(x, y, 20);
-        // Kanatlar
-        canvas.FillColor = Colors.White.WithAlpha(0.55f);
-        canvas.FillEllipse(x - 15 * flap, y - 11, 13 * flap, 15);
-        canvas.FillEllipse(x + 2, y - 11, 13 * flap, 15);
-        canvas.FillColor = accent.WithAlpha(0.45f);
-        canvas.FillEllipse(x - 11 * flap, y - 1, 9 * flap, 9);
-        canvas.FillEllipse(x + 2, y - 1, 9 * flap, 9);
+        float pulse = 0.8f + 0.2f * MathF.Sin(t * 3f);
+        // Işık halesi
+        canvas.FillColor = accent.WithAlpha(0.18f * pulse);
+        canvas.FillCircle(x, y - 2, 22);
+        canvas.FillColor = highlight.WithAlpha(0.22f * pulse);
+        canvas.FillCircle(x, y - 3, 13);
+        // Üst kanatlar
+        canvas.FillColor = highlight.WithAlpha(0.75f);
+        canvas.FillEllipse(x - 15 * flap, y - 13, 14 * flap, 16);
+        canvas.FillEllipse(x + 1, y - 13, 14 * flap, 16);
+        // Alt kanatlar (perinin rengi)
+        canvas.FillColor = accent.WithAlpha(0.8f);
+        canvas.FillEllipse(x - 11 * flap, y - 1, 10 * flap, 10);
+        canvas.FillEllipse(x + 1, y - 1, 10 * flap, 10);
         // Gövde
-        canvas.FillColor = highlight;
-        canvas.FillCircle(x, y - 6, 3.5f);
-        canvas.FillEllipse(x - 2.5f, y - 3, 5, 9);
+        canvas.FillColor = accent;
+        canvas.FillEllipse(x - 2.5f, y - 3, 5, 10);
+        canvas.FillColor = Colors.White;
+        canvas.FillCircle(x, y - 6.5f, 3.6f);
         // Peri tozu izi
         for (int i = 1; i <= 5; i++)
         {
             float tx = x - MathF.Cos(t * 0.6f) * i * 6;
             float ty = y + i * 3 + MathF.Sin(t * 3 + i) * 2;
-            canvas.FillColor = highlight.WithAlpha(0.6f - i * 0.1f);
-            canvas.FillCircle(tx, ty, 1.8f);
+            canvas.FillColor = (i % 2 == 0 ? accent : highlight).WithAlpha(0.75f - i * 0.12f);
+            canvas.FillCircle(tx, ty, 2f - i * 0.15f);
         }
     }
 
