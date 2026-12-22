@@ -10,43 +10,65 @@
         <!-- Ana sayfadaki büyülü orman -->
         <Image Source="fantasy_bg.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
         <BoxView BackgroundColor="#66000015" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <controls:AmbientEffectsView />
 
-        <Grid.GestureRecognizers>
-            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft" />
-            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight" />
-        </Grid.GestureRecognizers>
-
-        <Grid RowDefinitions="Auto, *, Auto" Padding="24,20,24,40">
+        <Grid RowDefinitions="Auto, *, Auto" Padding="24,20,24,36">
 
             <!-- Geç -->
             <Button Grid.Row="0" x:Name="SkipButton" Text="{x:Static res:AppStrings.Skip}" Clicked="OnFinishClicked"
                     HorizontalOptions="End" BackgroundColor="Transparent" TextColor="{DynamicResource SoftText}" FontSize="16" />
 
-            <!-- Adım içeriği -->
-            <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="12">
-                <!-- Adım adım büyüyen ağaç: tohum, fidan, kadim ağaç -->
-                <controls:MagicTreeView x:Name="StepTree" HeightRequest="270" Growth="0.4" />
-                <VerticalStackLayout x:Name="StepContent" Spacing="16">
-                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="40" TextColor="{DynamicResource SoftText}"
-                       HorizontalOptions="Center" HorizontalTextAlignment="Center">
+            <!-- Sahne: Lumi, ağaç ve konuşma balonu -->
+            <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="10">
+                <Label x:Name="StepTitle" Text="{x:Static res:AppStrings.StoryWelcomeTitle}" FontFamily="FantasyFont" FontSize="40"
+                       TextColor="{DynamicResource SoftText}" HorizontalOptions="Center" HorizontalTextAlignment="Center">
                     <Label.Shadow>
                         <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
                     </Label.Shadow>
                 </Label>
-                <Border BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
-                    <Label x:Name="StepText" TextColor="White" FontSize="17" HorizontalTextAlignment="Center" LineHeight="1.2" />
+
+                <Grid HeightRequest="250">
+                    <!-- Ağaç (tohum adımından itibaren) -->
+                    <controls:MagicTreeView x:Name="StepTree" HeightRequest="250" Growth="0.6" Opacity="0" />
+                    <!-- Konuşan Lumi -->
+                    <controls:FairyView x:Name="Lumi" FairyKey="lumi" WidthRequest="200" HeightRequest="200"
+                                        HorizontalOptions="Center" VerticalOptions="Center" />
+                    <!-- Peri dostları (son adımlar) -->
+                    <HorizontalStackLayout x:Name="Friends" Spacing="0" HorizontalOptions="Center" VerticalOptions="End" Opacity="0">
+                        <controls:FairyView FairyKey="nilu" WidthRequest="86" HeightRequest="86" />
+                        <controls:FairyView FairyKey="ember" WidthRequest="86" HeightRequest="86" />
+                        <controls:FairyView FairyKey="flora" WidthRequest="86" HeightRequest="86" />
+                        <controls:FairyView FairyKey="selene" WidthRequest="86" HeightRequest="86" />
+                    </HorizontalStackLayout>
+                    <!-- Rütbe rozeti -->
+                    <Border x:Name="RankBadge" BackgroundColor="#33FFD86B" Stroke="#FFD86B" StrokeThickness="1" StrokeShape="RoundRectangle 16"
+                            Padding="14,6" HorizontalOptions="Center" VerticalOptions="End" Opacity="0">
+                        <Label x:Name="RankLabel" TextColor="#FFD86B" FontSize="16" FontAttributes="Bold" />
+                    </Border>
+                </Grid>
+
+                <!-- Konuşma balonu: dokununca yazı hemen tamamlanır -->
+                <Border BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="2" Padding="20,16"
+                        StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}" MinimumHeightRequest="130">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBubbleTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Lumi" TextColor="{DynamicResource Highlight}" FontSize="14" FontAttributes="Bold" />
+                        <Label x:Name="StepText" TextColor="White" FontSize="17" LineHeight="1.2" />
+                        <Border x:Name="NameBox" IsVisible="False" BackgroundColor="#22FFFFFF" StrokeThickness="1"
+                                Stroke="{DynamicResource Highlight}" StrokeShape="RoundRectangle 14" Padding="12,0">
+                            <Entry x:Name="NameEntry" Placeholder="{x:Static res:AppStrings.StoryNamePlaceholder}" MaxLength="20"
+                                   TextColor="White" PlaceholderColor="{DynamicResource SoftTextDim}" FontSize="18"
+                                   ReturnType="Done" Completed="OnNextClicked" />
+                        </Border>
+                    </VerticalStackLayout>
                 </Border>
-                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <!-- Noktalar ve İleri butonu -->
-            <VerticalStackLayout Grid.Row="2" Spacing="24">
-                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                    <BoxView x:Name="Dot0" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
-                    <BoxView x:Name="Dot1" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
-                    <BoxView x:Name="Dot2" WidthRequest="10" HeightRequest="10" CornerRadius="5" />
-                </HorizontalStackLayout>
-
+            <VerticalStackLayout Grid.Row="2" Spacing="20">
+                <HorizontalStackLayout x:Name="Dots" Spacing="8" HorizontalOptions="Center" />
                 <Button x:Name="NextButton" Clicked="OnNextClicked"
                         BackgroundColor="{DynamicResource Accent}" TextColor="White" FontAttributes="Bold" FontSize="18"
                         CornerRadius="28" HeightRequest="56" />

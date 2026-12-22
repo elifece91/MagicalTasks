@@ -43,6 +43,19 @@ public partial class TodayPage : ContentPage
         await AudioService.StartAmbientAsync();
         ShowUndoIfNeeded();
 
+        // Eski sürümden gelenler: Lumi adını bir kez sorar
+        if (!SettingsService.NameAsked && string.IsNullOrWhiteSpace(SettingsService.PlayerName))
+        {
+            SettingsService.NameAsked = true;
+            var name = await DisplayPromptAsync(string.Format(AppStrings.NamePromptTitleFormat, FairyService.Active.Name), AppStrings.NamePromptText,
+                AppStrings.Save, AppStrings.Cancel, AppStrings.StoryNamePlaceholder, maxLength: 20);
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                SettingsService.PlayerName = name;
+                await _viewModel.LoadAsync();
+            }
+        }
+
         await ShowRankChangeAsync();
 
         // Dün bir gün kaçtıysa seriyi kurtarma şansı (kapanınca OnAppearing tekrar çalışır)

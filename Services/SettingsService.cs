@@ -51,6 +51,23 @@ public static class SettingsService
         set => Preferences.Default.Set(nameof(ThemeKey), value);
     }
 
+    // Oyuncunun peri adı (tanıtımda Lumi sorar)
+    public static string PlayerName
+    {
+        get => Preferences.Default.Get(nameof(PlayerName), string.Empty);
+        set => Preferences.Default.Set(nameof(PlayerName), (value ?? string.Empty).Trim());
+    }
+
+    // Peri sana adınla seslenir; ad girilmediyse "küçük peri"
+    public static string DisplayName => string.IsNullOrWhiteSpace(PlayerName) ? Resources.Strings.AppStrings.DefaultPlayerName : PlayerName;
+
+    // Tanıtımı eski sürümde görmüş kullanıcılara adları bir kez sorulur
+    public static bool NameAsked
+    {
+        get => Preferences.Default.Get(nameof(NameAsked), false);
+        set => Preferences.Default.Set(nameof(NameAsked), value);
+    }
+
     public static bool OnboardingDone
     {
         get => Preferences.Default.Get(nameof(OnboardingDone), false);

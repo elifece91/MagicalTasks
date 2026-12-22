@@ -192,6 +192,13 @@
                         </VerticalStackLayout>
                     </Border>
 
+                    <!-- Peri adın -->
+                    <Button Text="{Binding PlayerNameText}" Command="{Binding ChangeNameCommand}" Style="{StaticResource OutlineButton}" ContentLayout="Left, 8">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="Icons" Glyph="{x:Static icons:Icons.AutoAwesome}" Color="{DynamicResource Highlight}" Size="20" />
+                        </Button.ImageSource>
+                    </Button>
+
                     <!-- Puan ver & Tanıtım -->
                     <Button Text="{x:Static res:AppStrings.RateApp}" Command="{Binding RateCommand}" Style="{StaticResource OutlineButton}" BorderColor="{DynamicResource Highlight}"  ContentLayout="Left, 8">
                         <Button.ImageSource>

@@ -165,13 +165,14 @@ public static class FairyService
     {
         var tr = AppStrings.IsTurkish;
         var lines = new List<string>();
+        var name = SettingsService.DisplayName;
         int hour = DateTime.Now.Hour;
 
         // Görev ihmal edilince sönen ışık
         if (RankService.LastLoss is var loss and > 0)
         {
-            lines.Add(tr ? $"Seni bekledik... Görev yapılmayan günlerde {loss} peri ışığın söndü. Haydi yeniden parlayalım!"
-                         : $"We missed you... {loss} of your fairy light faded while tasks waited. Let's shine again!");
+            lines.Add(tr ? $"Seni çok özledik {name}... Görev yapılmayan günlerde {loss} peri ışığın söndü. Haydi yeniden parlayalım!"
+                         : $"We missed you, {name}... {loss} of your fairy light faded while tasks waited. Let's shine again!");
             RankService.LastLoss = 0;
         }
 
@@ -184,27 +185,26 @@ public static class FairyService
 
         if (total > 0 && done == total)
         {
-            lines.Add(tr ? "Bugünün tüm büyülerini tamamladın! Seninle gurur duyuyorum." : "You finished every spell today! I'm so proud of you.");
+            lines.Add(tr ? $"Bugünün tüm büyülerini tamamladın {name}! Seninle gurur duyuyorum." : $"You finished every spell today, {name}! I'm so proud of you.");
             lines.Add(tr ? "Ağaç bu gece mutlu uyuyacak. Dinlenmeyi hak ettin." : "The tree will sleep happily tonight. You've earned your rest.");
         }
         else if (done == 0)
         {
             lines.Add(hour < 12
-                ? (tr ? "Günaydın! İlk küçük görevle başlayalım mı?" : "Good morning! Shall we start with one small task?")
+                ? (tr ? $"Günaydın {name}! İlk küçük görevle başlayalım mı?" : $"Good morning, {name}! Shall we start with one small task?")
                 : (tr ? "Henüz geç değil. Tek bir görev bile ağacı sevindirir." : "It's not too late. Even one task makes the tree happy."));
             lines.Add(tr ? "En küçük görevi seç. Gerisi kendiliğinden gelir." : "Pick the smallest task. The rest will follow.");
         }
         else
         {
             int left = total - done;
-            lines.Add(tr ? $"Harika gidiyorsun! {left} görev kaldı." : $"You're doing great! {left} to go.");
+            lines.Add(tr ? $"Harika gidiyorsun {name}! {left} görev kaldı." : $"You're doing great, {name}! {left} to go.");
             lines.Add(tr ? "Her biten görevde ağacın biraz daha parlıyor." : "With every task, your tree glows a little brighter.");
         }
 
-        var rank = RankService.Current;
         if (RankService.Next is { } next)
-            lines.Add(tr ? $"Sevgili {rank.Name}, {next.Name} olmana {RankService.LightToNext} ışık kaldı!"
-                         : $"Dear {rank.Name}, only {RankService.LightToNext} light until you become a {next.Name}!");
+            lines.Add(tr ? $"Sevgili {name}, {next.Name} olmana {RankService.LightToNext} ışık kaldı!"
+                         : $"Dear {name}, only {RankService.LightToNext} light until you become a {next.Name}!");
 
         if (streak >= 3)
             lines.Add(tr ? $"{streak} gündür birlikteyiz. Bu alevi söndürmeyelim!" : $"{streak} days together. Let's keep this flame alive!");

@@ -54,6 +54,7 @@ public partial class SettingsViewModel : ObservableObject
 
     public void Load()
     {
+        PlayerNameText = $"{AppStrings.PlayerNameSetting}: {SettingsService.DisplayName}";
         _isLoading = true;
         SoundEffectsEnabled = SettingsService.SoundEffectsEnabled;
         AmbientEnabled = SettingsService.AmbientEnabled;
@@ -197,6 +198,20 @@ public partial class SettingsViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    [ObservableProperty] private string _playerNameText = string.Empty;
+
+    [RelayCommand]
+    private async Task ChangeNameAsync()
+    {
+        var page = Shell.Current?.CurrentPage;
+        if (page == null) return;
+        var name = await page.DisplayPromptAsync(AppStrings.PlayerNameSetting, AppStrings.NamePromptText,
+            AppStrings.Save, AppStrings.Cancel, AppStrings.StoryNamePlaceholder, maxLength: 20, initialValue: SettingsService.PlayerName);
+        if (name is null) return;
+        SettingsService.PlayerName = name;
+        PlayerNameText = $"{AppStrings.PlayerNameSetting}: {SettingsService.DisplayName}";
     }
 
     [RelayCommand]

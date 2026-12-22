@@ -38,14 +38,17 @@
                     Margin="16,8,16,6" Padding="16,12">
                 <VerticalStackLayout Spacing="8">
                     <!-- Yanındaki perinin sözü: dokununca başka bir şey söyler -->
-                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="4" Margin="-8,-6,0,0">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding NextFairyLineCommand}" />
                         </Grid.GestureRecognizers>
-                        <controls:FairyView FairyKey="{Binding FairyKey}" WidthRequest="56" HeightRequest="56" VerticalOptions="Center" />
-                        <Border x:Name="FairyBubble" Grid.Column="1" BackgroundColor="#22FFFFFF" StrokeThickness="0"
-                                StrokeShape="RoundRectangle 4,14,14,14" Padding="12,8" VerticalOptions="Center">
-                            <Label Text="{Binding FairyLine}" TextColor="White" FontSize="13.5" FontAttributes="Italic" LineBreakMode="WordWrap" />
+                        <controls:FairyView FairyKey="{Binding FairyKey}" WidthRequest="96" HeightRequest="96" VerticalOptions="Center" />
+                        <Border x:Name="FairyBubble" Grid.Column="1" BackgroundColor="#26FFFFFF" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 4,16,16,16" Padding="12,9" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding FairyName}" TextColor="{DynamicResource Highlight}" FontSize="12.5" FontAttributes="Bold" />
+                                <Label Text="{Binding FairyLine}" TextColor="White" FontSize="14" FontAttributes="Italic" LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
                         </Border>
                     </Grid>
                     <!-- Peri rütben -->

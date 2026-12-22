@@ -129,12 +129,14 @@ public partial class TodayViewModel : ObservableObject
     // --- Peri ---
     [ObservableProperty] private string _fairyKey = "lumi";
     [ObservableProperty] private string _fairyLine = string.Empty;
+    [ObservableProperty] private string _fairyName = string.Empty;
     private IReadOnlyList<string> _fairyLines = [];
     private int _fairyIndex = -1;
 
     private void UpdateFairy(int done, int total, int streak)
     {
         FairyKey = FairyService.ActiveKey;
+        FairyName = FairyService.Active.Name;
         var lines = FairyService.Lines(done, total, streak);
         bool changed = !lines.SequenceEqual(_fairyLines);
         _fairyLines = lines;
@@ -142,7 +144,7 @@ public partial class TodayViewModel : ObservableObject
         {
             // İlk söz duruma en uygun olanıdır; sonrakiler dokundukça gelir
             _fairyIndex = 0;
-            FairyLine = $"{FairyService.Active.Name}: {lines[0]}";
+            FairyLine = lines[0];
         }
     }
 
@@ -151,7 +153,7 @@ public partial class TodayViewModel : ObservableObject
     {
         if (_fairyLines.Count == 0) return;
         _fairyIndex = (_fairyIndex + 1) % _fairyLines.Count;
-        FairyLine = $"{FairyService.Active.Name}: {_fairyLines[_fairyIndex]}";
+        FairyLine = _fairyLines[_fairyIndex];
     }
 
     // --- Günlük sandık ve ilk büyü bonusu ---

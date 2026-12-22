@@ -438,4 +438,27 @@ public static class AppStrings
     public static string RankInfoTitle => T("Your fairy rank", "Peri rütben");
     public static string RankInfoText => T("You are a fairy too! Every task gives you 2 fairy light (up to 6 tasks a day), a perfect day gives 5 more. Each day without tasks, your light fades: 10, then 20, then 30 for every day in a row. Winter rest protects you.\n\nRanks:\n{0}",
         "Sen de bir perisin! Her görev 2 peri ışığı verir (günde en fazla 6 görev), kusursuz gün 5 ışık daha. Görev yapılmayan her gün ışığın söner: art arda günlerde 10, 20, sonra 30. Kış uykusu seni korur.\n\nRütbeler:\n{0}");
+
+    // --- Hikâyeli tanıtım (Lumi anlatır) ---
+    public static string DefaultPlayerName => T("little fairy", "küçük peri");
+    public static string StoryWelcomeTitle => T("Welcome to Fairyland", "Peri Diyarı'na hoş geldin");
+    public static string Story1 => T("Hello! I'm Lumi, the fairy of light. ✨ Welcome to Fairyland! I've been waiting for you for so long.",
+        "Merhaba! Ben Lumi, ışık perisiyim. ✨ Peri Diyarı'na hoş geldin! Uzun zamandır seni bekliyordum.");
+    public static string Story2 => T("But first, tell me... what's your name?", "Ama önce söyle bakalım... senin adın ne?");
+    public static string StoryNamePlaceholder => T("Your name", "Adın");
+    public static string Story3 => T("What a lovely name, {0}! From today on, you are a fairy too. 🌟 In Fairyland, every fairy shines through the tasks they complete.",
+        "Ne güzel bir isim, {0}! Bugünden itibaren sen de bir perisin. 🌟 Peri Diyarı'nda her peri bitirdiği görevlerle parlar.");
+    public static string Story4 => T("Look, {0}, this magic seed is yours. Every task you finish makes it grow and earns you Fairy Dust. But be patient: a real fairy tree takes many days to grow.",
+        "Bak {0}, bu büyülü tohum senin. Bitirdiğin her görev onu büyütür ve sana Peri Tozu kazandırır. Ama sabırlı ol: gerçek bir peri ağacı günler içinde büyür.");
+    public static string Story5 => T("Right now you're a Bud Sprite. The more hard-working you are, the brighter your light and the higher your rank, all the way to Ancient Fairy! But if you neglect your tasks, your light fades and your rank falls.",
+        "Şu an bir Tomurcuk Perisi'sin. Çalışkan oldukça ışığın artar, rütben yükselir; ta Kadim Peri olana kadar! Ama görevlerini ihmal edersen ışığın söner, rütben düşer.");
+    public static string Story6 => T("On days without tasks, your tree fades a little. As you keep going, new fairy friends will come to help you: Nilu, Ember, Flora and Luna are waiting to meet you!",
+        "Görev yapmadığın günlerde ağacın biraz solar. Emek verdikçe sana yardım etmek için yeni peri dostları gelecek: Nilu, Ember, Flora ve Luna seninle tanışmayı bekliyor!");
+    public static string Story7 => T("I'll always be by your side, {0}. Come on, let's write your very first task!",
+        "Ben hep yanında olacağım, {0}. Haydi, ilk görevini birlikte yazalım!");
+    public static string StoryBegin => T("Begin the adventure ✨", "Maceraya başla ✨");
+    public static string StoryContinue => T("Continue", "Devam");
+    public static string NamePromptTitleFormat => T("{0} is asking ✨", "{0} soruyor ✨");
+    public static string NamePromptText => T("We've never really met! What should I call you?", "Daha doğru dürüst tanışmadık! Sana nasıl seslenmemi istersin?");
+    public static string PlayerNameSetting => T("Your fairy name", "Peri adın");
 }
