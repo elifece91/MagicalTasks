@@ -44,12 +44,16 @@
             <!-- Arama Kutusu -->
             <Border Grid.Row="1" Margin="20,0,20,6" Padding="12,0" BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="1"
                     StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
-                <Entry Text="{Binding SearchText}"
-                       Placeholder="{x:Static res:AppStrings.SearchPlaceholder}"
-                       PlaceholderColor="{DynamicResource SoftTextDim}"
-                       TextColor="White"
-                       BackgroundColor="Transparent"
-                       ClearButtonVisibility="WhileEditing" />
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+                    <Label Text="{x:Static icons:Icons.Search}" Style="{StaticResource IconLabel}" FontSize="22"
+                           TextColor="{DynamicResource SoftTextDim}" VerticalOptions="Center" />
+                    <Entry Grid.Column="1" Text="{Binding SearchText}"
+                           Placeholder="{x:Static res:AppStrings.SearchPlaceholder}"
+                           PlaceholderColor="{DynamicResource SoftTextDim}"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           ClearButtonVisibility="WhileEditing" />
+                </Grid>
             </Border>
 
             <!-- Orta Kısım: Notlar Listesi (basılı tutup sürükleyerek sıralanır) -->
@@ -120,6 +124,7 @@
             <Grid Grid.Row="3" Padding="20,0,20,14">
                 <Button Text="{x:Static res:AppStrings.WriteNewNote}"
                         Command="{Binding AddNoteCommand}"
+                        ContentLayout="Left, 8"
                         FontAttributes="Bold"
                         FontSize="18"
                         CornerRadius="25"
@@ -127,7 +132,11 @@
                         TextColor="White"
                         BackgroundColor="{DynamicResource NightGlass}"
                         BorderWidth="2"
-                        BorderColor="{DynamicResource Accent}" />
+                        BorderColor="{DynamicResource Accent}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="Icons" Glyph="{x:Static icons:Icons.Add}" Color="{DynamicResource Highlight}" Size="24" />
+                    </Button.ImageSource>
+                </Button>
             </Grid>
         </Grid>
 

@@ -85,7 +85,9 @@ public class TodayWidgetProvider : AppWidgetProvider
         var launch = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName!);
         if (launch != null)
         {
-            launch.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop);
+            // Uygulama açıksa hangi sekmede kaldıysa değil, Bugün ekranında açılsın
+            launch.PutExtra(MainActivity.ExtraOpenToday, true);
+            launch.AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop);
             var flags = PendingIntentFlags.UpdateCurrent;
             if (OperatingSystem.IsAndroidVersionAtLeast(23))
                 flags |= PendingIntentFlags.Immutable;

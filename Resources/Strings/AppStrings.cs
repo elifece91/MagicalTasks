@@ -233,8 +233,8 @@ public static class AppStrings
     public static string Spellbook => T("Spellbook", "Büyü Kitabı");
     public static string NotesSubtitle => T("Your magical notes & secrets", "Büyülü notların ve sırların");
     public static string NotesEmpty => T("The spellbook is empty. Write your first spell...", "Büyü kitabı boş. İlk büyünü yaz...");
-    public static string SearchPlaceholder => T("🔍 Search your spells...", "🔍 Büyülerinde ara...");
-    public static string WriteNewNote => T("✨ Write a New Note", "✨ Yeni Not Yaz");
+    public static string SearchPlaceholder => T("Search your spells...", "Büyülerinde ara...");
+    public static string WriteNewNote => T("Write a New Note", "Yeni Not Yaz");
     public static string DeleteScroll => T("Delete Scroll", "Parşömeni Sil");
     public static string BurnConfirmFormat => T("Are you sure you want to burn the scroll \"{0}\"?", "\"{0}\" parşömenini yakmak istediğine emin misin?");
     public static string YesBurn => T("Yes, burn it", "Evet, yak");
