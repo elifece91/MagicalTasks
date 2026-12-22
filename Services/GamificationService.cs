@@ -20,6 +20,9 @@ public static class GamificationService
         if (last == today)
             return; // Bugün zaten sayıldı
 
+        // Günün ilk büyüsü: küçük bir bonus (sabah alışkanlığını ödüllendirir)
+        RewardService.TryGrantFirstTaskBonus();
+
         if (last != yesterday)
             StreakRescueService.RememberBrokenStreak(last, SettingsService.Streak);
 

@@ -57,6 +57,8 @@ public static class Icons
     public const string ChevronRight = "\ue5cc";
     public const string WaterDrop = "\ue798";
     public const string Snow = "\ueb3b";        // ac_unit
+    public const string Redeem = "\ue8b1";      // redeem (sandık/hediye)
+    public const string PlayCircle = "\ue1c4";  // play_circle (reklam)
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

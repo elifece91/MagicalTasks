@@ -332,4 +332,15 @@ public static class AppStrings
     public static string AdTestTitle => T("Test ad", "Test reklamı");
     public static string AdTestText => T("A real rewarded ad will play here once ads are set up.", "Reklamlar bağlandığında burada gerçek bir ödüllü reklam oynayacak.");
     public static string AdTestWatched => T("Watched", "İzledim");
+
+    // --- Günlük ödüller ---
+    public static string ChestReady => T("Your daily fairy chest is ready!", "Günlük peri sandığın hazır!");
+    public static string ChestOpen => T("Open", "Aç");
+    public static string ChestGotFormat => T("+{0} Fairy Dust from the chest!", "Sandıktan +{0} Peri Tozu çıktı!");
+    public static string ChestJackpotFormat => T("Jackpot! +{0} Fairy Dust!", "Büyük ikramiye! +{0} Peri Tozu!");
+    public static string ChestExtra => T("One more", "Bir tane daha");
+    public static string ChestComeBack => T("A new chest appears tomorrow", "Yarın yeni bir sandık gelecek");
+    public static string BonusFormat => T("First spell of the day: +{0} bonus Fairy Dust!", "Günün ilk büyüsü: +{0} bonus Peri Tozu!");
+    public static string BonusDouble => T("Double it", "2 katına çıkar");
+    public static string FreeWater => T("Watch an ad · water for free", "Reklam izle · ücretsiz sula");
 }

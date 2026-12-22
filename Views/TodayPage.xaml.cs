@@ -35,6 +35,8 @@ public partial class TodayPage : ContentPage
         AppEvents.Resumed += OnAppResumed;
         _viewModel.TaskDeleted -= OnTaskDeleted;
         _viewModel.TaskDeleted += OnTaskDeleted;
+        _viewModel.ChestOpened -= OnChestOpened;
+        _viewModel.ChestOpened += OnChestOpened;
         Toast.Attach();
 
         await _viewModel.LoadAsync();
@@ -52,6 +54,7 @@ public partial class TodayPage : ContentPage
         _taskService.TaskCompleted -= OnTaskCompleted;
         AppEvents.Resumed -= OnAppResumed;
         _viewModel.TaskDeleted -= OnTaskDeleted;
+        _viewModel.ChestOpened -= OnChestOpened;
         UndoBar.Hide();
         Toast.Detach();
     }
@@ -74,6 +77,17 @@ public partial class TodayPage : ContentPage
     private void OnTaskDeleted(object? sender, EventArgs e) => ShowUndoIfNeeded();
 
     private async void OnAppResumed(object? sender, EventArgs e) => await _viewModel.LoadAsync();
+
+    // Sandık açılınca: sandık zıplar, ışıltılar saçılır
+    private async void OnChestOpened(int amount)
+    {
+        _ = Sparkles.PlayAsync();
+        await ChestIcon.ScaleToAsync(1.6, 180, Easing.CubicOut);
+        await ChestIcon.RotateToAsync(-12, 70);
+        await ChestIcon.RotateToAsync(12, 70);
+        await ChestIcon.RotateToAsync(0, 70);
+        await ChestIcon.ScaleToAsync(1, 260, Easing.SpringOut);
+    }
 
     private async void OnTaskCompleted(object? sender, TodoItem e)
     {

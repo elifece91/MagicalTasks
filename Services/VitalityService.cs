@@ -120,6 +120,19 @@ public static class VitalityService
         return WaterResult.Watered;
     }
 
+    // Günde bir kez reklamla ücretsiz sulama (yalnızca ağaç bakım isterken)
+    public static bool FreeWaterReady =>
+        NeedsCare && SettingsService.FreeWaterDay != DateTime.Today.ToString("yyyy-MM-dd");
+
+    public static async Task<bool> WaterFreeAsync()
+    {
+        if (!FreeWaterReady) return false;
+        if (!await AdService.ShowRewardedAsync(AdService.PlacementFreeWater)) return false;
+        SettingsService.FreeWaterDay = DateTime.Today.ToString("yyyy-MM-dd");
+        Add(WaterBoost);
+        return true;
+    }
+
     // Kış uykusu (tatil modu): açıkken geçen günler solmaya sayılmaz
     public static void SetResting(bool resting)
     {

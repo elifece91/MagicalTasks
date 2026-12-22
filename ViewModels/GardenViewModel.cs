@@ -40,6 +40,7 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private string _moodIcon = string.Empty;
     [ObservableProperty] private bool _needsCare;
     [ObservableProperty] private bool _isResting;
+    [ObservableProperty] private bool _freeWaterVisible;
     public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
 
     // Sayfa ağaçta sulama animasyonunu oynatsın diye
@@ -55,6 +56,7 @@ public partial class GardenViewModel : ObservableObject
         MoodDescription = VitalityService.MoodDescription;
         MoodIcon = VitalityService.MoodIcon;
         NeedsCare = VitalityService.NeedsCare;
+        FreeWaterVisible = VitalityService.FreeWaterReady && AdService.CanShowRewarded;
         _loading = true;
         IsResting = VitalityService.IsResting;
         _loading = false;
@@ -78,7 +80,6 @@ public partial class GardenViewModel : ObservableObject
                 AudioService.PlayComplete();
                 Watered?.Invoke();
                 ManaText = GamificationService.Mana.ToString();
-        LoadVitality();
                 LoadVitality();
                 break;
             case VitalityService.WaterResult.AlreadyFull:
@@ -89,6 +90,18 @@ public partial class GardenViewModel : ObservableObject
                     string.Format(AppStrings.WaterNotEnoughFormat, VitalityService.WaterCost), AppStrings.Ok);
                 break;
         }
+    }
+
+    // Günde bir kez: reklam izle, peri tozu harcamadan sula
+    [RelayCommand]
+    private async Task FreeWaterAsync()
+    {
+        if (await VitalityService.WaterFreeAsync())
+        {
+            AudioService.PlayComplete();
+            Watered?.Invoke();
+        }
+        LoadVitality();
     }
 
     [RelayCommand]

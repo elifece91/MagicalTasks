@@ -229,4 +229,41 @@ public static class SettingsService
         get => Preferences.Default.Get(nameof(AdRewardCount), 0);
         set => Preferences.Default.Set(nameof(AdRewardCount), value);
     }
+
+    // --- Günlük ödüller (RewardService yönetir) ---
+    public static string ChestDay
+    {
+        get => Preferences.Default.Get(nameof(ChestDay), string.Empty);
+        set => Preferences.Default.Set(nameof(ChestDay), value);
+    }
+
+    public static string ExtraChestDay
+    {
+        get => Preferences.Default.Get(nameof(ExtraChestDay), string.Empty);
+        set => Preferences.Default.Set(nameof(ExtraChestDay), value);
+    }
+
+    public static int LastChestReward
+    {
+        get => Preferences.Default.Get(nameof(LastChestReward), 0);
+        set => Preferences.Default.Set(nameof(LastChestReward), value);
+    }
+
+    public static string FirstBonusDay
+    {
+        get => Preferences.Default.Get(nameof(FirstBonusDay), string.Empty);
+        set => Preferences.Default.Set(nameof(FirstBonusDay), value);
+    }
+
+    public static string FirstBonusClosedDay
+    {
+        get => Preferences.Default.Get(nameof(FirstBonusClosedDay), string.Empty);
+        set => Preferences.Default.Set(nameof(FirstBonusClosedDay), value);
+    }
+
+    public static string FreeWaterDay
+    {
+        get => Preferences.Default.Get(nameof(FreeWaterDay), string.Empty);
+        set => Preferences.Default.Set(nameof(FreeWaterDay), value);
+    }
 }

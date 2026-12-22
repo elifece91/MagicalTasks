@@ -97,6 +97,76 @@ public partial class TodayViewModel : ObservableObject
         GardenText = VitalityService.NeedsCare
             ? $"{GardenService.CurrentStage.Name} · {VitalityService.MoodName}"
             : GardenService.CurrentStage.Name;
+        UpdateRewards();
+    }
+
+    // --- Günlük sandık ve ilk büyü bonusu ---
+    [ObservableProperty] private bool _chestVisible;
+    [ObservableProperty] private string _chestText = string.Empty;
+    [ObservableProperty] private string _chestButtonText = string.Empty;
+    [ObservableProperty] private bool _chestNeedsAd;
+    [ObservableProperty] private bool _chestButtonVisible;
+    [ObservableProperty] private bool _bonusVisible;
+    [ObservableProperty] private string _bonusText = string.Empty;
+
+    // Sayfa sandık açılınca ışıltı oynatsın diye
+    public event Action<int>? ChestOpened;
+
+    private void UpdateRewards()
+    {
+        ChestVisible = true;
+        if (RewardService.ChestReady)
+        {
+            ChestText = AppStrings.ChestReady;
+            ChestButtonText = AppStrings.ChestOpen;
+            ChestNeedsAd = false;
+            ChestButtonVisible = true;
+        }
+        else
+        {
+            int last = RewardService.LastChestReward;
+            ChestText = string.Format(RewardService.IsJackpot(last) ? AppStrings.ChestJackpotFormat : AppStrings.ChestGotFormat, last);
+            bool extra = RewardService.ExtraChestReady && AdService.CanShowRewarded;
+            ChestButtonText = AppStrings.ChestExtra;
+            ChestNeedsAd = true;
+            ChestButtonVisible = extra;
+            if (!extra && !RewardService.ExtraChestReady)
+                ChestText += "  ·  " + AppStrings.ChestComeBack;
+        }
+
+        BonusVisible = RewardService.DoubleOfferOpen && AdService.CanShowRewarded;
+        BonusText = string.Format(AppStrings.BonusFormat, RewardService.FirstTaskBonus);
+    }
+
+    [RelayCommand]
+    private async Task OpenChestAsync()
+    {
+        int amount = RewardService.ChestReady
+            ? RewardService.OpenChest()
+            : await RewardService.OpenExtraChestAsync();
+        if (amount <= 0) { UpdateRewards(); return; }
+
+        AudioService.PlayComplete();
+        ChestOpened?.Invoke(amount);
+        UpdateStats();
+    }
+
+    [RelayCommand]
+    private async Task DoubleBonusAsync()
+    {
+        if (await RewardService.DoubleFirstBonusAsync())
+        {
+            AudioService.PlayComplete();
+            ChestOpened?.Invoke(RewardService.FirstTaskBonus);
+        }
+        UpdateStats();
+    }
+
+    [RelayCommand]
+    private void CloseBonus()
+    {
+        RewardService.CloseDoubleOffer();
+        UpdateRewards();
     }
 
     [ObservableProperty]
