@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
              x:Class="ToDoListApp.Views.OnboardingPage"
              Shell.PresentationMode="ModalAnimated">
 
@@ -22,9 +23,11 @@
                     HorizontalOptions="End" BackgroundColor="Transparent" TextColor="{DynamicResource SoftText}" FontSize="16" />
 
             <!-- Adım içeriği -->
-            <VerticalStackLayout Grid.Row="1" x:Name="StepContent" VerticalOptions="Center" Spacing="20">
-                <Label x:Name="StepEmoji" FontSize="72" HorizontalOptions="Center" />
-                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="44" TextColor="{DynamicResource SoftText}"
+            <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="12">
+                <!-- Adım adım büyüyen ağaç: tohum, fidan, kadim ağaç -->
+                <controls:MagicTreeView x:Name="StepTree" HeightRequest="270" Growth="0.4" />
+                <VerticalStackLayout x:Name="StepContent" Spacing="16">
+                <Label x:Name="StepTitle" FontFamily="FantasyFont" FontSize="40" TextColor="{DynamicResource SoftText}"
                        HorizontalOptions="Center" HorizontalTextAlignment="Center">
                     <Label.Shadow>
                         <Shadow Brush="{StaticResource AccentBrush}" Offset="0,0" Radius="15" Opacity="1.0"/>
@@ -33,6 +36,7 @@
                 <Border BackgroundColor="{DynamicResource NightGlassMid}" StrokeThickness="2" Padding="20" StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
                     <Label x:Name="StepText" TextColor="White" FontSize="17" HorizontalTextAlignment="Center" LineHeight="1.2" />
                 </Border>
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <!-- Noktalar ve İleri butonu -->

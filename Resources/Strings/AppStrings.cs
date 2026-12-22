@@ -302,12 +302,15 @@ public static class AppStrings
     public static string Later => T("Later", "Sonra");
 
     // --- Tanıtım ---
-    public static string Onb1Title => T("Welcome to the enchanted forest", "Büyülü ormana hoş geldin");
-    public static string Onb1Text => T("Magical Tasks turns your to-do list into a little fairy tale.", "Magical Tasks yapılacaklar listeni küçük bir masala dönüştürür.");
-    public static string Onb2Title => T("Organize your days", "Günlerini düzenle");
-    public static string Onb2Text => T("See everything for today in one place. Daily routines renew every morning. Tick tasks off to collect Fairy Dust ✨ and keep your streak alive 🔥", "Bugün yapacağın her şey tek ekranda. Günlük rutinlerin her sabah yenilenir. Tamamladıkça Peri Tozu topla ✨ ve serini bozma 🔥");
-    public static string Onb3Title => T("Your spellbook", "Büyü kitabın");
-    public static string Onb3Text => T("Keep your notes and secrets in your spellbook. The fairies can remind you of your tasks every day.", "Notlarını ve sırlarını büyü kitabında sakla. Periler her gün görevlerini sana hatırlatabilir.");
+    public static string Onb1Title => T("This seed is yours", "Bu tohum senin");
+    public static string Onb1Text => T("Deep in the enchanted forest, a tiny seed has been waiting for you. Magical Tasks turns your to-do list into a little fairy tale.",
+        "Büyülü ormanın derinliklerinde minik bir tohum seni bekliyordu. Magical Tasks yapılacaklar listeni küçük bir masala dönüştürür.");
+    public static string Onb2Title => T("Your tasks make it grow", "Görevlerin onu büyütür");
+    public static string Onb2Text => T("Every task you finish grows your tree and earns Fairy Dust. Daily routines renew every morning, and your notes live in your spellbook.",
+        "Bitirdiğin her görev ağacını büyütür ve sana Peri Tozu kazandırır. Günlük rutinlerin her sabah yenilenir, notların da büyü kitabında saklanır.");
+    public static string Onb3Title => T("Take care of it", "Ona iyi bak");
+    public static string Onb3Text => T("On days without tasks your tree fades a little. Keep your streak, raise your tree to its highest form and grow your own Fairy Forest.",
+        "Görev yapmadığın günlerde ağacın biraz solar. Serini koru, ağacını en yüce hâline ulaştır ve kendi Peri Ormanı'nı büyüt.");
     public static string Next => T("Next", "İleri");
     public static string Skip => T("Skip", "Geç");
     public static string Begin => T("Start the magic ✨", "Büyü başlasın ✨");

@@ -6,11 +6,12 @@ namespace ToDoListApp.Views;
 // İlk açılışta gösterilen 3 adımlı tanıtım
 public partial class OnboardingPage : ContentPage
 {
-    private readonly (string Emoji, string Title, string Text)[] _steps =
+    // Her adımda ağaç biraz daha büyür: tohum, çiçekli ağaç, peri ağacı
+    private readonly (double Growth, string Title, string Text)[] _steps =
     {
-        ("🧚", AppStrings.Onb1Title, AppStrings.Onb1Text),
-        ("📜", AppStrings.Onb2Title, AppStrings.Onb2Text),
-        ("🔮", AppStrings.Onb3Title, AppStrings.Onb3Text),
+        (0.6, AppStrings.Onb1Title, AppStrings.Onb1Text),
+        (4.2, AppStrings.Onb2Title, AppStrings.Onb2Text),
+        (6.0, AppStrings.Onb3Title, AppStrings.Onb3Text),
     };
 
     private int _index;
@@ -30,7 +31,7 @@ public partial class OnboardingPage : ContentPage
         if (animate)
             await StepContent.FadeToAsync(0, 150);
 
-        StepEmoji.Text = step.Emoji;
+        StepTree.Growth = step.Growth;
         StepTitle.Text = step.Title;
         StepText.Text = step.Text;
 
