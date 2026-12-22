@@ -156,18 +156,37 @@ public static class GardenService
 
         if (!IsOwned(theme))
         {
-            if (GamificationService.Mana < theme.Cost)
+            bool afford = GamificationService.Mana >= theme.Cost;
+            bool isTrial = ThemeService.Trial?.Key == theme.Key;
+            bool canTry = !isTrial && AdService.CanShowRewarded;
+
+            // Satın al ya da reklam izleyip 24 saat dene
+            var buyText = afford
+                ? string.Format(AppStrings.ShopBuyFormat, theme.Cost)
+                : string.Format(AppStrings.ShopNeedFormat, theme.Cost - GamificationService.Mana);
+            var options = new List<string> { buyText };
+            if (canTry) options.Add(AppStrings.ShopTrial);
+
+            var choice = await page.DisplayActionSheetAsync(theme.Name, AppStrings.Cancel, null, options.ToArray());
+            if (choice == AppStrings.ShopTrial)
+            {
+                if (await AdService.ShowRewardedAsync(AdService.PlacementThemeTrial))
+                {
+                    AudioService.PlayComplete();
+                    ThemeService.StartTrial(theme);
+                }
+                return;
+            }
+            if (choice != buyText)
+                return;
+            if (!afford)
             {
                 await page.DisplayAlertAsync(theme.Name,
                     string.Format(AppStrings.ShopNotEnoughFormat, theme.Cost, theme.Cost - GamificationService.Mana),
                     AppStrings.Ok);
                 return;
             }
-
-            bool buy = await page.DisplayAlertAsync(theme.Name,
-                string.Format(AppStrings.ShopConfirmFormat, theme.Cost),
-                AppStrings.ShopBuy, AppStrings.Cancel);
-            if (!buy || !TryBuy(theme))
+            if (!TryBuy(theme))
                 return;
             AudioService.PlayComplete();
         }

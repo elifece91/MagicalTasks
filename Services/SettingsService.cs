@@ -299,4 +299,17 @@ public static class SettingsService
             .Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
         set => Preferences.Default.Set(nameof(UnlockedSpecies), string.Join(",", value));
     }
+
+    // --- Reklamla tema denemesi (ThemeService yönetir) ---
+    public static string TrialThemeKey
+    {
+        get => Preferences.Default.Get(nameof(TrialThemeKey), string.Empty);
+        set => Preferences.Default.Set(nameof(TrialThemeKey), value);
+    }
+
+    public static long TrialThemeUntil
+    {
+        get => Preferences.Default.Get(nameof(TrialThemeUntil), 0L);
+        set => Preferences.Default.Set(nameof(TrialThemeUntil), value);
+    }
 }

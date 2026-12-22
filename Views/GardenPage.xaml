@@ -225,7 +225,7 @@
                                             </Border>
                                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
                                                 <Label Text="{Binding Name}" TextColor="White" FontSize="16" FontAttributes="Bold" />
-                                                <Label Text="{Binding StatusText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" IsVisible="{Binding IsOwned}" />
+                                                <Label Text="{Binding StatusText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" IsVisible="{Binding ShowStatus}" />
                                             </VerticalStackLayout>
                                             <Border Grid.Column="2" IsVisible="{Binding IsLocked}" BackgroundColor="{DynamicResource Accent}"
                                                     StrokeShape="RoundRectangle 14" StrokeThickness="0" Padding="10,5" VerticalOptions="Center">

@@ -37,6 +37,7 @@ public partial class App : Application
 		window.Resumed += async (_, _) =>
 		{
 			await AudioService.StartAmbientAsync();
+			ThemeService.CheckTrialExpired(); // Tema denemesi bittiyse eski temaya dön
 			AppEvents.RaiseResumed(); // Gün değişmiş olabilir: listeler yenilensin
 		};
 

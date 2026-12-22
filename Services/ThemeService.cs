@@ -26,15 +26,56 @@ public static class ThemeService
 
     public static event Action? ThemeChanged;
 
-    public static MagicTheme Current =>
+    public static MagicTheme Saved =>
         Themes.FirstOrDefault(t => t.Key == SettingsService.ThemeKey) ?? Themes[0];
+
+    // Reklamla açılan 24 saatlik tema denemesi
+    public static TimeSpan TrialLength { get; } = TimeSpan.FromHours(24);
+
+    public static MagicTheme? Trial
+    {
+        get
+        {
+            var key = SettingsService.TrialThemeKey;
+            if (string.IsNullOrEmpty(key) || DateTime.Now.Ticks >= SettingsService.TrialThemeUntil) return null;
+            var t = Themes.FirstOrDefault(x => x.Key == key);
+            return t is null || SettingsService.UnlockedThemes.Contains(t.Key) ? null : t;
+        }
+    }
+
+    public static TimeSpan TrialLeft => Trial is null ? TimeSpan.Zero
+        : TimeSpan.FromTicks(SettingsService.TrialThemeUntil - DateTime.Now.Ticks);
+
+    public static MagicTheme Current => Trial ?? Saved;
+
+    private static string? _appliedKey;
 
     // Uygulama açılırken (sayfalar oluşmadan önce) çağrılır
     public static void ApplySaved() => Apply(Current);
 
+    // Uygulamaya dönülünce: deneme süresi bittiyse eski temaya dön
+    public static void CheckTrialExpired()
+    {
+        if (_appliedKey != null && _appliedKey != Current.Key)
+        {
+            Apply(Current);
+            ThemeChanged?.Invoke();
+        }
+    }
+
+    public static void StartTrial(MagicTheme theme)
+    {
+        SettingsService.TrialThemeKey = theme.Key;
+        SettingsService.TrialThemeUntil = DateTime.Now.Add(TrialLength).Ticks;
+        Apply(theme);
+        ThemeChanged?.Invoke();
+    }
+
     public static void Select(MagicTheme theme)
     {
-        if (theme.Key == SettingsService.ThemeKey)
+        bool hadTrial = Trial != null;
+        SettingsService.TrialThemeKey = string.Empty;
+        if (theme.Key == SettingsService.ThemeKey && !hadTrial)
             return;
         SettingsService.ThemeKey = theme.Key;
         Apply(theme);
@@ -46,6 +87,7 @@ public static class ThemeService
         var res = Application.Current?.Resources;
         if (res is null)
             return;
+        _appliedKey = theme.Key;
 
         var accent = theme.AccentColor;
         var highlight = theme.HighlightColor;

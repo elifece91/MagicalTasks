@@ -376,4 +376,10 @@ public static class AppStrings
     public static string DecorDesc => T("Decorate around your tree. Tap one you own to show or hide it.", "Ağacının çevresini süsle. Sahip olduğun bir süse dokunarak göster ya da kaldır.");
     public static string DecorShown => T("In your garden · tap to hide", "Bahçende · kaldırmak için dokun");
     public static string DecorHidden => T("Put away · tap to show", "Kaldırıldı · göstermek için dokun");
+
+    // --- Tema denemesi ---
+    public static string ShopBuyFormat => T("Unlock for {0} Fairy Dust", "{0} Peri Tozu ile aç");
+    public static string ShopNeedFormat => T("Unlock (you need {0} more)", "Aç ({0} Peri Tozu daha gerekli)");
+    public static string ShopTrial => T("Watch an ad · try for 24 hours", "Reklam izle · 24 saat dene");
+    public static string ShopTrialLeftFormat => T("Trying · {0} h left", "Deneniyor · {0} saat kaldı");
 }
