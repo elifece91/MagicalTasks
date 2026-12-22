@@ -397,4 +397,11 @@ public static class AppStrings
     public static string QuestsDaysLeftFormat => T("{0} days left", "{0} gün kaldı");
     public static string QuestClaim => T("Claim", "Topla");
     public static string QuestClaimed => T("Claimed", "Toplandı");
+
+    // --- Büyülü atmosfer (arka plan efektleri) ---
+    public static string EffectsTitle => T("Magic Atmosphere", "Büyülü Atmosfer");
+    public static string EffectsDesc => T("Choose what drifts behind every screen.", "Her ekranın arkasında neyin süzüleceğini seç.");
+    public static string EffectInUse => T("In use", "Kullanılıyor");
+    public static string EffectsSetting => T("Background effects", "Arka plan efektleri");
+    public static string EffectsSettingDesc => T("Fireflies and other magic drifting behind the screens", "Ekranların arkasında süzülen ateşböcekleri ve diğer büyüler");
 }

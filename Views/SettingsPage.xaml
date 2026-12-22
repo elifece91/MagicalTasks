@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
              xmlns:models="clr-namespace:ToDoListApp.Models"
@@ -51,6 +52,7 @@
     <Grid>
         <Image Source="fantasy_library.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
         <BoxView BackgroundColor="{DynamicResource NightGlassMid}" HorizontalOptions="Fill" VerticalOptions="Fill" />
+        <controls:AmbientEffectsView />
 
         <Grid RowDefinitions="Auto, *">
             <!-- Başlık -->
@@ -111,6 +113,15 @@
                         <Grid ColumnDefinitions="*, Auto">
                             <HorizontalStackLayout><Label Text="{x:Static icons:Icons.MusicOn}" Style="{StaticResource SettingIcon}" /><Label Text="{x:Static res:AppStrings.SoundEffects}" Style="{StaticResource SettingTitle}" /></HorizontalStackLayout>
                             <Switch Grid.Column="1" IsToggled="{Binding SoundEffectsEnabled}" Style="{StaticResource MagicSwitch}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Arka plan efektleri -->
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                            <HorizontalStackLayout><Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource SettingIcon}" /><Label Text="{x:Static res:AppStrings.EffectsSetting}" Style="{StaticResource SettingTitle}" /></HorizontalStackLayout>
+                            <Label Grid.Row="1" Text="{x:Static res:AppStrings.EffectsSettingDesc}" Style="{StaticResource SettingDesc}" />
+                            <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding EffectsEnabled}" Style="{StaticResource MagicSwitch}" />
                         </Grid>
                     </Border>
 

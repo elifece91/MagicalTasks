@@ -13,6 +13,7 @@
         <!-- Büyücü Masası Arka Planı -->
         <Image Source="fantasy_desk.jpg" Aspect="AspectFill" />
         <BoxView Color="#55000015" />
+        <controls:AmbientEffectsView />
 
         <Grid RowDefinitions="Auto, Auto, Auto, *, Auto">
 

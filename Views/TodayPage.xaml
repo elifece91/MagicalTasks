@@ -13,6 +13,7 @@
         <!-- Büyülü orman arka planı + okunabilirlik için alt tarafa doğru koyulaşan karartma -->
         <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
         <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+        <controls:AmbientEffectsView />
 
         <Grid RowDefinitions="Auto, Auto, *, Auto">
 

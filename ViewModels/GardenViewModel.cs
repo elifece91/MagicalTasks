@@ -62,6 +62,7 @@ public partial class GardenViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<QuestItem> _questItems = [];
     [ObservableProperty] private string _questDaysText = string.Empty;
     [ObservableProperty] private IReadOnlyList<DecorationOption> _decorItems = [];
+    [ObservableProperty] private IReadOnlyList<EffectOption> _effectItems = [];
     [ObservableProperty] private string _forestText = string.Empty;
     [ObservableProperty] private bool _starSeedReady;
     public string WaterText { get; } = string.Format(AppStrings.WaterButtonFormat, VitalityService.WaterCost);
@@ -153,6 +154,14 @@ public partial class GardenViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task PickEffectAsync(EffectOption option)
+    {
+        if (option == null) return;
+        await EffectService.PickAsync(option.Effect);
+        Load();
+    }
+
+    [RelayCommand]
     private async Task PickDecorAsync(DecorationOption option)
     {
         if (option == null) return;
@@ -207,6 +216,7 @@ public partial class GardenViewModel : ObservableObject
         QuestItems = QuestService.ThisWeek.Select(q => new QuestItem(q)).ToList();
         QuestDaysText = string.Format(AppStrings.QuestsDaysLeftFormat, QuestService.DaysLeft);
         DecorItems = DecorationService.Options();
+        EffectItems = EffectService.Options();
         int forest = ForestService.Trees.Count;
         ForestText = forest > 0 ? string.Format(AppStrings.ForestCardFormat, forest) : AppStrings.ForestCardEmpty;
         StarSeedReady = ForestService.StarSeedReady;

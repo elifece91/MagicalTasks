@@ -6,6 +6,7 @@
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
              xmlns:models="clr-namespace:ToDoListApp.Models"
              xmlns:controls="clr-namespace:ToDoListApp.Controls"
+             xmlns:services="clr-namespace:ToDoListApp.Services"
              x:Class="ToDoListApp.Views.GardenPage"
              x:DataType="viewmodels:GardenViewModel"
              BackgroundColor="{DynamicResource NightDeep}"
@@ -33,6 +34,7 @@
     <Grid>
         <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
         <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+        <controls:AmbientEffectsView />
 
         <ScrollView>
             <VerticalStackLayout Padding="16,20,16,28" Spacing="14">
@@ -234,6 +236,54 @@
                                             </Border>
                                             <Label Grid.Column="2" Text="{x:Static icons:Icons.Check}" Style="{StaticResource IconLabel}" FontSize="22"
                                                    TextColor="{DynamicResource Highlight}" IsVisible="{Binding IsShown}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Büyülü atmosfer -->
+                <Border Style="{StaticResource GlassCard}" BackgroundColor="{DynamicResource NightGlassMid}" Padding="16,14">
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource StatIcon}" FontSize="22" />
+                            <Label Text="{x:Static res:AppStrings.EffectsTitle}" Style="{StaticResource BlockTitle}" />
+                        </HorizontalStackLayout>
+                        <Label Text="{x:Static res:AppStrings.EffectsDesc}" TextColor="{DynamicResource SoftText}" FontSize="13" />
+
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding EffectItems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="services:EffectOption">
+                                    <Border Style="{StaticResource GlassCard}" StrokeThickness="1" Padding="10,8">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:GardenViewModel}}, Path=PickEffectCommand}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                            <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22" StrokeThickness="0"
+                                                    BackgroundColor="{DynamicResource AccentFaint}">
+                                                <Grid>
+                                                    <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="22" TextColor="{DynamicResource Highlight}"
+                                                           HorizontalOptions="Center" VerticalOptions="Center" Opacity="{Binding IconOpacity}" />
+                                                    <Label Text="{x:Static icons:Icons.Lock}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="White"
+                                                           HorizontalOptions="End" VerticalOptions="End" IsVisible="{Binding IsLocked}" />
+                                                </Grid>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Text="{Binding Name}" TextColor="White" FontSize="16" FontAttributes="Bold" />
+                                                <Label Text="{Binding Description}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" IsVisible="{Binding IsLocked}" />
+                                                <Label Text="{Binding StatusText}" TextColor="{DynamicResource SoftTextDim}" FontSize="12" IsVisible="{Binding IsOwned}" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="2" IsVisible="{Binding IsLocked}" BackgroundColor="{DynamicResource Accent}"
+                                                    StrokeShape="RoundRectangle 14" StrokeThickness="0" Padding="10,5" VerticalOptions="Center">
+                                                <HorizontalStackLayout Spacing="3">
+                                                    <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="White" />
+                                                    <Label Text="{Binding CostText}" TextColor="White" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                            <Label Grid.Column="2" Text="{x:Static icons:Icons.Check}" Style="{StaticResource IconLabel}" FontSize="22"
+                                                   TextColor="{DynamicResource Highlight}" IsVisible="{Binding IsSelected}" VerticalOptions="Center" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

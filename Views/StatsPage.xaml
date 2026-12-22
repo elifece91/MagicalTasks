@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ToDoListApp.Controls"
              xmlns:res="clr-namespace:ToDoListApp.Resources.Strings"
              xmlns:icons="clr-namespace:ToDoListApp.Resources"
              xmlns:viewmodels="clr-namespace:ToDoListApp.ViewModels"
@@ -42,6 +43,7 @@
     <Grid>
         <Image Source="fantasy_bg.jpg" Aspect="AspectFill" />
         <BoxView Background="{StaticResource NightOverlayBrush}" Color="Transparent" />
+        <controls:AmbientEffectsView />
 
         <ScrollView>
             <VerticalStackLayout Padding="16,12,16,28" Spacing="14">

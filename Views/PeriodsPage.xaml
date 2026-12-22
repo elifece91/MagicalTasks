@@ -50,6 +50,7 @@
         <!-- Büyücü Masası Arka Planı -->
         <Image Source="fantasy_desk.jpg" Aspect="AspectFill" />
         <BoxView Color="{DynamicResource NightGlassMid}" />
+        <controls:AmbientEffectsView />
 
         <Grid RowDefinitions="Auto, Auto, *" Padding="16,0">
             <Label Text="{x:Static res:AppStrings.TaskPeriods}" TextColor="{DynamicResource Highlight}" FontFamily="FantasyFont"

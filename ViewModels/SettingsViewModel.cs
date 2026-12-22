@@ -25,6 +25,9 @@ public partial class SettingsViewModel : ObservableObject
     private double _ambientVolume;
 
     [ObservableProperty]
+    private bool _effectsEnabled;
+
+    [ObservableProperty]
     private bool _dailyReminderEnabled;
 
     [ObservableProperty]
@@ -55,6 +58,7 @@ public partial class SettingsViewModel : ObservableObject
         SoundEffectsEnabled = SettingsService.SoundEffectsEnabled;
         AmbientEnabled = SettingsService.AmbientEnabled;
         AmbientVolume = SettingsService.AmbientVolume;
+        EffectsEnabled = EffectService.Enabled;
         LoadAmbientOptions();
         DailyReminderEnabled = SettingsService.DailyReminderEnabled;
         DailyReminderTime = SettingsService.DailyReminderTime;
@@ -92,6 +96,12 @@ public partial class SettingsViewModel : ObservableObject
             AmbientEnabled = true; // ses seçilince çalmaya başlasın
         await AudioService.ChangeAmbientAsync(option.Sound.Key);
         LoadAmbientOptions();
+    }
+
+    partial void OnEffectsEnabledChanged(bool value)
+    {
+        if (_isLoading) return;
+        EffectService.Enabled = value;
     }
 
     partial void OnAmbientVolumeChanged(double value)
