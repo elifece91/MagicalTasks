@@ -879,19 +879,19 @@ internal sealed class MagicTreeDrawable : IDrawable
 
     private void DrawCompanion(ICanvas canvas, float ox, float oy, float orbit, float restX, float groundY, float v, float t)
     {
-        var fairy = FairyService.Get(FairyKey);
-        float fx, fy;
+        float size = ReferenceHeight * 0.2f;
         if (v >= 0.15f && !Resting)
         {
-            fx = ox + MathF.Cos(t * 0.6f) * orbit * 1.15f;
-            fy = oy + MathF.Sin(t * 1.2f) * orbit * 0.45f;
+            float fx = ox + MathF.Cos(t * 0.6f) * orbit * 1.15f;
+            float fy = oy + MathF.Sin(t * 1.2f) * orbit * 0.45f;
+            // Hareket yönüne bakar: x hızı -sin(0.6t)
+            FairySprite.Draw(canvas, FairyKey, fx, fy, size, t, -MathF.Sin(t * 0.6f) > 0);
         }
         else
         {
-            fx = restX;
-            fy = groundY - 14 + MathF.Sin(t * 0.8f) * 2f;
+            // Ağaç kuruyunca peri dibinde yavaşça kanat çırparak bekler
+            FairySprite.Draw(canvas, FairyKey, restX, groundY - size * 0.45f + MathF.Sin(t * 0.8f) * 2f, size * 0.85f, t, false, 0.35f);
         }
-        DrawFairy(canvas, fx, fy, t, fairy.BodyColor, fairy.GlowColor);
     }
 
     internal static void DrawFairy(ICanvas canvas, float x, float y, float t, Color accent, Color highlight)

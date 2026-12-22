@@ -33,8 +33,8 @@ public class FairyView : GraphicsView
         Drawable = _drawable;
         BackgroundColor = Colors.Transparent;
         InputTransparent = true;
-        Loaded += (_, _) => Start();
-        Unloaded += (_, _) => Stop();
+        Loaded += (_, _) => { FairySprite.ImageLoaded += Invalidate; Start(); };
+        Unloaded += (_, _) => { FairySprite.ImageLoaded -= Invalidate; Stop(); };
     }
 
     private void Start()
@@ -63,15 +63,8 @@ public class FairyView : GraphicsView
 
         public void Draw(ICanvas canvas, RectF rect)
         {
-            var f = FairyService.Get(Key);
-            float scale = Math.Min(rect.Width, rect.Height) / 48f;
-            canvas.SaveState();
-            canvas.Translate(rect.Center.X, rect.Center.Y + 4 * scale);
-            canvas.Scale(scale, scale);
-            float bob = MathF.Sin(Time * 2.2f) * 3f;
-            float drift = MathF.Sin(Time * 0.9f) * 2f;
-            MagicTreeDrawable.DrawFairy(canvas, drift, bob, Time, f.BodyColor, f.GlowColor);
-            canvas.RestoreState();
+            float bob = MathF.Sin(Time * 2.2f) * rect.Height * 0.04f;
+            FairySprite.Draw(canvas, Key, rect.Center.X, rect.Center.Y + bob, rect.Height * 0.86f, Time, true);
         }
     }
 }

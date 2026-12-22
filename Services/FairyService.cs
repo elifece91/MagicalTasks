@@ -36,9 +36,9 @@ public static class FairyService
     [
         new("lumi", "Lumi", "Lumi", "Fairy of Light", "Işık Perisi", "#FFE38A", "#FFF6CF"),
         new("nilu", "Nilu", "Nilu", "Fairy of Water", "Su Perisi", "#6FD3FF", "#D4F4FF"),
-        new("ember", "Ember", "Köz", "Fairy of Fire", "Ateş Perisi", "#FF8A4C", "#FFD9B0"),
+        new("ember", "Ember", "Ember", "Fairy of Fire", "Ateş Perisi", "#FF8A4C", "#FFD9B0"),
         new("flora", "Flora", "Flora", "Fairy of Blossoms", "Çiçek Perisi", "#8EE59C", "#E2FFD6"),
-        new("selene", "Selene", "Selene", "Fairy of the Moon", "Ay Perisi", "#C2B3FF", "#F0ECFF"),
+        new("selene", "Luna", "Luna", "Fairy of the Moon", "Ay Perisi", "#C2B3FF", "#F0ECFF"),
     ];
 
     // Dostluk seviyesi için gereken birlikte geçen gün (görev yapılan gün) sayıları
@@ -66,7 +66,7 @@ public static class FairyService
 
     public static bool IsActive(string key) => ActiveKey == key;
 
-    // Tamamlanan haftalık görevlerin toplamı (Selene için)
+    // Tamamlanan haftalık görevlerin toplamı (Luna için)
     public static int QuestsClaimedTotal
     {
         get => Preferences.Default.Get("QuestsClaimedTotal", 0);
@@ -138,7 +138,7 @@ public static class FairyService
     // Nilu: sulama daha ucuz
     public static int WaterDiscount => ActiveLevel("nilu") is var l and > 0 ? 2 + 2 * l : 0;
 
-    // Köz: ayda bir ücretsiz seri kalkanı, ayrıca kurtarma peri tozu indirimi
+    // Ember: ayda bir ücretsiz seri kalkanı, ayrıca kurtarma peri tozu indirimi
     public static int RescueDiscount => ActiveLevel("ember") * 10;
     public static bool FreeShieldReady => ActiveLevel("ember") > 0 && Preferences.Default.Get("EmberShieldMonth", string.Empty) != Month;
     public static void UseFreeShield() => Preferences.Default.Set("EmberShieldMonth", Month);
@@ -147,7 +147,7 @@ public static class FairyService
     public static int GrowthBonus => ActiveLevel("flora") > 0 ? 1 : 0;
     public static int DecayReduction => ActiveLevel("flora") * 2;
 
-    // Selene: sandıktan seviye başına %10 fazla peri tozu
+    // Luna: sandıktan seviye başına %10 fazla peri tozu
     public static int ChestBonus(int amount) => ActiveLevel("selene") is var l and > 0 ? (int)Math.Ceiling(amount * l * 0.10) : 0;
 
     public static string PerkText(string key, int level) => key switch

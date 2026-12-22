@@ -50,7 +50,7 @@ public static class StreakRescueService
 
     public static void Decline() => SettingsService.RescueDeclinedDay = Today;
 
-    // Köz yanındaysa indirim, ayda bir de ücretsiz kalkan
+    // Ember yanındaysa indirim, ayda bir de ücretsiz kalkan
     public static int CurrentCost => FairyService.FreeShieldReady ? 0 : Math.Max(0, DustCost - FairyService.RescueDiscount);
 
     public static bool CanAffordDust => GamificationService.Mana >= CurrentCost;

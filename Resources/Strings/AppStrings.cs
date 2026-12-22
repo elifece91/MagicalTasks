@@ -419,7 +419,7 @@ public static class AppStrings
     public static string FairyPerkEmber => T("1 free streak shield a month, rescue {0} dust cheaper", "Ayda 1 ücretsiz seri kalkanı, kurtarma {0} toz ucuz");
     public static string FairyPerkFlora => T("Tree grows +1 a day, thirst slows by {0}", "Ağaç günde +1 büyür, susuzluk {0} yavaşlar");
     public static string FairyPerkSelene => T("Chests give {0}% more dust", "Sandıklar %{0} fazla peri tozu verir");
-    public static string RescueFreeShield => T("Use Ember's free shield", "Köz'ün ücretsiz kalkanını kullan");
+    public static string RescueFreeShield => T("Use Ember's free shield", "Ember'in ücretsiz kalkanını kullan");
 
     // --- Işıltılı ve mevsimlik ağaçlar ---
     public static string SeasonalLeftFormat => T("This month only · {0} days left", "Bu aya özel · {0} gün kaldı");
