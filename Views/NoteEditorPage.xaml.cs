@@ -31,11 +31,27 @@ public partial class NoteEditorPage : ContentPage
                 await BlockScroll.ScrollToAsync(el, ScrollToPosition.MakeVisible, true);
             }
         });
+        // Kâğıt kısa notta da ekranı doldursun
+        BlockScroll.SizeChanged += (_, _) => PaperSheet.MinimumHeightRequest = BlockScroll.Height;
+        ApplyPaper(viewModel.PaperKey);
         viewModel.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(NoteEditorViewModel.PaperKey))
+                ApplyPaper(viewModel.PaperKey);
             if (e.PropertyName == nameof(NoteEditorViewModel.IsRecording) && viewModel.IsRecording)
                 _ = PulseRecDotAsync();
         };
+    }
+
+    private void ApplyPaper(string key)
+    {
+        bool plain = string.IsNullOrEmpty(key);
+        PaperBack.IsVisible = PaperLines.IsVisible = !plain;
+        if (plain) return;
+        PaperBack.Drawable = new Controls.PaperDrawable(key, Controls.PaperDrawable.Layer.Back);
+        PaperLines.Drawable = new Controls.PaperDrawable(key, Controls.PaperDrawable.Layer.Lines);
+        PaperBack.Invalidate();
+        PaperLines.Invalidate();
     }
 
     protected override void OnAppearing()

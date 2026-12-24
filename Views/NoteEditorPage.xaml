@@ -20,7 +20,7 @@
                     <CheckBox IsVisible="{Binding IsCheck}" IsChecked="{Binding IsChecked}" Color="{DynamicResource Highlight}"
                               Margin="-6,0,-4,0" />
                 </Grid>
-                <Editor Grid.Column="1" Text="{Binding Text}" AutoSize="TextChanges"
+                <Editor Grid.Column="1" Text="{Binding Text}" AutoSize="TextChanges" FontFamily="{Binding FontFamily}"
                         FontSize="{Binding FontSize}" FontAttributes="{Binding FontAttr}" Opacity="{Binding TextOpacity}"
                         Placeholder="{Binding Placeholder}" PlaceholderColor="{DynamicResource SoftTextDim}"
                         TextColor="White" BackgroundColor="Transparent"
@@ -137,6 +137,36 @@
                             <Label Text="{x:Static icons:Icons.ExpandMore}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="{DynamicResource SoftTextDim}" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1.5" Stroke="{DynamicResource MagicStrokeBrush}" Padding="10,6"
+                            BackgroundColor="{DynamicResource NightGlassMid}" VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TogglePanelCommand}" CommandParameter="paper" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="5">
+                            <Label Text="{x:Static icons:Icons.Texture}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                            <Label Text="{Binding PaperText}" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1.5" Stroke="{DynamicResource MagicStrokeBrush}" Padding="10,6"
+                            BackgroundColor="{DynamicResource NightGlassMid}" VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TogglePanelCommand}" CommandParameter="font" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="5">
+                            <Label Text="{x:Static icons:Icons.FontDownload}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                            <Label Text="{Binding FontText}" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1.5" Stroke="{DynamicResource MagicStrokeBrush}" Padding="10,6"
+                            BackgroundColor="{DynamicResource NightGlassMid}" VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenReminderCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="5">
+                            <Label Text="{x:Static icons:Icons.Alarm}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                            <Label Text="{Binding ReminderText}" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
                     <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding ColorOptions}" VerticalOptions="Center">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:NoteColorOption">
@@ -161,19 +191,120 @@
 
             <!-- Parşömen: başlık + bloklar -->
             <Grid Grid.Row="2">
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="Transparent">
+                    <GraphicsView x:Name="PaperBack" InputTransparent="True" />
+                </Border>
                 <Border BackgroundColor="{Binding TintColor}" StrokeThickness="0" StrokeShape="RoundRectangle 20" />
-                <Border BackgroundColor="#55000015" StrokeThickness="2" Padding="14,8" StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
+                <Border BackgroundColor="{Binding GlassColor}" StrokeThickness="2" Padding="14,8" StrokeShape="RoundRectangle 20" Stroke="{DynamicResource MagicStrokeBrush}">
                     <ScrollView x:Name="BlockScroll">
+                        <Grid x:Name="PaperSheet">
+                        <GraphicsView x:Name="PaperLines" InputTransparent="True" />
                         <VerticalStackLayout x:Name="BlockColumn" Spacing="0" Padding="0,0,0,40">
-                            <Entry Text="{Binding Title}" Placeholder="{x:Static res:AppStrings.NoteTitlePlaceholder}" PlaceholderColor="{DynamicResource SoftText}"
-                                   TextColor="White" FontAttributes="Bold" FontSize="22" BackgroundColor="Transparent" />
+                            <Entry ClassId="Plain" Text="{Binding Title}" Placeholder="{x:Static res:AppStrings.NoteTitlePlaceholder}" PlaceholderColor="{DynamicResource SoftText}"
+                                   FontFamily="{Binding NoteFontFamily}" FontSize="{Binding TitleFontSize}"
+                                   TextColor="White" FontAttributes="Bold" BackgroundColor="Transparent" />
                             <BoxView HeightRequest="1" Color="{DynamicResource AccentFaint}" Margin="0,4,0,6" />
                             <VerticalStackLayout x:Name="BlockStack" BindableLayout.ItemsSource="{Binding Blocks}"
                                                  BindableLayout.ItemTemplateSelector="{StaticResource BlockSelector}" />
                         </VerticalStackLayout>
+                        </Grid>
                     </ScrollView>
                 </Border>
             </Grid>
+
+            <!-- Parşömen / yazı tipi seçici -->
+            <Border Grid.Row="3" IsVisible="{Binding IsStylePanelOpen}" Margin="0,8,0,0" Padding="12,8,12,10" StrokeShape="RoundRectangle 20"
+                    StrokeThickness="1.5" Stroke="{DynamicResource MagicStrokeBrush}" BackgroundColor="#EE120F2A">
+                <Grid RowDefinitions="Auto, Auto" RowSpacing="6">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="{x:Static res:AppStrings.PaperPanelTitle}" IsVisible="{Binding IsPaperPanelOpen}" TextColor="{DynamicResource Highlight}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Label Text="{x:Static res:AppStrings.FontPanelTitle}" IsVisible="{Binding IsFontPanelOpen}" TextColor="{DynamicResource Highlight}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{x:Static icons:Icons.Close}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="{DynamicResource SoftText}" Padding="8,2">
+                            <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding ClosePanelCommand}" /></Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding IsPaperPanelOpen}">
+                        <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding PaperOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:NoteStyleOption">
+                                    <VerticalStackLayout Spacing="3" WidthRequest="70">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NoteEditorViewModel}}, Path=PickPaperCommand}" CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+                                        <Grid WidthRequest="64" HeightRequest="84" HorizontalOptions="Center">
+                                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="{DynamicResource SoftTextDim}" BackgroundColor="Transparent">
+                                                <GraphicsView Drawable="{Binding Preview}" InputTransparent="True" />
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="2.5" Stroke="{DynamicResource Highlight}" BackgroundColor="Transparent" IsVisible="{Binding IsSelected}" />
+                                            <Border IsVisible="{Binding IsLocked}" BackgroundColor="#AA000015" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="6,2"
+                                                    HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,6">
+                                                <HorizontalStackLayout Spacing="2">
+                                                    <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="12" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                    <Label Text="{Binding CostText}" TextColor="White" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Name}" TextColor="{DynamicResource SoftText}" FontSize="11" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                    <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding IsFontPanelOpen}">
+                        <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding FontOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:NoteStyleOption">
+                                    <VerticalStackLayout Spacing="3" WidthRequest="76">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NoteEditorViewModel}}, Path=PickFontCommand}" CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+                                        <Grid WidthRequest="70" HeightRequest="60" HorizontalOptions="Center">
+                                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="{DynamicResource SoftTextDim}" BackgroundColor="{DynamicResource NightGlassMid}">
+                                                <Label Text="{x:Static res:AppStrings.FontPreviewText}" FontFamily="{Binding FontFamily}" FontSize="{Binding PreviewSize}"
+                                                       TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="2.5" Stroke="{DynamicResource Highlight}" BackgroundColor="Transparent" IsVisible="{Binding IsSelected}" />
+                                            <Border IsVisible="{Binding IsLocked}" BackgroundColor="#AA000015" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="6,1"
+                                                    HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,4">
+                                                <HorizontalStackLayout Spacing="2">
+                                                    <Label Text="{x:Static icons:Icons.Sparkle}" Style="{StaticResource IconLabel}" FontSize="11" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                                    <Label Text="{Binding CostText}" TextColor="White" FontSize="10" FontAttributes="Bold" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Name}" TextColor="{DynamicResource SoftText}" FontSize="11" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </Grid>
+            </Border>
+
+            <!-- Hatırlatıcı -->
+            <Border Grid.Row="3" IsVisible="{Binding IsReminderPanelOpen}" Margin="0,8,0,0" Padding="14,8,14,10" StrokeShape="RoundRectangle 20"
+                    StrokeThickness="1.5" Stroke="{DynamicResource MagicStrokeBrush}" BackgroundColor="#EE120F2A">
+                <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="6">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="{x:Static res:AppStrings.NoteReminderPanelTitle}" TextColor="{DynamicResource Highlight}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{x:Static icons:Icons.Close}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="{DynamicResource SoftText}" Padding="8,2">
+                            <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding ClosePanelCommand}" /></Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                        <DatePicker Date="{Binding ReminderDate}" MinimumDate="{Binding Today}" Format="d MMM yyyy, ddd"
+                                    TextColor="White" FontSize="17" BackgroundColor="Transparent" />
+                        <TimePicker Grid.Column="1" Time="{Binding ReminderTime}" Format="HH:mm"
+                                    TextColor="White" FontSize="20" FontAttributes="Bold" BackgroundColor="Transparent" />
+                    </Grid>
+                    <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="End">
+                        <Button Text="{x:Static res:AppStrings.NoteReminderRemove}" IsVisible="{Binding HasReminder}" Command="{Binding RemoveReminderCommand}"
+                                BackgroundColor="Transparent" TextColor="{DynamicResource SoftText}" FontSize="14" Padding="14,6" />
+                        <Button Text="{x:Static res:AppStrings.NoteReminderSet}" Command="{Binding SetReminderCommand}"
+                                BackgroundColor="{DynamicResource Accent}" TextColor="White" FontAttributes="Bold" FontSize="14" CornerRadius="16" Padding="22,6" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
 
             <!-- Kayıt sürüyor -->
             <Border Grid.Row="3" IsVisible="{Binding IsRecording}" Margin="0,8,0,0" Padding="14,8" StrokeShape="RoundRectangle 22"

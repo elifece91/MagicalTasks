@@ -80,6 +80,8 @@ public static class Icons
     public const string Brush = "\ue3ae";
     public const string TextFields = "\ue262";
     public const string ExpandMore = "\ue5cf";
+    public const string Texture = "\ue421";
+    public const string FontDownload = "\ue167";
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

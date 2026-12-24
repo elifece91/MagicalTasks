@@ -51,7 +51,20 @@ public partial class NoteBlockViewModel : ObservableObject
     public bool IsHeading => Type == NoteBlock.HeadingType;
     public bool IsListItem => IsBullet || IsCheck;
 
-    public double FontSize => IsHeading ? 23 : 16;
+    public double FontSize => Math.Round((IsHeading ? 23 : 16) * _fontScale, 1);
+
+    // Notun yazı tipi
+    [ObservableProperty] private string? _fontFamily;
+    private double _fontScale = 1;
+    public void ApplyFont(string? family, double scale)
+    {
+        FontFamily = family;
+        if (Math.Abs(_fontScale - scale) > 0.001)
+        {
+            _fontScale = scale;
+            OnPropertyChanged(nameof(FontSize));
+        }
+    }
     public FontAttributes FontAttr => IsHeading ? FontAttributes.Bold : FontAttributes.None;
     public double TextOpacity => IsCheck && IsChecked ? 0.5 : 1.0;
     public string Placeholder => Type switch

@@ -508,4 +508,17 @@ public static class AppStrings
     public static string FolderEmpty => T("This book is empty. Write its first scroll!", "Bu kitap boş. İlk parşömenini yaz!");
     public static string ShareAsText => T("Share as text", "Metin olarak paylaş");
     public static string ShareAsPhotos => T("Share the photos", "Fotoğrafları paylaş");
+    public static string StyleConfirmFormat => T("Unlock {0} for {1} Fairy Dust?", "{0}, {1} Peri Tozu karşılığında açılsın mı?");
+    public static string StyleNotEnoughFormat => T("This costs {0} Fairy Dust. You need {1} more — keep completing tasks!", "Bunun bedeli {0} Peri Tozu. {1} tane daha gerekiyor, görevleri tamamlamaya devam!");
+    public static string PaperPanelTitle => T("Choose a parchment", "Parşömen seç");
+    public static string FontPanelTitle => T("Choose a script", "Yazı tipi seç");
+    public static string FontPreviewText => T("Aa", "Aa");
+    public static string NoteReminderChip => T("Remind me", "Hatırlat");
+    public static string NoteReminderNotifTitle => T("📜 Your spell book is calling", "📜 Büyü Kitabın sesleniyor");
+    public static string NoteReminderPanelTitle => T("When should I remind you?", "Ne zaman hatırlatayım?");
+    public static string NoteReminderSet => T("Set", "Kur");
+    public static string NoteReminderRemove => T("Remove", "Kaldır");
+    public static string NoteReminderPast => T("Pick a time in the future.", "İleride bir zaman seç.");
+    public static string NoteReminderSetFormat => T("I'll remind you on {0:d MMM, HH:mm}.", "{0:d MMMM, HH:mm} tarihinde hatırlatacağım.");
+    public static string NoteReminderNoPermission => T("Notifications are off, so I can't remind you. You can turn them on in system settings.", "Bildirimler kapalı olduğu için hatırlatamıyorum. Sistem ayarlarından açabilirsin.");
 }

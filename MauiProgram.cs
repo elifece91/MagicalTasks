@@ -10,12 +10,23 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
-			.UseLocalNotification() // Hatırlatıcı bildirimleri
+			// Hatırlatıcı bildirimleri. Android 8+ kanalsız bildirimi sessizce düşürür: varsayılan kanalı açıkça kur
+			.UseLocalNotification(config => config.AddAndroid(android => android.AddChannel(
+				new Plugin.LocalNotification.Core.Models.AndroidOption.AndroidNotificationChannelRequest
+				{
+					Id = Plugin.LocalNotification.Core.Models.AndroidOption.AndroidOptions.DefaultChannelId,
+					Name = "Magical Tasks",
+					Description = "Reminders",
+					Importance = Plugin.LocalNotification.Core.Models.AndroidOption.AndroidImportance.High,
+				})))
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 				fonts.AddFont("GreatVibes.ttf", "FantasyFont");
+				fonts.AddFont("Caveat-Medium.ttf", "NoteCaveat");
+				fonts.AddFont("PatrickHand-Regular.ttf", "NotePatrick");
+				fonts.AddFont("CormorantGaramond-SemiBold.ttf", "NoteCormorant");
 				fonts.AddFont("MaterialIconsRound-Regular.otf", "Icons");
 			});
 
@@ -55,6 +66,16 @@ public static class MauiProgram
         builder.Services.AddTransient<ViewModels.SettingsViewModel>();
         builder.Services.AddTransient<Views.SettingsPage>();
 
+#if ANDROID
+		// Not editöründe Android'in pembe alt çizgisi görünmesin (Entry'de yalnız ClassId="Plain" olanlarda)
+		Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) =>
+			handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent));
+		Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+		{
+			if (view is Entry { ClassId: "Plain" })
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+		});
+#endif
 		return builder.Build();
 	}
 }

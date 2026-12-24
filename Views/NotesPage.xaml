@@ -147,6 +147,7 @@
                                                 <Label Text="{Binding CheckProgress}" FontSize="11" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
                                             </HorizontalStackLayout>
                                             <Label Text="{x:Static icons:Icons.Mic}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Highlight}" IsVisible="{Binding HasAudio}" />
+                                            <Label Text="{x:Static icons:Icons.Alarm}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Highlight}" IsVisible="{Binding HasUpcomingReminder}" />
                                         </HorizontalStackLayout>
                                     </VerticalStackLayout>
 

@@ -30,6 +30,12 @@ public class NoteItem : ObservableModel
     public string PaperKey { get; set; } = string.Empty;
     public string FontKey { get; set; } = string.Empty;
 
+    // Not hatırlatıcısı (tek seferlik)
+    public DateTime? ReminderAt { get; set; }
+
+    [Ignore, JsonIgnore]
+    public bool HasUpcomingReminder => ReminderAt is DateTime r && r > DateTime.Now;
+
     private List<NoteBlock>? _blocksCache;
     private string? _blocksCacheKey;
 

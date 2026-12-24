@@ -19,10 +19,22 @@ public static class ReminderService
     private const int SlotsPerTask = 8;
     private const int LegacyTaskReminderOffset = 1000;
 
+    // Not hatırlatıcıları: 50000 + not numarası
+    private const int NoteReminderBase = 50000;
+    public const string NoteDataPrefix = "note:";
+
     private static AndroidOptions AndroidStyle => new()
     {
         IconSmallName = new AndroidIcon("ic_stat_sparkle"),
         Color = new AndroidColor(unchecked((int)0xFFFF1493)) // Neon pembe
+    };
+
+    // Android esnek alarmları dakikalarca geç teslim edebilir; eklentinin varsayılanı (1 dk) geç gelen bildirimi atıyordu
+    private static NotificationRequestSchedule Schedule(DateTime when, NotificationRepeat repeat) => new()
+    {
+        NotifyTime = when,
+        RepeatType = repeat,
+        Android = new AndroidScheduleOptions { AllowedDelay = TimeSpan.FromHours(2) },
     };
 
     // Bildirim izni ister. Kullanıcı izin verirse true döner.
@@ -160,7 +172,7 @@ public static class ReminderService
     }
 
     // Yedekten dönünce ya da sürüm güncellenince tüm hatırlatıcıları baştan kurar
-    public static async Task RescheduleAllAsync(IReadOnlyCollection<TodoItem> tasks)
+    public static async Task RescheduleAllAsync(IReadOnlyCollection<TodoItem> tasks, IReadOnlyCollection<NoteItem>? notes = null)
     {
         try
         {
@@ -173,7 +185,41 @@ public static class ReminderService
         foreach (var task in tasks)
             await ScheduleTaskReminderAsync(task);
 
+        foreach (var note in notes ?? [])
+            await ScheduleNoteReminderAsync(note);
+
         await RefreshDailyReminderAsync(tasks);
+    }
+
+    // Not hatırlatıcısı: zamanı geldiğinde notun başlığıyla bildirim; dokununca not açılır
+    public static async Task ScheduleNoteReminderAsync(NoteItem note)
+    {
+        try
+        {
+            CancelNoteReminder(note);
+            if (note.Id <= 0 || note.ReminderAt is not DateTime when || when <= DateTime.Now)
+                return;
+            var text = string.IsNullOrWhiteSpace(note.Title) ? note.Content : note.Title;
+            if (text.Length > 120) text = text[..120] + "…";
+            await LocalNotificationCenter.Current.Show(new NotificationRequest
+            {
+                NotificationId = NoteReminderBase + note.Id,
+                Title = AppStrings.NoteReminderNotifTitle,
+                Description = text,
+                ReturningData = NoteDataPrefix + note.Id,
+                Android = AndroidStyle,
+                Schedule = Schedule(when, NotificationRepeat.No),
+            });
+        }
+        catch
+        {
+        }
+    }
+
+    public static void CancelNoteReminder(NoteItem note)
+    {
+        try { LocalNotificationCenter.Current.Cancel(NoteReminderBase + note.Id); }
+        catch { }
     }
 
     private static int SlotId(TodoItem task, int slot) => TaskReminderBase + task.Id * SlotsPerTask + slot;
@@ -196,11 +242,7 @@ public static class ReminderService
             Title = title,
             Description = text,
             Android = AndroidStyle,
-            Schedule = new NotificationRequestSchedule
-            {
-                NotifyTime = when,
-                RepeatType = repeat
-            }
+            Schedule = Schedule(when, repeat)
         };
         return LocalNotificationCenter.Current.Show(request);
     }

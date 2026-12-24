@@ -126,6 +126,6 @@ public class BackupService
                 ThemeService.Select(theme);
         }
 
-        await ReminderService.RescheduleAllAsync(data.Tasks);
+        await ReminderService.RescheduleAllAsync(data.Tasks, data.Notes);
     }
 }

@@ -53,6 +53,32 @@ public partial class NoteEditorViewModel : ObservableObject
     private bool _isArchived;
     private List<NoteFolder> _folders = new();
 
+    // Parşömen (kâğıt) ve yazı tipi
+    [ObservableProperty] private string _paperKey = string.Empty;
+    [ObservableProperty] private string _fontKey = string.Empty;
+    [ObservableProperty] private string? _noteFontFamily;
+    [ObservableProperty] private double _titleFontSize = 22;
+    [ObservableProperty] private Color _glassColor = Color.FromArgb("#55000015");
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPaperPanelOpen), nameof(IsFontPanelOpen), nameof(IsStylePanelOpen), nameof(IsReminderPanelOpen))]
+    private string _panelMode = string.Empty;
+    public bool IsPaperPanelOpen => PanelMode == "paper";
+    public bool IsFontPanelOpen => PanelMode == "font";
+    public bool IsStylePanelOpen => PanelMode is "paper" or "font";
+    public bool IsReminderPanelOpen => PanelMode == "reminder";
+
+    // Hatırlatıcı
+    private DateTime? _reminderAt;
+    [ObservableProperty] private DateTime _reminderDate = DateTime.Today;
+    [ObservableProperty] private TimeSpan _reminderTime = new(9, 0, 0);
+    public DateTime Today => DateTime.Today;
+    public bool HasReminder => _reminderAt is DateTime r && r > DateTime.Now;
+    public string ReminderText => HasReminder ? _reminderAt!.Value.ToString("d MMM HH:mm") : AppStrings.NoteReminderChip;
+    public string PaperText => NoteStyleService.GetPaper(PaperKey).Name;
+    public string FontText => NoteStyleService.GetFont(FontKey).Name;
+    public ObservableCollection<NoteStyleOption> PaperOptions { get; } = new();
+    public ObservableCollection<NoteStyleOption> FontOptions { get; } = new();
+
     // Ses kaydı
     [ObservableProperty] private bool _isRecording;
     [ObservableProperty] private string _recordingText = string.Empty;
@@ -83,6 +109,124 @@ public partial class NoteEditorViewModel : ObservableObject
 
     partial void OnTitleChanged(string value) => ScheduleAutoSave();
 
+    partial void OnPaperKeyChanged(string value)
+    {
+        GlassColor = string.IsNullOrEmpty(value) ? Color.FromArgb("#55000015") : Colors.Transparent;
+        foreach (var o in PaperOptions) o.IsSelected = o.Key == value;
+        OnPropertyChanged(nameof(PaperText));
+        ScheduleAutoSave();
+    }
+
+    partial void OnFontKeyChanged(string value)
+    {
+        var f = NoteStyleService.GetFont(value);
+        NoteFontFamily = f.Family;
+        TitleFontSize = Math.Round(22 * Math.Min(f.Scale, 1.35));
+        foreach (var b in Blocks) b.ApplyFont(f.Family, f.Scale);
+        foreach (var o in FontOptions) o.IsSelected = o.Key == value;
+        OnPropertyChanged(nameof(FontText));
+        ScheduleAutoSave();
+    }
+
+    private void BuildStyleOptions()
+    {
+        PaperOptions.Clear();
+        foreach (var p in NoteStyleService.Papers)
+            PaperOptions.Add(new NoteStyleOption(p.Key, p.Name, p.Cost, NoteStyleService.IsOwned(p))
+            { Preview = new Controls.PaperDrawable(p.Key, Controls.PaperDrawable.Layer.Both, preview: true), IsSelected = p.Key == PaperKey });
+        FontOptions.Clear();
+        foreach (var f in NoteStyleService.Fonts)
+            FontOptions.Add(new NoteStyleOption(f.Key, f.Name, f.Cost, NoteStyleService.IsOwned(f))
+            { FontFamily = f.Family, PreviewSize = Math.Round(24 * f.Scale), IsSelected = f.Key == FontKey });
+    }
+
+    [RelayCommand]
+    private void TogglePanel(string mode)
+    {
+        AudioService.PlayWaterDrop();
+        if (PanelMode == mode) { PanelMode = string.Empty; return; }
+        BuildStyleOptions();
+        PanelMode = mode;
+    }
+
+    [RelayCommand]
+    private void ClosePanel() => PanelMode = string.Empty;
+
+    [RelayCommand]
+    private void OpenReminder()
+    {
+        AudioService.PlayWaterDrop();
+        if (PanelMode == "reminder") { PanelMode = string.Empty; return; }
+        // Var olanı göster; yoksa bir saat sonrası (tam saate yuvarlanmış)
+        var suggest = HasReminder ? _reminderAt!.Value : DateTime.Now.AddHours(1);
+        if (!HasReminder) suggest = new DateTime(suggest.Year, suggest.Month, suggest.Day, suggest.Hour, 0, 0);
+        ReminderDate = suggest.Date;
+        ReminderTime = suggest.TimeOfDay;
+        PanelMode = "reminder";
+    }
+
+    [RelayCommand]
+    private async Task SetReminderAsync()
+    {
+        var page = Shell.Current?.CurrentPage;
+        var when = ReminderDate.Date.Add(ReminderTime);
+        if (when <= DateTime.Now.AddSeconds(30))
+        {
+            if (page != null) await page.DisplayAlertAsync(AppStrings.ReminderLabel, AppStrings.NoteReminderPast, AppStrings.Ok);
+            return;
+        }
+        if (!await ReminderService.EnsurePermissionAsync())
+        {
+            if (page != null) await page.DisplayAlertAsync(AppStrings.ReminderLabel, AppStrings.NoteReminderNoPermission, AppStrings.Ok);
+            return;
+        }
+        _reminderAt = when;
+        UpdateReminderText();
+        PanelMode = string.Empty;
+        await PersistAsync();
+        AudioService.PlayComplete();
+        if (page != null) await page.DisplayAlertAsync(AppStrings.ReminderLabel, string.Format(AppStrings.NoteReminderSetFormat, when), AppStrings.Ok);
+    }
+
+    [RelayCommand]
+    private async Task RemoveReminderAsync()
+    {
+        AudioService.PlayWaterDrop();
+        _reminderAt = null;
+        UpdateReminderText();
+        PanelMode = string.Empty;
+        if (_currentNote != null) ReminderService.CancelNoteReminder(_currentNote);
+        await PersistAsync();
+    }
+
+    private void UpdateReminderText()
+    {
+        OnPropertyChanged(nameof(HasReminder));
+        OnPropertyChanged(nameof(ReminderText));
+    }
+
+    [RelayCommand]
+    private async Task PickPaperAsync(NoteStyleOption option)
+    {
+        if (option == null) return;
+        var paper = NoteStyleService.GetPaper(option.Key);
+        if (!await NoteStyleService.UnlockAsync(paper)) return;
+        if (option.IsLocked) BuildStyleOptions();
+        AudioService.PlayWaterDrop();
+        PaperKey = paper.Key;
+    }
+
+    [RelayCommand]
+    private async Task PickFontAsync(NoteStyleOption option)
+    {
+        if (option == null) return;
+        var font = NoteStyleService.GetFont(option.Key);
+        if (!await NoteStyleService.UnlockAsync(font)) return;
+        if (option.IsLocked) BuildStyleOptions();
+        AudioService.PlayWaterDrop();
+        FontKey = font.Key;
+    }
+
     [RelayCommand]
     private void PickColor(NoteColorOption option)
     {
@@ -101,8 +245,12 @@ public partial class NoteEditorViewModel : ObservableObject
         Title = _currentNote?.Title ?? string.Empty;
         ColorKey = _currentNote?.ColorKey ?? string.Empty;
         OnColorKeyChanged(ColorKey);
+        PaperKey = _currentNote?.PaperKey ?? string.Empty;
+        OnPaperKeyChanged(PaperKey);
         _folderId = _currentNote?.FolderId ?? (FolderId > 0 ? FolderId : 0);
         _isArchived = _currentNote?.IsArchived ?? false;
+        _reminderAt = _currentNote?.ReminderAt;
+        UpdateReminderText();
         UpdateFolderText();
 
         var models = _currentNote?.Blocks ?? [new NoteBlock()];
@@ -111,6 +259,8 @@ public partial class NoteEditorViewModel : ObservableObject
         if (list.Count == 0 || !list[^1].Type.Equals(NoteBlock.TextType))
             list.Add(Wire(new NoteBlockViewModel(NoteBlock.TextType)));
         Blocks = list;
+        FontKey = _currentNote?.FontKey ?? string.Empty;
+        OnFontKeyChanged(FontKey);
 
         _savedSignature = Signature();
         _isLoading = false;
@@ -118,6 +268,8 @@ public partial class NoteEditorViewModel : ObservableObject
 
     private NoteBlockViewModel Wire(NoteBlockViewModel vm)
     {
+        var font = NoteStyleService.GetFont(FontKey);
+        vm.ApplyFont(font.Family, font.Scale);
         vm.Changed += _ => ScheduleAutoSave();
         vm.SplitRequested += OnSplitRequested;
         return vm;
@@ -379,7 +531,7 @@ public partial class NoteEditorViewModel : ObservableObject
 
     // --- Kaydetme ---
     private string Signature() =>
-        string.Join("\u0001", Title ?? string.Empty, ColorKey ?? string.Empty, _folderId, _isArchived,
+        string.Join("\u0001", Title ?? string.Empty, ColorKey ?? string.Empty, _folderId, _isArchived, PaperKey, FontKey, _reminderAt?.Ticks ?? 0,
             NoteBlock.Serialize(Blocks.Select(b => b.ToModel())));
 
     private void ScheduleAutoSave()
@@ -429,6 +581,7 @@ public partial class NoteEditorViewModel : ObservableObject
             {
                 if (_currentNote != null)
                 {
+                    ReminderService.CancelNoteReminder(_currentNote);
                     await _databaseService.DeleteNoteAsync(_currentNote);
                     _currentNote = null;
                 }
@@ -443,8 +596,12 @@ public partial class NoteEditorViewModel : ObservableObject
                 _currentNote.ColorKey = ColorKey ?? string.Empty;
                 _currentNote.FolderId = _folderId;
                 _currentNote.IsArchived = _isArchived;
+                _currentNote.PaperKey = PaperKey ?? string.Empty;
+                _currentNote.FontKey = FontKey ?? string.Empty;
+                _currentNote.ReminderAt = _reminderAt;
                 _currentNote.UpdatedAt = DateTime.Now;
                 await _databaseService.SaveNoteAsync(_currentNote);
+                await ReminderService.ScheduleNoteReminderAsync(_currentNote);
                 if (isNew)
                     GardenService.RegisterNoteCreated();
             }
@@ -470,4 +627,18 @@ public partial class NoteEditorViewModel : ObservableObject
             AudioService.PlayWaterDrop();
         await Shell.Current.GoToAsync("..");
     }
+}
+
+// Parşömen/yazı tipi seçicideki kutucuk
+public partial class NoteStyleOption(string key, string name, int cost, bool owned) : ObservableObject
+{
+    public string Key { get; } = key;
+    public string Name { get; } = name;
+    public bool IsLocked { get; } = !owned;
+    public string CostText { get; } = cost.ToString();
+    public IDrawable? Preview { get; init; }
+    public string? FontFamily { get; init; }
+    public double PreviewSize { get; init; } = 24;
+
+    [ObservableProperty] private bool _isSelected;
 }

@@ -5,7 +5,7 @@ namespace ToDoListApp.Services;
 // Görevlerle ilgili tüm işlemler tek yerde: Bugün ekranı ve görev listeleri aynı kuralları kullanır.
 public class TaskService
 {
-    private const int CurrentDataVersion = 2;
+    private const int CurrentDataVersion = 3; // 3: hatırlatıcılar geç teslim toleransıyla yeniden kurulur
     private static readonly TimeSpan UndoWindow = TimeSpan.FromSeconds(8);
 
     private readonly DatabaseService _db;
@@ -54,7 +54,7 @@ public class TaskService
         if (SettingsService.DataVersion < CurrentDataVersion)
         {
             SettingsService.DataVersion = CurrentDataVersion;
-            await ReminderService.RescheduleAllAsync(tasks);
+            await ReminderService.RescheduleAllAsync(tasks, await _db.GetNotesAsync());
         }
 
         return tasks;

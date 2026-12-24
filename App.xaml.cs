@@ -12,6 +12,28 @@ public partial class App : Application
 		// Seçili büyülü tema, sayfalar oluşturulmadan önce uygulanır
 		ThemeService.ApplySaved();
 		ThemeService.ThemeChanged += OnThemeChanged;
+
+		// Not hatırlatıcısına dokununca o not açılsın
+		Plugin.LocalNotification.LocalNotificationCenter.Current.NotificationActionTapped += e =>
+		{
+			if (e.IsTapped && e.Request?.ReturningData is string data && data.StartsWith(ReminderService.NoteDataPrefix)
+				&& int.TryParse(data[ReminderService.NoteDataPrefix.Length..], out var noteId))
+				MainThread.BeginInvokeOnMainThread(() => _ = OpenNoteWhenReadyAsync(noteId));
+		};
+	}
+
+	private static async Task OpenNoteWhenReadyAsync(int noteId)
+	{
+		// Soğuk açılışta kabuk hazır olana kadar bekle
+		for (int i = 0; i < 40 && Shell.Current?.CurrentPage == null; i++)
+			await Task.Delay(250);
+		if (Shell.Current is not { } shell) return;
+		try
+		{
+			await shell.GoToAsync("//NotesPage", false);
+			await shell.GoToAsync($"NoteEditorPage?NoteId={noteId}");
+		}
+		catch { }
 	}
 
 	// Gölgeler ve bazı fırçalar sayfa oluşurken okunur: kabuğu yeniden kurup aynı sekmeye dönüyoruz

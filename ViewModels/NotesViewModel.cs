@@ -258,6 +258,7 @@ public partial class NotesViewModel : ObservableObject
         {
             await _databaseService.DeleteNoteAsync(_noteToDelete);
             NoteMediaService.DeleteFilesOf(_noteToDelete);
+            ReminderService.CancelNoteReminder(_noteToDelete);
             _allNotes.Remove(_noteToDelete);
             Notes.Remove(_noteToDelete);
             BuildChips();
