@@ -22,6 +22,7 @@ public class DatabaseService
         // CreateTable, modele yeni eklenen sütunları (IsPinned, ReminderAt) mevcut tabloya da otomatik ekler
         await _connection.CreateTableAsync<TodoItem>();
         await _connection.CreateTableAsync<NoteItem>();
+        await _connection.CreateTableAsync<NoteFolder>();
     }
 
     // --- GÖREVLER ---
@@ -95,9 +96,31 @@ public class DatabaseService
         return await _connection!.DeleteAsync(item);
     }
 
+    // --- BÜYÜ KİTABI KLASÖRLERİ ---
+
+    public async Task<List<NoteFolder>> GetNoteFoldersAsync()
+    {
+        await InitAsync();
+        return (await _connection!.Table<NoteFolder>().ToListAsync()).OrderBy(f => f.Sequence).ThenBy(f => f.Id).ToList();
+    }
+
+    public async Task<int> SaveNoteFolderAsync(NoteFolder folder)
+    {
+        await InitAsync();
+        return folder.Id != 0 ? await _connection!.UpdateAsync(folder) : await _connection!.InsertAsync(folder);
+    }
+
+    // Klasör silinince içindeki notlar silinmez, klasörsüz kalır
+    public async Task DeleteNoteFolderAsync(NoteFolder folder)
+    {
+        await InitAsync();
+        await _connection!.ExecuteAsync("UPDATE NoteItem SET FolderId = 0 WHERE FolderId = ?", folder.Id);
+        await _connection!.DeleteAsync(folder);
+    }
+
     // --- YEDEKTEN GERİ YÜKLEME ---
     // Tüm görev ve notları siler, yedektekileri yazar (hepsi ya olur ya hiç olmaz)
-    public async Task ReplaceAllAsync(List<TodoItem> tasks, List<NoteItem> notes)
+    public async Task ReplaceAllAsync(List<TodoItem> tasks, List<NoteItem> notes, List<NoteFolder>? noteFolders = null)
     {
         await InitAsync();
         await _connection!.RunInTransactionAsync(db =>
@@ -108,6 +131,12 @@ public class DatabaseService
                 db.Insert(task, "OR REPLACE");
             foreach (var note in notes)
                 db.Insert(note, "OR REPLACE");
+            if (noteFolders != null)
+            {
+                db.DeleteAll<NoteFolder>();
+                foreach (var f in noteFolders)
+                    db.Insert(f, "OR REPLACE");
+            }
         });
     }
 }

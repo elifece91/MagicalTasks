@@ -12,8 +12,17 @@
 	<!-- Görev tamamlanınca hafif titreşim için -->
 	<uses-permission android:name="android.permission.VIBRATE" />
 
+	<!-- Notlara fotoğraf çekmek ve ses kaydı için (yalnızca kullanıcı istediğinde sorulur) -->
+	<uses-permission android:name="android.permission.CAMERA" />
+	<uses-permission android:name="android.permission.RECORD_AUDIO" />
+	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<uses-feature android:name="android.hardware.microphone" android:required="false" />
+
 	<!-- "Puan ver" butonu Play Store'u açabilsin diye -->
 	<queries>
+		<intent>
+			<action android:name="android.media.action.IMAGE_CAPTURE" />
+		</intent>
 		<intent>
 			<action android:name="android.intent.action.VIEW" />
 			<data android:scheme="market" />

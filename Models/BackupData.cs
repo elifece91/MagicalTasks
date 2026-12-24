@@ -12,6 +12,8 @@ public class BackupData
     public List<TodoItem> Tasks { get; set; } = new();
     public List<NoteItem> Notes { get; set; } = new();
     public List<string> Folders { get; set; } = new();
+    // Büyü Kitabı klasörleri (eski yedeklerde yok)
+    public List<NoteFolder>? NoteFolders { get; set; }
 
     // Sürüm 2: Peri Tozu ve seri de yedeklenir (eski yedeklerde boş gelir)
     public ProgressData? Progress { get; set; }

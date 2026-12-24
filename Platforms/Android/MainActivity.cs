@@ -35,6 +35,24 @@ public class MainActivity : MauiAppCompatActivity
                 return;
             controller.AppearanceLightStatusBars = false;
             controller.AppearanceLightNavigationBars = false;
+
+            // Klavye yüksekliğini izle (kenardan kenara ekranda sayfa kendiliğinden küçülmüyor)
+            var decor = Window.DecorView;
+            decor.ViewTreeObserver?.AddOnGlobalLayoutListener(new KeyboardListener(decor));
+        }
+    }
+
+    private sealed class KeyboardListener(Android.Views.View decor) : Java.Lang.Object, Android.Views.ViewTreeObserver.IOnGlobalLayoutListener
+    {
+        public void OnGlobalLayout()
+        {
+            var insets = ViewCompat.GetRootWindowInsets(decor);
+            if (insets == null) return;
+            int ime = insets.GetInsets(WindowInsetsCompat.Type.Ime())?.Bottom ?? 0;
+            int nav = insets.GetInsets(WindowInsetsCompat.Type.NavigationBars())?.Bottom ?? 0;
+            float density = decor.Resources?.DisplayMetrics?.Density ?? 1f;
+            double dp = Math.Max(0, ime - nav) / density;
+            ToDoListApp.Services.KeyboardService.Report(dp);
         }
     }
 }

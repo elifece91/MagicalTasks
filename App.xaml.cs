@@ -8,6 +8,7 @@ public partial class App : Application
 	{
 		InitializeComponent();
 
+
 		// Seçili büyülü tema, sayfalar oluşturulmadan önce uygulanır
 		ThemeService.ApplySaved();
 		ThemeService.ThemeChanged += OnThemeChanged;

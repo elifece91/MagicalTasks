@@ -110,6 +110,22 @@ public static class AudioService
         }
     }
 
+    // Ses kaydı sırasında ortam sesi kayda karışmasın
+    private static bool _pausedForRecording;
+
+    public static void PauseAmbientForRecording()
+    {
+        _pausedForRecording = _ambientPlayer?.IsPlaying == true;
+        PauseAmbient();
+    }
+
+    public static void ResumeAmbientAfterRecording()
+    {
+        if (!_pausedForRecording) return;
+        _pausedForRecording = false;
+        try { _ambientPlayer?.Play(); } catch { }
+    }
+
     public static void StopAmbient()
     {
         try

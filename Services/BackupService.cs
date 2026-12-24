@@ -23,6 +23,7 @@ public class BackupService
             Tasks = await _databaseService.GetTasksAsync(),
             Notes = await _databaseService.GetNotesAsync(),
             Folders = SettingsService.Folders,
+            NoteFolders = await _databaseService.GetNoteFoldersAsync(),
             Progress = new ProgressData
             {
                 Mana = SettingsService.Mana,
@@ -94,7 +95,7 @@ public class BackupService
 
     public async Task RestoreAsync(BackupData data)
     {
-        await _databaseService.ReplaceAllAsync(data.Tasks, data.Notes);
+        await _databaseService.ReplaceAllAsync(data.Tasks, data.Notes, data.NoteFolders);
         SettingsService.Folders = data.Folders
             .Where(f => !string.IsNullOrWhiteSpace(f) && f != CategoryChip.AllKey)
             .Distinct()

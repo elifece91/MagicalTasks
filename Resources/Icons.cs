@@ -61,6 +61,25 @@ public static class Icons
     public const string PlayCircle = "\ue1c4";  // play_circle (reklam)
     public const string Air = "\uefd8";        // air (rüzgâr)
     public const string AutoAwesome = "\ue65f";
+    public const string Image = "\ue3f4";
+    public const string PhotoCamera = "\ue412";
+    public const string Mic = "\ue029";
+    public const string Stop = "\ue047";
+    public const string PlayArrow = "\ue037";
+    public const string Pause = "\ue034";
+    public const string Bullets = "\ue241";
+    public const string Title = "\ue264";
+    public const string ShortText = "\ue261";
+    public const string MoreVert = "\ue5d4";
+    public const string Archive = "\ue149";
+    public const string Unarchive = "\ue169";
+    public const string Share = "\ue80d";
+    public const string NewFolder = "\ue2cc";
+    public const string ArrowUp = "\ue5d8";
+    public const string ArrowDown = "\ue5db";
+    public const string Brush = "\ue3ae";
+    public const string TextFields = "\ue262";
+    public const string ExpandMore = "\ue5cf";
     public const string TaskAlt = "\ue2e6";
 
     // Ayarlar

@@ -18,6 +18,59 @@ public class NoteItem : ObservableModel
 
     public int Sequence { get; set; }
 
+    // Not blokları (JSON). Boşsa Content tek bir metin bloğu sayılır (eski notlar)
+    public string BlocksJson { get; set; } = string.Empty;
+
+    // Büyü Kitabı klasörü (0 = klasörsüz)
+    public int FolderId { get; set; }
+
+    public bool IsArchived { get; set; }
+
+    // Sayfa (parşömen) arka planı ve yazı tipi
+    public string PaperKey { get; set; } = string.Empty;
+    public string FontKey { get; set; } = string.Empty;
+
+    private List<NoteBlock>? _blocksCache;
+    private string? _blocksCacheKey;
+
+    [Ignore, JsonIgnore]
+    public List<NoteBlock> Blocks
+    {
+        get
+        {
+            if (_blocksCache == null || _blocksCacheKey != BlocksJson)
+            {
+                _blocksCache = NoteBlock.Parse(BlocksJson, Content);
+                _blocksCacheKey = BlocksJson;
+            }
+            return _blocksCache;
+        }
+    }
+
+    // Liste önizlemesi: ilk fotoğraf, ses kaydı, kontrol listesi ilerlemesi
+    [Ignore, JsonIgnore]
+    public string? FirstImagePath => Blocks.FirstOrDefault(b => b.Type == NoteBlock.ImageType && !string.IsNullOrEmpty(b.File)) is { } b
+        ? Services.NoteMediaService.PathOf(b.File) : null;
+
+    [Ignore, JsonIgnore]
+    public bool HasImage => FirstImagePath != null;
+
+    [Ignore, JsonIgnore]
+    public bool HasAudio => Blocks.Any(b => b.Type == NoteBlock.AudioType);
+
+    [Ignore, JsonIgnore]
+    public string CheckProgress
+    {
+        get
+        {
+            var checks = Blocks.Where(b => b.Type == NoteBlock.CheckType).ToList();
+            return checks.Count == 0 ? string.Empty : $"{checks.Count(c => c.Checked)}/{checks.Count}";
+        }
+    }
+
+    [Ignore, JsonIgnore]
+    public bool HasChecks => CheckProgress.Length > 0;
+
     // Parşömen rengi (boş = varsayılan)
     public string ColorKey { get; set; } = string.Empty;
 

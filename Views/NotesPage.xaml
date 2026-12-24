@@ -16,7 +16,7 @@
         <Image Source="fantasy_library.jpg" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill" />
         <controls:AmbientEffectsView />
 
-        <Grid RowDefinitions="Auto, Auto, *, Auto">
+        <Grid RowDefinitions="Auto, Auto, Auto, *, Auto">
 
             <!-- Üst Kısım: Başlık (Custom Title Bar) -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="15,20,15,10">
@@ -57,11 +57,49 @@
                 </Grid>
             </Border>
 
+            <!-- Kitap rafı: Tümü, kullanıcının kitapları, Arşiv, + Yeni kitap -->
+            <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,4,0,2">
+                <HorizontalStackLayout Spacing="8" Padding="20,0">
+                    <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding FolderChips}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="viewmodels:FolderChip">
+                                <Border StrokeShape="RoundRectangle 16" StrokeThickness="1.5" Stroke="{Binding Color}" Padding="12,7"
+                                        BackgroundColor="{DynamicResource NightGlassMid}" Opacity="{Binding ChipOpacity}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{Binding Color}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=SelectFolderCommand}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="White" VerticalOptions="Center" />
+                                        <Label Text="{Binding Name}" TextColor="White" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                                        <Label Text="{Binding CountText}" IsVisible="{Binding HasCount}" TextColor="#CCFFFFFF" FontSize="12" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="1.5" Stroke="{DynamicResource SoftTextDim}" StrokeDashArray="3,3"
+                            BackgroundColor="Transparent" Padding="12,7">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AddFolderCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{x:Static icons:Icons.NewFolder}" Style="{StaticResource IconLabel}" FontSize="17" TextColor="{DynamicResource SoftText}" VerticalOptions="Center" />
+                            <Label Text="{x:Static res:AppStrings.NewFolder}" TextColor="{DynamicResource SoftText}" FontSize="14" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </HorizontalStackLayout>
+            </ScrollView>
+
             <!-- Orta Kısım: Notlar Listesi (basılı tutup sürükleyerek sıralanır) -->
-            <CollectionView Grid.Row="2" ItemsSource="{Binding Notes}" Margin="20,0,20,10"
+            <CollectionView Grid.Row="3" ItemsSource="{Binding Notes}" Margin="20,0,20,10"
                             CanReorderItems="{Binding CanReorder}" ReorderCompleted="OnReorderCompleted">
                 <CollectionView.EmptyView>
-                    <Label Text="{x:Static res:AppStrings.NotesEmpty}"
+                    <Label Text="{Binding EmptyText}"
                            TextColor="{DynamicResource SoftText}"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"
@@ -92,16 +130,28 @@
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=EditNoteCommand}" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
 
-                                <Grid ColumnDefinitions="*, Auto, Auto">
-                                    <VerticalStackLayout Grid.Column="0" Spacing="5" VerticalOptions="Center">
+                                <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="12">
+                                    <!-- İlk fotoğrafın küçük resmi -->
+                                    <Border Grid.Column="0" IsVisible="{Binding HasImage}" WidthRequest="64" HeightRequest="64" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 12" VerticalOptions="Center">
+                                        <Image Source="{Binding FirstImagePath}" Aspect="AspectFill" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
                                         <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="20" TextColor="White" />
                                         <!-- İçeriğin ilk iki satırını gösterir, uzunsa kırpar -->
                                         <Label Text="{Binding Content}" FontSize="14" TextColor="{DynamicResource SoftText}" LineBreakMode="TailTruncation" MaxLines="2" />
-                                        <Label Text="{Binding UpdatedAt, StringFormat='{0:d MMM yyyy}'}" FontSize="11" TextColor="#AAFFFFFF" Margin="0,5,0,0"/>
+                                        <HorizontalStackLayout Spacing="10" Margin="0,5,0,0">
+                                            <Label Text="{Binding UpdatedAt, StringFormat='{0:d MMM yyyy}'}" FontSize="11" TextColor="#AAFFFFFF" VerticalOptions="Center" />
+                                            <HorizontalStackLayout Spacing="2" IsVisible="{Binding HasChecks}">
+                                                <Label Text="{x:Static icons:Icons.Checklist}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Highlight}" />
+                                                <Label Text="{Binding CheckProgress}" FontSize="11" TextColor="{DynamicResource Highlight}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{x:Static icons:Icons.Mic}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Highlight}" IsVisible="{Binding HasAudio}" />
+                                        </HorizontalStackLayout>
                                     </VerticalStackLayout>
 
                                     <!-- Sabitle -->
-                                    <Button Grid.Column="1" Text="{x:Static icons:Icons.Pin}" Style="{StaticResource IconButton}" FontSize="22" VerticalOptions="Center"
+                                    <Button Grid.Column="2" Text="{x:Static icons:Icons.Pin}" Style="{StaticResource IconButton}" FontSize="22" VerticalOptions="Center"
                                             TextColor="{DynamicResource Highlight}" Opacity="0.35"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=TogglePinCommand}" CommandParameter="{Binding .}">
                                         <Button.Triggers>
@@ -112,7 +162,7 @@
                                     </Button>
 
                                     <!-- Sil -->
-                                    <Button Grid.Column="2" Text="{x:Static icons:Icons.Delete}" Style="{StaticResource IconButton}" FontSize="22" VerticalOptions="Center"
+                                    <Button Grid.Column="3" Text="{x:Static icons:Icons.Delete}" Style="{StaticResource IconButton}" FontSize="22" VerticalOptions="Center"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotesViewModel}}, Path=DeleteNoteCommand}" CommandParameter="{Binding .}" />
                                 </Grid>
                             </Border>
@@ -122,7 +172,7 @@
             </CollectionView>
 
             <!-- Alt Kısım: Yeni Not Ekle Butonu -->
-            <Grid Grid.Row="3" Padding="20,0,20,14">
+            <Grid Grid.Row="4" Padding="20,0,20,14">
                 <Button Text="{x:Static res:AppStrings.WriteNewNote}"
                         Command="{Binding AddNoteCommand}"
                         ContentLayout="Left, 8"
